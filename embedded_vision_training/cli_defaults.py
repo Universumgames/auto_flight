@@ -15,8 +15,5 @@ TRAIN_DIR = ROOT_DIR / "data" / "train"
 VAL_DIR = ROOT_DIR / "data" / "val"
 TEST_DIR = ROOT_DIR / "data" / "test"
 
-TRAIN_VAL_TEST_SPLIT = (0.7, 0.15, 0.15)
-SPLIT_SEED = 42
-
 IMAGE_SIZE = 96  # width == height
 CHANNELS = 3

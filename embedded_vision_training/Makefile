@@ -1,6 +1,6 @@
 # Dependencies and the Python version (see .python-version) are managed by uv;
 # `uv run` syncs .venv against uv.lock before each command.
-RUN := uv run
+RUN := uv run cli.py
 
 .PHONY: venv download prepare train convert export evaluate pipeline clean
 
@@ -8,10 +8,10 @@ venv:
 	uv sync
 
 download:
-	$(RUN) download_dataset.py
+	$(RUN) --mode download --slug warcoder/flamevision-dataset-for-wildfire-classification
 
 prepare:
-	$(RUN) prepare_dataset.py
+	$(RUN) --mode split --slug warcoder/flamevision-dataset-for-wildfire-classification
 
 train:
 	$(RUN) train.py
@@ -25,8 +25,10 @@ export:
 evaluate:
 	$(RUN) evaluate.py
 
+similarity:
+	$(RUN) --mode similarity --slug warcoder/flamevision-dataset-for-wildfire-classification --export-duplicates --splits raw
+
 # Full pipeline, assuming data/raw/<class>/*.jpg is already populated.
 pipeline: prepare train convert evaluate export
 
-clean:
-	rm -rf models data/train data/val data/test
+

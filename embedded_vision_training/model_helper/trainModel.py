@@ -1,5 +1,6 @@
 """Train the fire/smoke CNN on data/{train,val}/<class>/*.jpg."""
-
+import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import tensorflow as tf
@@ -8,13 +9,26 @@ from tensorflow.keras import Model
 from tensorflow.keras.callbacks import History
 
 import constants
-from model_helper.commons import AUGMENTATION, model_filenames
+from model_helper.commons import model_filenames
 from model_helper.modelCreator import create_raw_model
+
+@dataclass
+class TrainingMetadata:
+    model_name: str
+    color_channels: int
+    image_size: int
+    labels: list[str]
+    epochs: int
+    batch_size: int = 0
+
+    def safe_metadata(self):
+        train_metadata_path = constants.TRAIN_METADATA_DIR / f"metadata_{self.model_name}.json"
+        train_metadata_path.write_text(json.dumps(self))
 
 
 def train_new_model(model_name: str, color_channels: int, image_size: int, train_ds: tf.data.Dataset,
                     val_ds: tf.data.Dataset, class_names: list[str], learning_rate: float, epochs: int,
-                    output_dir: Path | None = None) -> tuple[Model, History]:
+                    output_dir: Path | None = None) -> tuple[Model, History, TrainingMetadata]:
     """
     Train a new model
     model_name: name the model should be saved as
@@ -45,7 +59,9 @@ def train_new_model(model_name: str, color_channels: int, image_size: int, train
         keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=4),
     ]
 
-    labels_filename.write_text("\n".join(class_names) + "\n")
+    train_metadata = TrainingMetadata(model_name, color_channels, image_size, class_names, epochs)
+    train_metadata.safe_metadata()
+
     history = model.fit(train_ds, validation_data=val_ds, epochs=epochs, callbacks=callbacks)
 
     # ModelCheckpoint already wrote the best model to MODEL_KERAS_PATH, but
@@ -55,7 +71,7 @@ def train_new_model(model_name: str, color_channels: int, image_size: int, train
 
     print(f"\nSaved model to {model_filename}")
     print(f"Saved labels to {labels_filename}")
-    return model, history
+    return model, history, train_metadata
 
 """
 import argparse

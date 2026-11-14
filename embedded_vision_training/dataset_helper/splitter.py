@@ -6,23 +6,28 @@ from pathlib import Path
 
 import cli_defaults
 import constants
-from dataset_helper import commons
+from dataset_helper import commons, similarity
 from dataset_helper.download import download_ds_slug
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp"}
 
 
-def _split_class(class_dir: Path, train_ratio: float, val_ratio: float, seed: int):
+def _split_class(class_dir: Path, train_ratio: float, val_ratio: float, seed: int, filter_duplicates: bool):
     """
     Split Dataset class into training, validation and testing
     class_dir: directory of the class to splot
     train_ratio: percentage of how many images should be used for training
     val_ration: percentage of how many images should be used for validation
     seed: seed for the RNG, used for shuffling the images before splitting
+    filter_duplicates: if True near-duplicate images are removed before splitting
     """
     images = sorted(p for p in class_dir.iterdir() if p.suffix.lower() in IMAGE_EXTENSIONS)
     if not images:
         raise ValueError(f"No images found in {class_dir}")
+    if filter_duplicates:
+        n_before = len(images)
+        images = similarity.filter_duplicates(images)
+        print(f"{class_dir.name:>8}: removed {n_before - len(images)} of {n_before} images as near-duplicates")
 
     rng = random.Random(seed)
     rng.shuffle(images)
@@ -43,7 +48,7 @@ def split_exists(output_dir: Path) -> bool:
     return (output_dir / "train").is_dir() and (output_dir / "val").is_dir() and (output_dir / "test").is_dir()
 
 def split_dataset_custom(raw_dir: Path, train_ratio: float, val_ratio: float, seed: int, output_dir: Path | None = None,
-                         copy: bool = True, overwrite: bool = False) -> dict[str, Path]:
+                         copy: bool = True, overwrite: bool = False, filter_duplicates: bool = True) -> dict[str, Path]:
     """
     Split dataset into training, validation and testing data
     If the output directories already exist (aka. previous splits) they are removed and a new split is created
@@ -54,6 +59,7 @@ def split_dataset_custom(raw_dir: Path, train_ratio: float, val_ratio: float, se
     seed: seed for the RNG, used for shuffling the images before splitting
     copy: if True files are copied into splitted directory, if False symlinks are created
     overwrite: if True delete existing split and create a new one
+    filter_duplicates: if True near-duplicate images are removed before splitting
     """
     if not raw_dir.is_dir():
         raise SystemExit(f"{raw_dir} does not exist. Create data/raw/<class>/*.jpg first.")
@@ -79,7 +85,7 @@ def split_dataset_custom(raw_dir: Path, train_ratio: float, val_ratio: float, se
             shutil.rmtree(split_dir)
 
     for class_dir in class_dirs:
-        splits = _split_class(class_dir, train_ratio, val_ratio, seed)
+        splits = _split_class(class_dir, train_ratio, val_ratio, seed, filter_duplicates)
         for split_name, files in splits.items():
             out_dir = split_dirs[split_name] / class_dir.name
             out_dir.mkdir(parents=True, exist_ok=True)
@@ -95,7 +101,7 @@ def split_dataset_custom(raw_dir: Path, train_ratio: float, val_ratio: float, se
     return split_dirs
 
 def split_dataset(slug: str, train_ratio: float, val_ratio: float, seed: int, copy: bool = True, overwrite: bool = False) -> dict[str, Path]:
-    return split_dataset_custom(constants.DATASETS_DIR / commons.slug_to_id(slug), train_ratio, val_ratio, seed, copy=copy, overwrite=overwrite)
+    return split_dataset_custom(constants.DATASETS_DIR / commons.slug_to_id(slug) / "raw", train_ratio, val_ratio, seed, copy=copy, overwrite=overwrite)
 
 def download_and_split_dataset(slug: str, class_aliases: dict[str, list[str]] | None, train_ratio: float | int,
                   val_ratio: float | int,

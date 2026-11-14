@@ -12,7 +12,7 @@ if (NOT NATIVE_BUILD)
     # embedded_vision_training (see model_helper/cExport.py; `make pipeline` there produces the
     # model). Written to this component's binary dir, which is a public include dir above.
     set(CNN_TRAINING_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../embedded_vision_training")
-    set(CNN_MODEL_TFLITE "${CNN_TRAINING_DIR}/models/fire_smoke_cnn_int8.tflite")
+    set(CNN_MODEL_TFLITE "${CNN_TRAINING_DIR}/models/fire_smoke_cnn.tflite")
     set(CNN_MODEL_EXPORT "${CNN_TRAINING_DIR}/model_helper/cExport.py")
     set(CNN_MODEL_OUT "${CMAKE_CURRENT_BINARY_DIR}/model_data.h" "${CMAKE_CURRENT_BINARY_DIR}/model_data.cc")
 

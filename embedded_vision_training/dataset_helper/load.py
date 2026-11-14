@@ -7,6 +7,7 @@ import tensorflow as tf
 from tensorflow.python.keras import Sequential
 
 from dataset_helper import commons
+from dataset_helper.commons import is_image
 
 
 def load_dataset(ds_dir: Path, image_size: int, batch_size: int, augmentation: Sequential | None) -> tf.data.Dataset:
@@ -14,7 +15,8 @@ def load_dataset(ds_dir: Path, image_size: int, batch_size: int, augmentation: S
         ds_dir,
         image_size=(image_size, image_size),
         batch_size=batch_size,
-        label_mode="int"
+        label_mode="int",
+        crop_to_aspect_ratio=True
     )
     if augmentation is not None:
         ds = ds.map(lambda  x,y: (augmentation(x, training=True), y))
@@ -31,7 +33,7 @@ def load_training_datasets(ds_dir: Path, augmentation: Sequential, image_size: i
     """
     train_ds = load_dataset(ds_dir / "train", image_size, batch_size, augmentation)
     val_ds = load_dataset(ds_dir / "val", image_size, batch_size, None)
-    class_names = train_ds.class_names
+    class_names = val_ds.class_names
 
     return train_ds, val_ds, class_names
 
@@ -73,3 +75,17 @@ def representative_dataset(train_dir: Path, image_size: int, num_samples: int) -
 
     for images, _ in train_ds.unbatch().batch(1).take(num_samples):
         yield [tf.cast(images, tf.float32)]
+
+
+def list_split_images(split_dir: Path) -> tuple[list[Path], list[str]]:
+    """
+    List all images of a split directory structured as <split_dir>/<class>/<image>
+    returns: image paths, class name per image
+    """
+    paths, labels = [], []
+    for class_dir in sorted(p for p in split_dir.iterdir() if p.is_dir()):
+        for f in sorted(class_dir.iterdir()):
+            if is_image(f):
+                paths.append(f)
+                labels.append(class_dir.name)
+    return paths, labels

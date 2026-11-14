@@ -11,6 +11,7 @@ import tensorflow as tf
 from ai_edge_litert.interpreter import Interpreter
 from tensorflow import keras
 
+from dataset_helper import load
 
 
 # PyCharm can't statically resolve tf.lite.* / tf.int8 (TensorFlow lazy-loads them)
@@ -25,7 +26,7 @@ def quantize_model(model: keras.Model, train_dir: Path, image_size: int) -> byte
     """
     converter = tf.lite.TFLiteConverter.from_keras_model(model)
     converter.optimizations = [tf.lite.Optimize.DEFAULT]
-    converter.representative_dataset = lambda: representative_dataset(train_dir, image_size, num_samples=200)
+    converter.representative_dataset = lambda: load.representative_dataset(train_dir, image_size, num_samples=200)
     converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
     converter.inference_input_type = tf.int8  # input tensor is int8
     converter.inference_output_type = tf.int8  # output tensor is int8

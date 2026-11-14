@@ -1,6 +1,10 @@
 import argparse
+import json
 import shutil
+import urllib.request
 from pathlib import Path
+from typing import Any
+
 import kagglehub
 
 import cli_defaults
@@ -9,6 +13,43 @@ import constants
 from dataset_helper import commons
 from dataset_helper.commons import is_image, find_class_dirs
 
+
+def _save_metadata(slug: str, download_path: Path, ds_root_dir: Path, additional_data: dict[str, Any] | None = None) -> Path:
+    """
+    slug: kaggle hub slug to look up, 'owner/dataset-name' with an optional '/versions/<n>' suffix
+    download_path: path returned by kagglehub, ending in 'versions/<n>'; records the version actually downloaded
+    raw_dir: directory to write metadata.json to
+    """
+    ref = "/".join(slug.split("/")[:2])
+    with urllib.request.urlopen(f"https://www.kaggle.com/api/v1/datasets/view/{ref}", timeout=30) as response:
+        info = json.load(response)
+
+    metadata = {
+        "slug": ref,
+        "url": f"https://www.kaggle.com/datasets/{ref}",
+        "title": info.get("title"),
+        "subtitle": info.get("subtitle"),
+        "license": info.get("licenseName"),
+        "owner": info.get("ownerRef"),
+        "version": int(download_path.name) if download_path.name.isdigit() else None,
+        "latest_version": info.get("currentVersionNumber"),
+        "last_updated": info.get("lastUpdated"),
+        "description": info.get("description"),
+    }
+    if additional_data is not None:
+        metadata.update(additional_data)
+    metadata_path = ds_root_dir / "metadata.json"
+    metadata_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Saved metadata to {metadata_path}")
+    return metadata_path
+
+def update_metadata(slug: str, additional_data: dict[str, Any]):
+    ds_root_dir = commons.dataset_root_dir(slug)
+    metadata_path = ds_root_dir / "metadata.json"
+    existing_metadata = metadata_path.read_text(encoding="utf-8")
+    existing_metadata = json.loads(existing_metadata)
+    existing_metadata.update(additional_data)
+    metadata_path.write_text(json.dumps(existing_metadata, indent=2, ensure_ascii=False), encoding="utf-8")
 
 def download_ds_slug(slug: str, class_aliases: dict[str, list[str]] | None, raw_dir: Path | None) -> Path:
     """
@@ -28,7 +69,11 @@ def download_ds_slug(slug: str, class_aliases: dict[str, list[str]] | None, raw_
         )
 
     if raw_dir is None:
-        raw_dir = commons.dataset_root_dir(slug)
+        raw_dir = commons.dataset_root_dir(slug) / "raw"
+
+    if raw_dir.is_dir():
+        print(f"Existing dataset directory '{raw_dir}', not redownloading")
+        return raw_dir
 
     raw_dir.mkdir(parents=True, exist_ok=True)
     for cls, src_dirs in class_dirs.items():
@@ -51,10 +96,7 @@ def download_ds_slug(slug: str, class_aliases: dict[str, list[str]] | None, raw_
     if missing:
         print(f"\nNo folder found for: {sorted(missing)} -- add data/raw/{{{'/'.join(sorted(missing))}}} yourself.")
 
-    print(
-        "\nDone. Before training: open a handful of images in data/raw/ and confirm "
-        "they're actually aerial/drone shots, not ground-level photos."
-    )
+    _save_metadata(slug, download_path, raw_dir.parent)
     return raw_dir
 
 
