@@ -6,21 +6,28 @@ int8-quantized TensorFlow Lite model, ready to embed into the
 
 ## Pipeline
 
+Everything runs through `cli.py --mode <mode> --slug <kaggle slug>`; the
+`make` targets wrap it. Files are named after the slug with `/` replaced by
+`_` (`<id>` below).
+
 ```
-data/raw/<class>/*.jpg
-        │  prepare_dataset.py
+kaggle dataset
+        │  --mode download
         ▼
-data/{train,val,test}/<class>/*.jpg
-        │  train.py
+datasets/<id>/raw/<class>/*.jpg
+        │  --mode split
         ▼
-models/fire_smoke_cnn.keras, models/labels.txt
-        │  model_helper/modelConverter.py
+datasets/<id>/{train,val,test}/<class>/*.jpg
+        │  --mode train
         ▼
-models/fire_smoke_cnn.tflite
-        │  evaluate.py (sanity check accuracy after quantization)
-        │  export_c_array.py
+models/<id>.keras, models/<id>.labels.txt
+        │  model_helper/modelConverter.py (int8 quantization, part of --mode full)
         ▼
-../vision_controller/main/model_data.{hpp,cpp}
+models/<id>.tflite
+        │  --mode eval (sanity check accuracy after quantization)
+        │  model_helper/cExport.py (run by the vision_controller build)
+        ▼
+<vision_controller build>/components/cnn/model_data.{h,cc}
 ```
 
 ## Setup
@@ -32,63 +39,61 @@ version (`.python-version`) and the locked dependencies (`uv.lock`):
 uv sync        # or: make venv
 ```
 
-Run scripts with `uv run <script>.py` (the `make` targets below do this for
+Run the CLI with `uv run cli.py ...` (the `make` targets below do this for
 you), or `source .venv/bin/activate` to use the environment directly.
 Add dependencies with `uv add <package>`.
 
 ## 1. Get data
 
-Populate `data/raw/<class>/*.jpg`, one folder per class, e.g.:
-
-```
-data/raw/fire/*.jpg
-data/raw/smoke/*.jpg
-data/raw/none/*.jpg
-```
-
-Folder names become the model's class labels (sorted alphabetically). You
-need at least two classes, and "none" (negative/background images) matters
-as much as the positive classes for a usable detector.
-
-To get started quickly:
-
 ```bash
-make download   # pulls a starter fire/non-fire dataset via kagglehub (see
-                # download_dataset.py for details and caveats -- you'll need
-                # a Kaggle account/API token, and it does NOT include smoke).
+make download   # pulls the dataset via kagglehub into datasets/<id>/raw/
+                # (needs a Kaggle account/API token; see dataset_helper/download.py)
 ```
 
-Add `data/raw/smoke/*.jpg` yourself (e.g. crop frames from a fire+smoke
-object-detection dataset, or search Kaggle for a smoke-classification set)
-if you want smoke as its own class rather than merging it into "fire".
+Images end up in `datasets/<id>/raw/<class>/*.jpg`, one folder per class.
+Folder names become the model's class labels (sorted alphabetically); known
+aliases such as `nofire` are mapped to `none`. You need at least two
+classes, and "none" (negative/background images) matters as much as the
+positive classes for a usable detector. The default dataset does NOT
+include smoke.
+
+`make similarity` checks the raw images for duplicates and near-duplicates
+and copies identical files to `datasets/<id>/duplicates/`.
 
 ## 2. Run the pipeline
 
 ```bash
-make prepare   # splits data/raw into train/val/test (70/15/15)
-make train     # trains the CNN, ~a few minutes on CPU for a small dataset
-make convert   # int8-quantizes to .tflite
-make evaluate  # accuracy/confusion matrix on the test set, post-quantization
-make export    # writes model_data.hpp/.cpp into ../vision_controller/main/
+make pipeline  # download + split, train, int8-quantize, evaluate on the test set
 ```
 
-or all at once (skipping download, assuming `data/raw/` is already populated):
+or step by step:
 
 ```bash
-make pipeline
+make prepare   # splits datasets/<id>/raw into train/val/test (60/20/20)
+make train     # trains the CNN (keras model only, no .tflite)
+make evaluate  # accuracy/confusion matrix of the .tflite model on the test set
 ```
+
+`make evaluate` needs the `.tflite` model, which only `make pipeline`
+currently produces.
+
+Training parameters and the dataset can be overridden per call, e.g.
+`make pipeline EPOCHS=5 BATCH_SIZE=64 SLUG=owner/other-dataset`. When using
+another dataset, set `CNN_MODEL_NAME` in the vision_controller CMake cache
+to the matching `<id>` so the firmware embeds that model.
 
 ## Model
 
-`model.py` builds a small depthwise-separable CNN (same architectural
-family as MobileNet / the TFLite Micro "person detection" reference model):
-96x96x3 input, ~5 depthwise-separable blocks, global average pooling, dense
-softmax head. This is deliberately small -- the ESP32 needs to fit the
-whole interpreter, tensor arena, and activations in a few hundred KB of RAM,
-not just the model weights. If you need more accuracy and have headroom
-(e.g. an S3 board with PSRAM), widen the `filters` in `model.py` and/or
-increase `IMAGE_SIZE` in `config.py`; both directly trade off against the
-tensor arena size configured in `vision_controller/main/inference.cpp`.
+`model_helper/modelCreator.py` builds a small depthwise-separable CNN (same
+architectural family as MobileNet / the TFLite Micro "person detection"
+reference model): 96x96x3 input, ~5 depthwise-separable blocks, global
+average pooling, dense softmax head. This is deliberately small -- the ESP32
+needs to fit the whole interpreter, tensor arena, and activations in a few
+hundred KB of RAM, not just the model weights. If you need more accuracy and
+have headroom (e.g. an S3 board with PSRAM), widen the `filters` in
+`modelCreator.py` and/or increase `IMAGE_SIZE` (`make ... IMAGE_SIZE=128`);
+both directly trade off against the tensor arena size (`kArenaSize` in
+`vision_controller/components/cnn/CNN.cpp`).
 
 ## Why int8 quantization
 
@@ -97,6 +102,6 @@ weights, activations, input and output) -- there's no practical float32
 inference path at any useful framerate without an FPU-heavy CPU. This
 happens in `model_helper/modelConverter.py` via post-training quantization, using a
 sample of the training set as the representative dataset TFLite needs to
-compute per-tensor quantization ranges. `evaluate.py` re-checks accuracy
+compute per-tensor quantization ranges. `--mode eval` re-checks accuracy
 after quantization since int8 rounding can occasionally hurt a borderline
 class more than others.

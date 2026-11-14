@@ -32,6 +32,7 @@ def splitted_dataset_dirs(slug: str, root: Path | None = None):
         "test": test_path,
         "val": val_path
     }
+    return data
 
 def find_class_dirs(download_path: Path, class_aliases: dict[str, list[str]] | None = None) -> dict[str, list[Path]]:
     """Find every source directory per class among all subdirectories.

@@ -67,7 +67,7 @@ def main():
             _check_args(image_size=args.image_size)
             model_names = model_helper.commons.model_filenames(model_id, None)
             evaluation = evaluate.evaluate_tflite_model(model_names["tflite"],
-                                                        dataset_helper.commons.splitted_dataset_dirs(args.slug)["train"],
+                                                        dataset_helper.commons.splitted_dataset_dirs(args.slug)["test"],
                                                         args.image_size)
             evaluate.save_results(EVALUATIONS_DIR, evaluation)
         case Mode.FULL:
