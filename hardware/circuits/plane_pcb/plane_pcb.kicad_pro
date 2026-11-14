@@ -172,6 +172,7 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
+          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -183,6 +184,7 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
+          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -194,6 +196,7 @@
         {
           "td_allow_use_two_tracks": true,
           "td_curve_segcount": 0,
+          "td_enabled": false,
           "td_height_ratio": 1.0,
           "td_length_ratio": 0.5,
           "td_maxheight": 2.0,
@@ -469,6 +472,7 @@
       "pin_to_pin": "warning",
       "power_pin_not_driven": "error",
       "same_local_global_label": "warning",
+      "same_local_global_power": "warning",
       "similar_label_and_power": "warning",
       "similar_labels": "warning",
       "similar_power": "warning",
@@ -661,7 +665,7 @@
         "uuid": "29bba210-234b-4ec4-8132-8ca35576c137"
       }
     ],
-    "used_designators": "imu1,#FLG6b8d4e4a1,#FLGbad8c76e1,#FLG5e71eb63-64,J5,GPS_Modul1,lora1,Power1,Battery_Balancer1,I2C_Bus1,#FLGb95d2c1f1,Arduino_Nano1,#FLG0e31a19c1,magnetometer1,LevelShifter1,U1-2,SBUS_Empfänger1-2,C1-4,R1-2,R7-21,#FLG694fb428-429,#FLGbc868d3f1",
+    "used_designators": "#FLG0e31a19c1,#FLG5e71eb63-64,#FLG694fb428-429,#FLG6b8d4e4a1,#FLGb95d2c1f1,#FLGbad8c76e1,#FLGbc868d3f1,Arduino_Nano1,Battery_Balancer1,C1-4,GPS_Modul1,I2C_Bus1,J5,LevelShifter1,Power1,R1-2,R7-21,SBUS_Empfänger1-2,U1-2,imu1,lora1,magnetometer1",
     "variants": []
   },
   "sheets": [
