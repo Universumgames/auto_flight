@@ -37,7 +37,7 @@ from sklearn.metrics import (
 
 import cli_defaults
 from constants import EVALUATIONS_DIR
-from dataset_helper import load
+from dataset_helper import SimpleDataset
 
 BOOTSTRAP_SAMPLES = 1000
 BOOTSTRAP_SEED = 0
@@ -203,7 +203,7 @@ def save_results(out_dir: Path, report: dict):
 
 # ---------------------------------------------------------------- entry points
 
-def evaluate_models(model_paths: list[Path], test_dir: Path, image_size: int,
+def evaluate_models(model_paths: list[Path], test: SimpleDataset, image_size: int,
                     positive_class: str | None = "fire", out_dir: Path | None = EVALUATIONS_DIR,
                     tag: str | None = None) -> dict[Path, dict]:
     """
@@ -213,8 +213,9 @@ def evaluate_models(model_paths: list[Path], test_dir: Path, image_size: int,
     out_dir: where to write JSON reports and results.csv (None = print only)
     returns: model path -> metrics
     """
-    images, labels, class_names = load.load_test_images(test_dir, image_size)
-    images, labels = np.stack(images), np.asarray(labels)
+    images, labels = test.to_numpy(image_size)
+    class_names = list(test.class_names)
+    test_dir = test.root / test.name
     print(f"Evaluating on {len(images)} test images from {test_dir}, classes: {class_names}")
 
     results = {}
@@ -254,9 +255,9 @@ def evaluate_models(model_paths: list[Path], test_dir: Path, image_size: int,
     return results
 
 
-def evaluate_tflite_model(tfLiteModel: Path, test_dir: Path, image_size: int, **kwargs) -> dict:
+def evaluate_tflite_model(tfLiteModel: Path, test: SimpleDataset, image_size: int, **kwargs) -> dict:
     """Backwards-compatible wrapper: evaluate a single tflite model."""
-    return evaluate_models([tfLiteModel], test_dir, image_size, **kwargs)[tfLiteModel]
+    return evaluate_models([tfLiteModel], test, image_size, **kwargs)[tfLiteModel]
 
 
 def main():
@@ -273,7 +274,7 @@ def main():
     if not args.test_dir.is_dir():
         raise SystemExit(f"{args.test_dir} not found -- split the dataset first.")
 
-    evaluate_models(args.model, args.test_dir, args.image_size, args.positive_class,
+    evaluate_models(args.model, SimpleDataset.from_dir(args.test_dir), args.image_size, args.positive_class,
                     None if args.no_save else args.out_dir, args.tag)
 
 

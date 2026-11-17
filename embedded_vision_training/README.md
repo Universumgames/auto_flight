@@ -47,7 +47,7 @@ Add dependencies with `uv add <package>`.
 
 ```bash
 make download   # pulls the dataset via kagglehub into datasets/<id>/raw/
-                # (needs a Kaggle account/API token; see dataset_helper/download.py)
+                # (needs a Kaggle account/API token; see dataset_helper/sources.py)
 ```
 
 Images end up in `datasets/<id>/raw/<class>/*.jpg`, one folder per class.
@@ -60,6 +60,24 @@ include smoke.
 `make similarity` checks the raw images for duplicates and near-duplicates
 and copies identical files to `datasets/<id>/duplicates/`.
 
+Dataset handling lives in `dataset_helper` as chainable, immutable objects:
+a `SimpleDataset` is a list of (image path, label) samples, a `SplitDataset`
+holds its train/val/test subsets. Operations return new datasets pointing at
+the same files in `raw/`, nothing is copied:
+
+```python
+splits = (KaggleSource(slug).fetch()
+          .dedupe(ExactDuplicates(), CosineDuplicates(0.99))
+          .split((0.6, 0.2, 0.2), seed=42)
+          .remove_leakage(ExactDuplicates(), CosineDuplicates(0.99)))
+splits.save()                                  # datasets/<id>/split.json
+splits.analyze().print_report()                # similarity report
+train_ds = splits.train.to_tf(96, 32, AUGMENTATION, shuffle=True)
+```
+
+Hashes and embeddings are cached per image in `datasets/<id>/features.npz`,
+so deduplication and similarity reports only embed new images.
+
 ## 2. Run the pipeline
 
 ```bash
@@ -69,7 +87,7 @@ make pipeline  # download + split, train, int8-quantize, evaluate on the test se
 or step by step:
 
 ```bash
-make prepare   # splits datasets/<id>/raw into train/val/test (60/20/20)
+make prepare   # dedupes and splits datasets/<id>/raw 60/20/20 into datasets/<id>/split.json
 make train     # trains the CNN (keras model only, no .tflite)
 make evaluate  # accuracy/confusion matrix of the .tflite model on the test set
 ```

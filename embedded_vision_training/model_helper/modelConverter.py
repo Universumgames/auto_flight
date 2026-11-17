@@ -11,22 +11,22 @@ import tensorflow as tf
 from ai_edge_litert.interpreter import Interpreter
 from tensorflow import keras
 
-from dataset_helper import load
+from dataset_helper import SimpleDataset
 
 
 # PyCharm can't statically resolve tf.lite.* / tf.int8 (TensorFlow lazy-loads them)
 # noinspection PyUnresolvedReferences
-def quantize_model(model: keras.Model, train_dir: Path, image_size: int) -> bytes:
+def quantize_model(model: keras.Model, train: SimpleDataset, image_size: int) -> bytes:
     """
     Quantize the model for embedded use
     model: source Model
-    train_dir: path to the training data directory
+    train: training data to calibrate the quantization with
     image_size: the image size
     @return: serialized quantized .tflite flatbuffer
     """
     converter = tf.lite.TFLiteConverter.from_keras_model(model)
     converter.optimizations = [tf.lite.Optimize.DEFAULT]
-    converter.representative_dataset = lambda: load.representative_dataset(train_dir, image_size, num_samples=200)
+    converter.representative_dataset = lambda: train.representative(image_size, num_samples=200)
     converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
     converter.inference_input_type = tf.int8  # input tensor is int8
     converter.inference_output_type = tf.int8  # output tensor is int8
@@ -35,15 +35,15 @@ def quantize_model(model: keras.Model, train_dir: Path, image_size: int) -> byte
 
     return tflite_model
 
-def export_quantized(model: keras.Model, train_dir: Path, image_size: int, dest: Path) -> None:
+def export_quantized(model: keras.Model, train: SimpleDataset, image_size: int, dest: Path) -> None:
     """
     Create a quantized model for embedded use
     model: source Model
-    train_dir: path to the training data directory
+    train: training data to calibrate the quantization with
     image_size: the image size
     dest: path to the quantized model
     """
-    tflite_model = quantize_model(model, train_dir, image_size)
+    tflite_model = quantize_model(model, train, image_size)
 
     with open(dest, "wb") as f:
         f.write(tflite_model)
@@ -74,7 +74,7 @@ def main():
     tflite_filename = commons.model_filenames(args.model.stem)["tflite"]
     output_file = args.output if args.output is not None else tflite_filename
 
-    export_quantized(model, args.train_dir, args.image_size, output_file)
+    export_quantized(model, SimpleDataset.from_dir(args.train_dir), args.image_size, output_file)
 
 
 if __name__ == "__main__":

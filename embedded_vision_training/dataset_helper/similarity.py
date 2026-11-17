@@ -1,10 +1,7 @@
 """Measure how similar dataset splits are to each other and how diverse each split is.
 
-Works on any set of split directories structured as <split>/<class>/<image>, e.g. train/val/test or only raw.
-For every split images are described in three ways:
-  * a SHA-256 hash of the file bytes for exact file duplicates
-  * a difference hash (dHash) on a grid of HASH_SCALE x the image side for exact / near-exact duplicates
-  * an embedding from an ImageNet-pretrained MobileNetV2 for semantic similarity
+Works on any set of datasets, e.g. the train/val/test splits of a SplitDataset or only the raw SimpleDataset.
+Images are compared by their file hash, difference hash and embedding, see features.py.
 
 Per split pair (e.g. train vs. test):
   * exact duplicates: images in B whose file is byte-identical to a file in A
@@ -16,34 +13,34 @@ Per split pair (e.g. train vs. test):
 Per split (and per class within each split):
   * class counts, mean pairwise cosine similarity (higher = less diverse)
   * groups of byte-identical files, hash near-duplicate pairs, images with a hash / cosine near-duplicate
-  * images filter_duplicates would remove, near-duplicates with a different label, most similar pairs
+  * images CosineDuplicates would remove, near-duplicates with a different label, most similar pairs
 """
 
+from __future__ import annotations
+
 import csv
-import hashlib
 import json
 import shutil
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from itertools import combinations
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
-import tensorflow as tf
-from PIL import Image
 from scipy import linalg
 from scipy.spatial.distance import jensenshannon
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score
 
-from dataset_helper import download
-from dataset_helper.load import list_split_images
+from constants import DUPLICATE_COSINE_THRESHOLD, DUPLICATE_HASH_THRESHOLD
+from dataset_helper.features import EMBEDDING_IMAGE_SIZE, EMBEDDING_MODEL, hash_size_for
 
-EMBEDDING_IMAGE_SIZE = 224
-EMBEDDING_BATCH_SIZE = 64
-HASH_SCALE = 0.1  # hash grid side relative to the image side, e.g. 512x512 -> 51x51
-HASH_THRESHOLD = 0.08  # max share of differing hash bits to count as near-duplicate
-COSINE_THRESHOLD = 0.99  # nearest-neighbour similarity to count as near-duplicate
+if TYPE_CHECKING:
+    from dataset_helper.dataset import SimpleDataset
+
+HASH_THRESHOLD = DUPLICATE_HASH_THRESHOLD  # max share of differing hash bits to count as near-duplicate
+COSINE_THRESHOLD = DUPLICATE_COSINE_THRESHOLD  # nearest-neighbour similarity to count as near-duplicate
 NUM_EXAMPLES = 10  # most similar cross-split pairs listed in the report
 CHUNK_SIZE = 1024
 HASH_CHUNK_SIZE = 64  # hash distances need n_chunk x n_images x n_words memory
@@ -55,13 +52,19 @@ SEED = 0
 @dataclass
 class SplitData:
     """
-    Images of one split and their features
+    Images of one dataset and their features
     """
     paths: list[Path]
     labels: list[str]
-    file_hashes: list[str] = field(default_factory=list)  # SHA-256 per image
-    hashes: np.ndarray | None = None  # dHash packed into uint64 words, shape (n_images, n_words)
-    features: np.ndarray | None = None  # L2-normalized embeddings, shape (n_images, n_features)
+    file_hashes: list[str]  # SHA-256 per image
+    hashes: np.ndarray  # dHash packed into uint64 words, shape (n_images, n_words)
+    features: np.ndarray  # L2-normalized embeddings, shape (n_images, n_features)
+
+    @classmethod
+    def of(cls, ds: SimpleDataset, hash_size: int) -> SplitData:
+        paths = list(ds.paths)
+        return cls(paths, list(ds.labels), ds.features.sha256(paths), ds.features.dhashes(paths, hash_size),
+                   ds.features.embeddings(paths))
 
 
 @dataclass
@@ -143,45 +146,123 @@ class SimilarityReport:
     splits: dict[str, SplitStats] = field(default_factory=dict)
     pairs: list[PairComparison] = field(default_factory=list)
 
+    def print_report(self):
+        st = self.settings
+        print(f"\nDataset similarity: {self.dataset}")
+        print(f"hash: {st.hash_size}x{st.hash_size} grid, {st.hash_bits} bits, "
+              f"near-duplicate <= {st.hash_threshold_bits} differing bits")
+        print(f"near-duplicate: cosine > {st.cosine_threshold}\n")
+        header = (f"{'split/class':<16}{'images':>8}{'file dup':>10}{'hash pairs':>12}{'hash dup':>10}"
+                  f"{'nn cos':>8}{'cos dup':>9}{'filtered':>11}{'mean cos':>9}")
+        print(header)
 
-# ---------------------------------------------------------------- features
+        def row(name: str, s: DuplicateStats) -> str:
+            return (f"{name:<16}{s.n_images:>8}{s.file_duplicate_images:>10}{s.hash_duplicate_pairs:>12}"
+                    f"{s.hash_duplicate_image_fraction:>10.1%}{s.nn_cosine_mean:>8.3f}"
+                    f"{s.cosine_duplicate_image_fraction:>9.1%}"
+                    f"{s.filter_removed:>5} ({s.filter_removed_fraction:>3.0%}){s.mean_pairwise_cosine:>9.3f}")
 
-def file_hashes(paths: list[Path]) -> list[str]:
-    """
-    SHA-256 hex digest of the raw file bytes per image
-    """
-    hashes = []
-    for path in paths:
-        with open(path, "rb") as f:
-            hashes.append(hashlib.file_digest(f, "sha256").hexdigest())
-    return hashes
+        for name, s in self.splits.items():
+            print(row(name, s))
+            for c, cs in s.classes.items():
+                print(row(f"  {c}", cs))
+        print("\nfile dup: byte-identical copies that could be removed  hash pairs: near-duplicate hash pairs")
+        print("hash dup / cos dup: share of images with a near-duplicate  nn cos: mean similarity to the closest other image")
+        print("filtered: images CosineDuplicates removes (per class rows match dedupe(..., per_class=True))")
+        for name, s in self.splits.items():
+            print(f"{name}: {s.file_duplicate_mixed_label_groups} identical-file groups with mixed labels, "
+                  f"{s.cosine_duplicate_other_label} images whose near-duplicate has another label")
+
+        if not self.pairs:
+            return
+        print(f"\n{'pair':<14}{'file dup':>9}{'hash dup':>9}{'nn cos':>8}{'cos dup':>9}{'FD':>8}{'dom AUC':>9}{'class JS':>10}")
+        for p in self.pairs:
+            print(f"{p.a + '->' + p.b:<14}{p.file_duplicate_fraction:>9.1%}{p.hash_duplicate_fraction:>9.1%}{p.nn_cosine_mean:>8.3f}"
+                  f"{p.nn_cosine_duplicate_fraction:>9.1%}{p.frechet_distance:>8.3f}"
+                  f"{p.domain_classifier_auc:>9.3f}{p.class_js_distance:>10.3f}")
+        print("\nfile dup / hash dup / cos dup (pairs): share of the second split's images with an exact / near-duplicate "
+              "in the first split")
+
+    def save(self, out_dir: Path, name: str) -> Path:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        path = out_dir / f"{name}.{'-'.join(self.splits)}.similarity.json"
+        path.write_text(json.dumps(asdict(self), indent=2))
+        return path
+
+    def export_file_duplicates(self, out_dir: Path) -> Path:
+        """
+        Copy every group of byte-identical files into out_dir for manual inspection.
+        All files of a group share one name with a numbering postfix, e.g. dup_0001_1.png, dup_0001_2.png;
+        index.csv maps each copy back to its original path.
+        out_dir is recreated on every call, the original dataset is not modified.
+        """
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        out_dir.mkdir(parents=True)
+        with open(out_dir / "index.csv", "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["group", "file", "source"])
+            for g, group in enumerate(self.file_duplicate_groups, start=1):
+                for n, src in enumerate(group, start=1):
+                    src = Path(src)
+                    dst = out_dir / f"dup_{g:04d}_{n}{src.suffix}"
+                    shutil.copy2(src, dst)
+                    writer.writerow([g, dst.name, src.relative_to(self.dataset)])
+        return out_dir
+
+    def summary(self, report_path: Path, duplicates_dir: Path | None = None) -> dict:
+        """
+        Key numbers of the report for the dataset's metadata.json: the scores of the printed tables,
+        the duplicate counts and where the full report and exported duplicates are
+        duplicates_dir: directory export_file_duplicates copied the identical files to, None if they were not exported
+        """
+        def split_summary(s: DuplicateStats) -> dict:
+            return {
+                "n_images": s.n_images,
+                "file_duplicate_images": s.file_duplicate_images,
+                "hash_duplicate_pairs": s.hash_duplicate_pairs,
+                "hash_duplicate_image_fraction": s.hash_duplicate_image_fraction,
+                "nn_cosine_mean": s.nn_cosine_mean,
+                "cosine_duplicate_image_fraction": s.cosine_duplicate_image_fraction,
+                "filter_removed": s.filter_removed,
+                "filter_removed_fraction": s.filter_removed_fraction,
+                "mean_pairwise_cosine": s.mean_pairwise_cosine,
+            }
+
+        return {
+            "timestamp": self.timestamp,
+            "report": str(report_path),
+            "duplicates_dir": str(duplicates_dir) if duplicates_dir is not None else None,
+            "settings": asdict(self.settings),
+            "file_duplicate_groups": len(self.file_duplicate_groups),
+            "file_duplicate_images": sum(len(g) - 1 for g in self.file_duplicate_groups),
+            "splits": {
+                name: {
+                    **split_summary(s),
+                    "file_duplicate_mixed_label_groups": s.file_duplicate_mixed_label_groups,
+                    "cosine_duplicate_other_label": s.cosine_duplicate_other_label,
+                    "classes": {c: split_summary(cs) for c, cs in s.classes.items()},
+                } for name, s in self.splits.items()
+            },
+            "pairs": [
+                {
+                    "a": p.a,
+                    "b": p.b,
+                    "file_duplicate_fraction": p.file_duplicate_fraction,
+                    "file_duplicate_count": p.file_duplicate_count,
+                    "hash_duplicate_fraction": p.hash_duplicate_fraction,
+                    "hash_duplicate_count": p.hash_duplicate_count,
+                    "nn_cosine_mean": p.nn_cosine_mean,
+                    "nn_cosine_duplicate_fraction": p.nn_cosine_duplicate_fraction,
+                    "frechet_distance": p.frechet_distance,
+                    "domain_classifier_auc": p.domain_classifier_auc,
+                    "class_js_distance": p.class_js_distance,
+                } for p in self.pairs
+            ],
+        }
 
 
-def hash_size_for(path: Path, scale: float = HASH_SCALE) -> int:
-    """
-    Hash grid side for a dataset, scale x the shorter side of the given image
-    """
-    with Image.open(path) as img:
-        return max(2, round(min(img.size) * scale))
-
-
-def difference_hashes(paths: list[Path], hash_size: int) -> np.ndarray:
-    """
-    Compute a difference hash per image on a hash_size x hash_size grayscale grid,
-    comparing each pixel to its right neighbour -> hash_size * (hash_size - 1) bits
-    returns: hashes packed into uint64 words, shape (n_images, n_words)
-    """
-    n_bits = hash_size * (hash_size - 1)
-    n_bytes = -(-n_bits // 64) * 8  # pad to whole uint64 words
-    hashes = np.zeros((len(paths), n_bytes), dtype=np.uint8)
-    for i, path in enumerate(paths):
-        with Image.open(path) as img:
-            pixels = np.asarray(img.convert("L").resize((hash_size, hash_size), Image.Resampling.LANCZOS))
-        bits = (pixels[:, 1:] > pixels[:, :-1]).flatten()
-        packed = np.packbits(bits)
-        hashes[i, :len(packed)] = packed
-    return hashes.view(np.uint64)
-
+# ---------------------------------------------------------------- metrics
 
 def _hamming(chunk: np.ndarray, hashes: np.ndarray) -> np.ndarray:
     """
@@ -189,32 +270,6 @@ def _hamming(chunk: np.ndarray, hashes: np.ndarray) -> np.ndarray:
     """
     return np.bitwise_count(chunk[:, None, :] ^ hashes[None, :, :]).sum(axis=2, dtype=np.int64)
 
-
-def _load_image(path: tf.Tensor) -> tf.Tensor:
-    img = tf.io.decode_image(tf.io.read_file(path), channels=3, expand_animations=False)
-    img = tf.image.resize(img, (EMBEDDING_IMAGE_SIZE, EMBEDDING_IMAGE_SIZE))
-    return tf.keras.applications.mobilenet_v2.preprocess_input(img)
-
-
-def _embed_images(paths: list[Path], model: tf.keras.Model) -> np.ndarray:
-    """
-    Embed images with a pretrained feature extractor
-    returns: L2-normalized embeddings, shape (n_images, n_features)
-    """
-    ds = (tf.data.Dataset.from_tensor_slices([str(p) for p in paths])
-          .map(_load_image, num_parallel_calls=tf.data.AUTOTUNE)
-          .batch(EMBEDDING_BATCH_SIZE)
-          .prefetch(tf.data.AUTOTUNE))
-    features = model.predict(ds, verbose=0)
-    return features / np.linalg.norm(features, axis=1, keepdims=True)
-
-
-def _feature_extractor() -> tf.keras.Model:
-    return tf.keras.applications.MobileNetV2(include_top=False, pooling="avg", weights="imagenet",
-                                             input_shape=(EMBEDDING_IMAGE_SIZE, EMBEDDING_IMAGE_SIZE, 3))
-
-
-# ---------------------------------------------------------------- metrics
 
 def min_hamming_distances(a: np.ndarray, b: np.ndarray, exclude_self: bool = False) -> np.ndarray:
     """
@@ -348,7 +403,7 @@ def class_distribution(labels: list[str], class_names: list[str]) -> np.ndarray:
 # ---------------------------------------------------------------- report
 
 def _duplicate_stats(paths: list[Path], file_hashes_: list[str], hashes: np.ndarray, features: np.ndarray,
-                     hash_threshold: int) -> DuplicateStats:
+                     hash_threshold: int, cosine_threshold: float) -> DuplicateStats:
     """
     Exact, hash and cosine duplicate statistics within one set of images
     """
@@ -356,7 +411,7 @@ def _duplicate_stats(paths: list[Path], file_hashes_: list[str], hashes: np.ndar
     file_groups = file_duplicate_groups(paths, file_hashes_)
     hamming = min_hamming_distances(hashes, hashes, exclude_self=True) if n > 1 else np.empty(0)
     sims = nearest_neighbours(features, features, exclude_self=True)[0] if n > 1 else np.empty(0)
-    removed = int(n - greedy_keep(features, COSINE_THRESHOLD).sum())
+    removed = int(n - greedy_keep(features, cosine_threshold).sum())
     return DuplicateStats(
         n_images=n,
         file_duplicate_images=sum(len(g) - 1 for g in file_groups),
@@ -364,21 +419,21 @@ def _duplicate_stats(paths: list[Path], file_hashes_: list[str], hashes: np.ndar
         hash_duplicate_image_fraction=float((hamming <= hash_threshold).mean()) if n > 1 else 0.0,
         nn_cosine_mean=float(sims.mean()) if n > 1 else float("nan"),
         nn_cosine_median=float(np.median(sims)) if n > 1 else float("nan"),
-        cosine_duplicate_image_fraction=float((sims > COSINE_THRESHOLD).mean()) if n > 1 else 0.0,
+        cosine_duplicate_image_fraction=float((sims > cosine_threshold).mean()) if n > 1 else 0.0,
         filter_removed=removed,
         filter_removed_fraction=removed / n if n else 0.0,
         mean_pairwise_cosine=mean_pairwise_similarity(features),
     )
 
 
-def _analyze_split(s: SplitData, class_names: list[str], hash_threshold: int) -> SplitStats:
+def _analyze_split(s: SplitData, class_names: list[str], hash_threshold: int, cosine_threshold: float) -> SplitStats:
     labels = np.array(s.labels)
-    stats = _duplicate_stats(s.paths, s.file_hashes, s.hashes, s.features, hash_threshold)
+    stats = _duplicate_stats(s.paths, s.file_hashes, s.hashes, s.features, hash_threshold, cosine_threshold)
 
     # duplicates whose copy is labeled differently point to label noise
     file_groups = file_duplicate_groups(s.paths, s.file_hashes)
     sims, idxs = nearest_neighbours(s.features, s.features, exclude_self=True)
-    cross_label = (sims > COSINE_THRESHOLD) & (labels != labels[idxs])
+    cross_label = (sims > cosine_threshold) & (labels != labels[idxs])
 
     # most similar distinct pairs, each unordered pair listed once
     examples, seen = [], set()
@@ -391,13 +446,13 @@ def _analyze_split(s: SplitData, class_names: list[str], hash_threshold: int) ->
         if len(examples) == NUM_EXAMPLES:
             break
 
-    # what filter_duplicates does when the splitter calls it per class
+    # what dedupe(CosineDuplicates(), per_class=True) does
     classes = {}
     for c in class_names:
         mask = labels == c
         idx = np.flatnonzero(mask)
         classes[c] = _duplicate_stats([s.paths[i] for i in idx], [s.file_hashes[i] for i in idx],
-                                      s.hashes[mask], s.features[mask], hash_threshold)
+                                      s.hashes[mask], s.features[mask], hash_threshold, cosine_threshold)
 
     return SplitStats(
         **asdict(stats),
@@ -411,7 +466,7 @@ def _analyze_split(s: SplitData, class_names: list[str], hash_threshold: int) ->
 
 
 def _compare_pair(name_a: str, name_b: str, splits: dict[str, SplitData], class_names: list[str],
-                  hash_threshold: int) -> PairComparison:
+                  hash_threshold: int, cosine_threshold: float) -> PairComparison:
     a, b = splits[name_a], splits[name_b]
     hamming = min_hamming_distances(a.hashes, b.hashes)
     sims, idxs = nearest_neighbours(a.features, b.features)
@@ -427,7 +482,7 @@ def _compare_pair(name_a: str, name_b: str, splits: dict[str, SplitData], class_
         nn_cosine_mean=float(sims.mean()),
         nn_cosine_median=float(np.median(sims)),
         nn_cosine_p95=float(np.percentile(sims, 95)),
-        nn_cosine_duplicate_fraction=float((sims >= COSINE_THRESHOLD).mean()),
+        nn_cosine_duplicate_fraction=float((sims >= cosine_threshold).mean()),
         frechet_distance=frechet_distance(a.features, b.features),
         domain_classifier_auc=domain_classifier_auc(a.features, b.features),
         class_js_distance=float(jensenshannon(class_distribution(a.labels, class_names),
@@ -439,172 +494,41 @@ def _compare_pair(name_a: str, name_b: str, splits: dict[str, SplitData], class_
     )
 
 
-def compare_splits(ds_root: Path, split_names: tuple[str, ...] = ("train", "val", "test")) -> SimilarityReport:
+def compare(datasets: dict[str, SimpleDataset], cosine_threshold: float = COSINE_THRESHOLD,
+            hash_threshold: float = HASH_THRESHOLD) -> SimilarityReport:
     """
-    Compute the similarity report between and within the splits of a dataset
-    ds_root: dataset dir containing one directory per split, each structured as <split>/<class>/<image>
-    split_names: splits to analyze, every pair of them is compared; a single split (e.g. "raw") is only analyzed
+    Compute the similarity report between and within datasets, usually via SimpleDataset.analyze or
+    SplitDataset.analyze
+    datasets: name -> dataset, every pair of them is compared; a single dataset (e.g. "raw") is only analyzed
+    cosine_threshold: embedding similarity above which two images count as near-duplicates
+    hash_threshold: max share of differing dHash bits for two images to count as near-duplicates
     """
-    model = _feature_extractor()
-    splits = {name: SplitData(*list_split_images(ds_root / name)) for name in split_names}
+    names = list(datasets)
+    first = datasets[names[0]]
     # one grid size for the whole dataset so all hashes have the same length
-    hash_size = hash_size_for(splits[split_names[0]].paths[0])
+    hash_size = hash_size_for(first.paths[0])
     hash_bits = hash_size * (hash_size - 1)
-    hash_threshold = int(hash_bits * HASH_THRESHOLD)
-    for name, s in splits.items():
-        print(f"{name}: hashing and embedding {len(s.paths)} images")
-        s.file_hashes = file_hashes(s.paths)
-        s.hashes = difference_hashes(s.paths, hash_size)
-        s.features = _embed_images(s.paths, model)
+    hash_threshold_bits = int(hash_bits * hash_threshold)
+    splits = {}
+    for name, ds in datasets.items():
+        print(f"{name}: hashing and embedding {len(ds)} images")
+        splits[name] = SplitData.of(ds, hash_size)
 
-    class_names = sorted({l for s in splits.values() for l in s.labels})
+    class_names = sorted({c for ds in datasets.values() for c in ds.class_names})
     report = SimilarityReport(
         timestamp=datetime.now().isoformat(timespec="seconds"),
-        dataset=str(ds_root),
-        settings=ReportSettings(embedding_model="MobileNetV2/imagenet", embedding_image_size=EMBEDDING_IMAGE_SIZE,
-                                hash_size=hash_size, hash_bits=hash_bits, hash_threshold_bits=hash_threshold,
-                                cosine_threshold=COSINE_THRESHOLD),
+        dataset=str(first.root),
+        settings=ReportSettings(embedding_model=EMBEDDING_MODEL, embedding_image_size=EMBEDDING_IMAGE_SIZE,
+                                hash_size=hash_size, hash_bits=hash_bits, hash_threshold_bits=hash_threshold_bits,
+                                cosine_threshold=cosine_threshold),
         class_names=class_names,
         file_duplicate_groups=file_duplicate_groups([p for s in splits.values() for p in s.paths],
                                                     [h for s in splits.values() for h in s.file_hashes]),
     )
     for name, s in splits.items():
         print(f"analyzing {name}")
-        report.splits[name] = _analyze_split(s, class_names, hash_threshold)
-    for name_a, name_b in combinations(split_names, 2):
+        report.splits[name] = _analyze_split(s, class_names, hash_threshold_bits, cosine_threshold)
+    for name_a, name_b in combinations(names, 2):
         print(f"comparing {name_a} <-> {name_b}")
-        report.pairs.append(_compare_pair(name_a, name_b, splits, class_names, hash_threshold))
+        report.pairs.append(_compare_pair(name_a, name_b, splits, class_names, hash_threshold_bits, cosine_threshold))
     return report
-
-
-def print_report(report: SimilarityReport):
-    st = report.settings
-    print(f"\nDataset similarity: {report.dataset}")
-    print(f"hash: {st.hash_size}x{st.hash_size} grid, {st.hash_bits} bits, "
-          f"near-duplicate <= {st.hash_threshold_bits} differing bits")
-    print(f"near-duplicate: cosine > {st.cosine_threshold}\n")
-    header = (f"{'split/class':<16}{'images':>8}{'file dup':>10}{'hash pairs':>12}{'hash dup':>10}"
-              f"{'nn cos':>8}{'cos dup':>9}{'filtered':>11}{'mean cos':>9}")
-    print(header)
-
-    def row(name: str, s: DuplicateStats) -> str:
-        return (f"{name:<16}{s.n_images:>8}{s.file_duplicate_images:>10}{s.hash_duplicate_pairs:>12}"
-                f"{s.hash_duplicate_image_fraction:>10.1%}{s.nn_cosine_mean:>8.3f}"
-                f"{s.cosine_duplicate_image_fraction:>9.1%}"
-                f"{s.filter_removed:>5} ({s.filter_removed_fraction:>3.0%}){s.mean_pairwise_cosine:>9.3f}")
-
-    for name, s in report.splits.items():
-        print(row(name, s))
-        for c, cs in s.classes.items():
-            print(row(f"  {c}", cs))
-    print("\nfile dup: byte-identical copies that could be removed  hash pairs: near-duplicate hash pairs")
-    print("hash dup / cos dup: share of images with a near-duplicate  nn cos: mean similarity to the closest other image")
-    print("filtered: images filter_duplicates removes (per class rows match the splitter, which filters per class)")
-    for name, s in report.splits.items():
-        print(f"{name}: {s.file_duplicate_mixed_label_groups} identical-file groups with mixed labels, "
-              f"{s.cosine_duplicate_other_label} images whose near-duplicate has another label")
-
-    if not report.pairs:
-        return
-    print(f"\n{'pair':<14}{'file dup':>9}{'hash dup':>9}{'nn cos':>8}{'cos dup':>9}{'FD':>8}{'dom AUC':>9}{'class JS':>10}")
-    for p in report.pairs:
-        print(f"{p.a + '->' + p.b:<14}{p.file_duplicate_fraction:>9.1%}{p.hash_duplicate_fraction:>9.1%}{p.nn_cosine_mean:>8.3f}"
-              f"{p.nn_cosine_duplicate_fraction:>9.1%}{p.frechet_distance:>8.3f}"
-              f"{p.domain_classifier_auc:>9.3f}{p.class_js_distance:>10.3f}")
-    print("\nfile dup / hash dup / cos dup (pairs): share of the second split's images with an exact / near-duplicate "
-          "in the first split")
-
-
-def export_file_duplicates(report: SimilarityReport, out_dir: Path) -> Path:
-    """
-    Copy every group of byte-identical files into out_dir for manual inspection.
-    All files of a group share one name with a numbering postfix, e.g. dup_0001_1.png, dup_0001_2.png;
-    index.csv maps each copy back to its original path.
-    out_dir is recreated on every call, the original dataset is not modified.
-    """
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
-    out_dir.mkdir(parents=True)
-    with open(out_dir / "index.csv", "w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["group", "file", "source"])
-        for g, group in enumerate(report.file_duplicate_groups, start=1):
-            for n, src in enumerate(group, start=1):
-                src = Path(src)
-                dst = out_dir / f"dup_{g:04d}_{n}{src.suffix}"
-                shutil.copy2(src, dst)
-                writer.writerow([g, dst.name, src.relative_to(report.dataset)])
-    return out_dir
-
-
-def save_report(out_dir: Path, name: str, report: SimilarityReport) -> Path:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{name}.{'-'.join(report.splits)}.similarity.json"
-    path.write_text(json.dumps(asdict(report), indent=2))
-    return path
-
-def update_metadata(slug: str, report: SimilarityReport, report_path: Path, duplicates_dir: Path | None = None):
-    """
-    Store the key numbers of a similarity report under "similarity" in the dataset's metadata.json:
-    the scores of the printed tables, the duplicate counts and where the full report and exported duplicates are
-    duplicates_dir: directory export_file_duplicates copied the identical files to, None if they were not exported
-    """
-    def split_summary(s: DuplicateStats) -> dict:
-        return {
-            "n_images": s.n_images,
-            "file_duplicate_images": s.file_duplicate_images,
-            "hash_duplicate_pairs": s.hash_duplicate_pairs,
-            "hash_duplicate_image_fraction": s.hash_duplicate_image_fraction,
-            "nn_cosine_mean": s.nn_cosine_mean,
-            "cosine_duplicate_image_fraction": s.cosine_duplicate_image_fraction,
-            "filter_removed": s.filter_removed,
-            "filter_removed_fraction": s.filter_removed_fraction,
-            "mean_pairwise_cosine": s.mean_pairwise_cosine,
-        }
-
-    download.update_metadata(slug, {"similarity": {
-        "timestamp": report.timestamp,
-        "report": str(report_path),
-        "duplicates_dir": str(duplicates_dir) if duplicates_dir is not None else None,
-        "settings": asdict(report.settings),
-        "file_duplicate_groups": len(report.file_duplicate_groups),
-        "file_duplicate_images": sum(len(g) - 1 for g in report.file_duplicate_groups),
-        "splits": {
-            name: {
-                **split_summary(s),
-                "file_duplicate_mixed_label_groups": s.file_duplicate_mixed_label_groups,
-                "cosine_duplicate_other_label": s.cosine_duplicate_other_label,
-                "classes": {c: split_summary(cs) for c, cs in s.classes.items()},
-            } for name, s in report.splits.items()
-        },
-        "pairs": [
-            {
-                "a": p.a,
-                "b": p.b,
-                "file_duplicate_fraction": p.file_duplicate_fraction,
-                "file_duplicate_count": p.file_duplicate_count,
-                "hash_duplicate_fraction": p.hash_duplicate_fraction,
-                "hash_duplicate_count": p.hash_duplicate_count,
-                "nn_cosine_mean": p.nn_cosine_mean,
-                "nn_cosine_duplicate_fraction": p.nn_cosine_duplicate_fraction,
-                "frechet_distance": p.frechet_distance,
-                "domain_classifier_auc": p.domain_classifier_auc,
-                "class_js_distance": p.class_js_distance,
-            } for p in report.pairs
-        ],
-    }})
-
-
-def filter_duplicates(src_files: list[Path], duplicate_threshold: float = COSINE_THRESHOLD) -> list[Path]:
-    """
-    Remove near-duplicate images based on the cosine similarity of their embeddings.
-    Files are processed in the given order: a file is kept unless its similarity to an already kept file is
-    greater than duplicate_threshold, so no two of the returned files are more similar than that.
-    src_files: image files to filter
-    duplicate_threshold: cosine similarity above which two images count as duplicates
-    returns: the kept files in their original order
-    """
-    if not src_files:
-        return []
-    keep = greedy_keep(_embed_images(src_files, _feature_extractor()), duplicate_threshold)
-    return [f for f, k in zip(src_files, keep) if k]

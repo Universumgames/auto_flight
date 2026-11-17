@@ -1,13 +1,12 @@
 import argparse
+from dataclasses import asdict
 from enum import Enum
 
-import dataset_helper
 import model_helper
-from constants import DATASETS_DIR, MODELS_DIR, EVALUATIONS_DIR, TRAIN_VAL_TEST_SPLIT, SPLIT_SEED
-from dataset_helper import download, load, commons, similarity
+from constants import MODELS_DIR, EVALUATIONS_DIR, TRAIN_VAL_TEST_SPLIT, SPLIT_SEED, DUPLICATE_COSINE_THRESHOLD
+from dataset_helper import CosineDuplicates, ExactDuplicates, KaggleSource, SplitDataset, similarity
 from model_helper import trainModel, evaluate, commons
 from model_helper.modelPipeline import test_model_iteration
-from dataset_helper import splitter
 
 
 class Mode(Enum):
@@ -27,6 +26,24 @@ def _check_args(**kwargs):
             raise Exception(f"Argument is missing for argument {k}")
 
 
+def build_splits(source: KaggleSource, cosine_threshold: float) -> SplitDataset:
+    """
+    Download, deduplicate and split the dataset, then drop held-out images that duplicate training images.
+    Deterministic, and cheap after the first run since hashes and embeddings are cached in features.npz.
+    The resulting split is written to <dataset>/split.json and summarized in metadata.json.
+    """
+    duplicates = (ExactDuplicates(), CosineDuplicates(cosine_threshold))
+    splits = (source.fetch()
+              .dedupe(*duplicates)
+              .split(TRAIN_VAL_TEST_SPLIT, SPLIT_SEED)
+              .remove_leakage(*duplicates))
+    manifest = splits.save()
+    source.metadata.update({"split": {"manifest": str(manifest), "settings": asdict(splits.settings),
+                                      "counts": splits.class_counts()}})
+    print(f"Split written to {manifest}")
+    return splits
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mode", type=Mode, choices=list(Mode), help="Set the operation mode")
@@ -36,55 +53,61 @@ def main():
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--batch-size", type=int)
     parser.add_argument("--learning-rate", type=float, default=1e-3)
+    parser.add_argument("--cosine-threshold", type=float, default=DUPLICATE_COSINE_THRESHOLD,
+                        help="Embedding similarity above which two images count as duplicates")
     parser.add_argument("--splits", nargs="+", default=["train", "val", "test"],
-                        help="Dataset directories to run the similarity check on, e.g. --splits raw")
+                        help="Datasets to run the similarity check on, any of raw, train, val, test, e.g. --splits raw")
     parser.add_argument("--export-duplicates", action="store_true")
+    parser.add_argument("--materialize", action="store_true",
+                        help="With --mode split: also copy the split into <dataset>/{train,val,test}/<class>/")
 
     args = parser.parse_args()
 
     _check_args(slug=args.slug)
 
-    model_id = dataset_helper.commons.slug_to_id(args.slug)
-    ds_root_dir = DATASETS_DIR / model_id
+    source = KaggleSource(args.slug)
 
     match args.mode:
         case Mode.DOWNLOAD:
-            download.download_ds_slug(args.slug, None, None)
+            source.download()
         case Mode.SPLIT:
-            train_ratio, val_ratio, test_ratio = TRAIN_VAL_TEST_SPLIT
-            seed = SPLIT_SEED
-
-            train_dir, val_dir, test_dir = splitter.download_and_split_dataset(args.slug, None, train_ratio, val_ratio,
-                                                                               seed)
+            splits = build_splits(source, args.cosine_threshold)
+            if args.materialize:
+                for name, path in splits.materialize().items():
+                    print(f"{name} copied to {path}")
         case Mode.TRAIN:
             _check_args(image_size=args.image_size, batch_size=args.batch_size, channels=args.channels, learning_rate=args.learning_rate, epochs=args.epochs)
-            train_ds, val_ds, class_names = load.load_training_datasets(
-                ds_root_dir, model_helper.commons.AUGMENTATION, args.image_size,
-                args.batch_size)
-            model, history, metadata = trainModel.train_new_model(model_id, args.channels, args.image_size, train_ds, val_ds, class_names,
-                                       args.learning_rate, args.epochs, None)
+            splits = build_splits(source, args.cosine_threshold)
+            train_ds = splits.train.to_tf(args.image_size, args.batch_size, model_helper.commons.AUGMENTATION,
+                                          shuffle=True)
+            val_ds = splits.val.to_tf(args.image_size, args.batch_size)
+            model, history, metadata = trainModel.train_new_model(source.id, args.channels, args.image_size, train_ds, val_ds,
+                                                                  list(splits.class_names), args.learning_rate, args.epochs, None)
         case Mode.EVALUATE:
             _check_args(image_size=args.image_size)
-            model_names = model_helper.commons.model_filenames(model_id, None)
-            evaluation = evaluate.evaluate_tflite_model(model_names["tflite"],
-                                                        dataset_helper.commons.splitted_dataset_dirs(args.slug)["test"],
-                                                        args.image_size)
+            splits = build_splits(source, args.cosine_threshold)
+            model_names = model_helper.commons.model_filenames(source.id, None)
+            evaluation = evaluate.evaluate_tflite_model(model_names["tflite"], splits.test, args.image_size)
             evaluate.save_results(EVALUATIONS_DIR, evaluation)
         case Mode.FULL:
             _check_args(image_size=args.image_size, channels=args.channels, batch_size=args.batch_size, learning_rate=args.learning_rate, epochs=args.epochs)
-            test_model_iteration(args.slug, args.image_size, args.channels, args.batch_size, args.learning_rate,
-                                 args.epochs, model_helper.commons.AUGMENTATION, None)
+            splits = build_splits(source, args.cosine_threshold)
+            test_model_iteration(splits, args.image_size, args.channels, args.batch_size, args.learning_rate,
+                                 args.epochs, model_helper.commons.AUGMENTATION)
         case Mode.SIMILARITY:
-            raw_dir = dataset_helper.download.download_ds_slug(args.slug, None, None)
-            report = similarity.compare_splits(ds_root_dir, tuple(args.splits))
-            similarity.print_report(report)
-            report_path = similarity.save_report(EVALUATIONS_DIR, model_id, report)
+            raw = source.fetch()
+            datasets = {"raw": raw}
+            if set(args.splits) - {"raw"}:
+                datasets.update(build_splits(source, args.cosine_threshold).items())
+            report = similarity.compare({name: datasets[name] for name in args.splits}, args.cosine_threshold)
+            report.print_report()
+            report_path = report.save(EVALUATIONS_DIR, source.id)
             print(f"Report written to {report_path}")
             dup_dir = None
             if args.export_duplicates:
-                dup_dir = similarity.export_file_duplicates(report, ds_root_dir / "duplicates")
+                dup_dir = report.export_file_duplicates(source.root / "duplicates")
                 print(f"{len(report.file_duplicate_groups)} groups of identical files copied to {dup_dir}")
-            similarity.update_metadata(args.slug, report, report_path, dup_dir)
+            source.metadata.update({"similarity": report.summary(report_path, dup_dir)})
 
     pass
 

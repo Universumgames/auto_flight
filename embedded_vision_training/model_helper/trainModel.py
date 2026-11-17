@@ -1,6 +1,6 @@
 """Train the fire/smoke CNN on data/{train,val}/<class>/*.jpg."""
 import json
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import tensorflow as tf
@@ -21,9 +21,10 @@ class TrainingMetadata:
     epochs: int
     batch_size: int = 0
 
-    def safe_metadata(self):
+    def save_metadata(self):
+        constants.TRAIN_METADATA_DIR.mkdir(parents=True, exist_ok=True)
         train_metadata_path = constants.TRAIN_METADATA_DIR / f"metadata_{self.model_name}.json"
-        train_metadata_path.write_text(json.dumps(self))
+        train_metadata_path.write_text(json.dumps(asdict(self), indent=2))
 
 
 def train_new_model(model_name: str, color_channels: int, image_size: int, train_ds: tf.data.Dataset,
@@ -60,7 +61,7 @@ def train_new_model(model_name: str, color_channels: int, image_size: int, train
     ]
 
     train_metadata = TrainingMetadata(model_name, color_channels, image_size, class_names, epochs)
-    train_metadata.safe_metadata()
+    train_metadata.save_metadata()
 
     history = model.fit(train_ds, validation_data=val_ds, epochs=epochs, callbacks=callbacks)
 
