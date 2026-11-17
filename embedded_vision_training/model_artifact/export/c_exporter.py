@@ -3,7 +3,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from model_artifact.artifact import ModelArtifact
+from model_artifact.export.cpp_metadata import CppMetadata
 from model_artifact.export.tflm import OpResolverCatalog
+from model_artifact.metadata import ModelMetadata
 from model_artifact.tflite import TFLiteModel
 
 
@@ -11,16 +13,20 @@ class CExporter:
     """
     Writes a .tflite model and its labels as C array (<out>.h / <out>.cc) for the vision_controller,
     together with a tflite::MicroMutableOpResolver registering exactly the ops the model uses
+    metadata: if given, also written to the header as constexpr model::kMetadata (see cpp_metadata.py)
     """
 
-    def __init__(self, model: TFLiteModel, labels: list[str], catalog: OpResolverCatalog):
+    def __init__(self, model: TFLiteModel, labels: list[str], catalog: OpResolverCatalog,
+                 metadata: ModelMetadata | None = None):
         self.model = model
         self.labels = labels
         self.ops = catalog.resolve(model.operator_codes())
+        self.metadata = CppMetadata(metadata) if metadata is not None else None
 
     @classmethod
     def from_artifact(cls, artifact: ModelArtifact, catalog: OpResolverCatalog) -> CExporter:
-        return cls(artifact.tflite(), artifact.labels(), catalog)
+        metadata = artifact.metadata()
+        return cls(artifact.tflite(), metadata.labels, catalog, metadata)
 
     def header(self) -> str:
         return (
@@ -38,6 +44,7 @@ class CExporter:
               "using ModelOpResolver = tflite::MicroMutableOpResolver<kNumModelOps>;\n"
               "// registers every op of g_model with resolver\n"
               "TfLiteStatus registerModelOps(ModelOpResolver& resolver);\n"
+            + (self.metadata.header() if self.metadata else "")
         )
 
     def source(self, header_name: str) -> str:
