@@ -20,12 +20,12 @@ datasets/<id>/raw/<class>/*.jpg
 datasets/<id>/{train,val,test}/<class>/*.jpg
         │  --mode train
         ▼
-models/<id>.keras, models/<id>.labels.txt
-        │  model_helper/modelConverter.py (int8 quantization, part of --mode full)
+models/<id>.json (metadata), .keras, .history.csv
+        │  training/quantizer.py (int8 quantization, part of --mode full)
         ▼
 models/<id>.tflite
         │  --mode eval (sanity check accuracy after quantization)
-        │  model_helper/cExport.py (run by the vision_controller build)
+        │  python3 -m model_artifact.export (run by the vision_controller build)
         ▼
 <vision_controller build>/components/cnn/model_data.{h,cc}
 ```
@@ -72,7 +72,7 @@ splits = (KaggleSource(slug).fetch()
           .remove_leakage(ExactDuplicates(), CosineDuplicates(0.99)))
 splits.save()                                  # datasets/<id>/split.json
 splits.analyze().print_report()                # similarity report
-train_ds = splits.train.to_tf(96, 32, AUGMENTATION, shuffle=True)
+train_ds = splits.train.to_tf(96, 32, default_augmentation(), shuffle=True)
 ```
 
 Hashes and embeddings are cached per image in `datasets/<id>/features.npz`,
@@ -89,27 +89,27 @@ or step by step:
 ```bash
 make prepare   # dedupes and splits datasets/<id>/raw 60/20/20 into datasets/<id>/split.json
 make train     # trains the CNN (keras model only, no .tflite)
-make evaluate  # accuracy/confusion matrix of the .tflite model on the test set
+make evaluate  # metrics of the .keras and .tflite model (whichever exist) on the test set
 ```
 
-`make evaluate` needs the `.tflite` model, which only `make pipeline`
-currently produces.
+`make evaluate` only has a `.tflite` model to compare after `make pipeline`.
 
-Training parameters and the dataset can be overridden per call, e.g.
-`make pipeline EPOCHS=5 BATCH_SIZE=64 SLUG=owner/other-dataset`. When using
+All defaults live in `config.py` (`ExperimentConfig` and its parts). They can
+be overridden per call, e.g.
+`make pipeline EPOCHS=5 BATCH_SIZE=64 SLUG=owner/other-dataset NAME=test TAG="bs 64"`. When using
 another dataset, set `CNN_MODEL_NAME` in the vision_controller CMake cache
 to the matching `<id>` so the firmware embeds that model.
 
 ## Model
 
-`model_helper/modelCreator.py` builds a small depthwise-separable CNN (same
+`training/architecture.py` (`DepthwiseSeparableCNN`) builds a small depthwise-separable CNN (same
 architectural family as MobileNet / the TFLite Micro "person detection"
 reference model): 96x96x3 input, ~5 depthwise-separable blocks, global
 average pooling, dense softmax head. This is deliberately small -- the ESP32
 needs to fit the whole interpreter, tensor arena, and activations in a few
 hundred KB of RAM, not just the model weights. If you need more accuracy and
 have headroom (e.g. an S3 board with PSRAM), widen the `filters` in
-`modelCreator.py` and/or increase `IMAGE_SIZE` (`make ... IMAGE_SIZE=128`);
+`architecture.py` and/or increase `IMAGE_SIZE` (`make ... IMAGE_SIZE=128`);
 both directly trade off against the tensor arena size (`kArenaSize` in
 `vision_controller/components/cnn/CNN.cpp`).
 
@@ -118,8 +118,38 @@ both directly trade off against the tensor arena size (`kArenaSize` in
 TensorFlow Lite Micro on ESP32 needs a fully integer-quantized model (int8
 weights, activations, input and output) -- there's no practical float32
 inference path at any useful framerate without an FPU-heavy CPU. This
-happens in `model_helper/modelConverter.py` via post-training quantization, using a
+happens in `training/quantizer.py` via post-training quantization, using a
 sample of the training set as the representative dataset TFLite needs to
 compute per-tensor quantization ranges. `--mode eval` re-checks accuracy
 after quantization since int8 rounding can occasionally hurt a borderline
 class more than others.
+
+## Code structure
+
+```
+config.py          every setting and its default (ExperimentConfig, DataConfig, TrainConfig, ...)
+cli.py             argparse -> ExperimentConfig -> Experiment
+dataset_helper/    SimpleDataset, SplitDataset, sources, duplicate filters, similarity report
+training/          needs the venv (tensorflow, sklearn, ...)
+  experiment.py    Experiment: prepare_data -> train -> quantize -> evaluate, or run() for all
+  trainer.py       Trainer.fit(splits, artifact) -> TrainedModel
+  architecture.py  ModelArchitecture protocol, DepthwiseSeparableCNN
+  quantizer.py     Int8Quantizer
+  predictors.py    KerasPredictor, TFLitePredictor
+  evaluation.py    Evaluator -> EvaluationReport, ResultsLog (models/evaluations/)
+model_artifact/    stdlib only, runs with any python3 >= 3.9 without the venv
+  artifact.py      ModelArtifact: the files of one model (models/<name>.*)
+  metadata.py      ModelMetadata: models/<name>.json (labels, input size, model file paths, config, history)
+  export/          C export for the vision_controller: python3 -m model_artifact.export
+```
+
+```python
+exp = Experiment(ExperimentConfig(train=TrainConfig(epochs=5), name="test"))
+splits = exp.prepare_data()
+trained = exp.train(splits)
+exp.quantize(trained, splits)
+exp.evaluate(splits, trained)
+```
+
+`make test` runs the tests of `model_artifact` with the plain system `python3`;
+they fail if it imports anything outside the standard library.

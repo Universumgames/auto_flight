@@ -2,40 +2,49 @@
 # `uv run` syncs .venv against uv.lock before each command.
 RUN := uv run cli.py
 
-# Override on the command line, e.g. `make train EPOCHS=5 SLUG=owner/other-dataset`.
-SLUG          ?= warcoder/flamevision-dataset-for-wildfire-classification
-IMAGE_SIZE    ?= 96
-CHANNELS      ?= 3
-EPOCHS        ?= 20
-BATCH_SIZE    ?= 32
-LEARNING_RATE ?= 1e-3
+# Defaults live in config.py; set any of these to override them,
+# e.g. `make train EPOCHS=5 SLUG=owner/other-dataset`.
+SLUG          ?=
+NAME          ?=
+IMAGE_SIZE    ?=
+CHANNELS      ?=
+EPOCHS        ?=
+BATCH_SIZE    ?=
+LEARNING_RATE ?=
+TAG           ?=
 
-TRAIN_ARGS := --image-size $(IMAGE_SIZE) --channels $(CHANNELS) --epochs $(EPOCHS) \
-              --batch-size $(BATCH_SIZE) --learning-rate $(LEARNING_RATE)
+DATA_ARGS  := $(if $(SLUG),--slug $(SLUG)) $(if $(NAME),--name $(NAME))
+MODEL_ARGS := $(if $(IMAGE_SIZE),--image-size $(IMAGE_SIZE)) $(if $(CHANNELS),--channels $(CHANNELS))
+TRAIN_ARGS := $(MODEL_ARGS) $(if $(EPOCHS),--epochs $(EPOCHS)) $(if $(BATCH_SIZE),--batch-size $(BATCH_SIZE)) \
+              $(if $(LEARNING_RATE),--learning-rate $(LEARNING_RATE)) $(if $(TAG),--tag "$(TAG)")
 
-.PHONY: venv download prepare train evaluate similarity pipeline
+.PHONY: venv download prepare train evaluate similarity pipeline test
 
 venv:
 	uv sync
 
 download:
-	$(RUN) --mode download --slug $(SLUG)
+	$(RUN) --mode download $(DATA_ARGS)
 
 prepare:
-	$(RUN) --mode split --slug $(SLUG)
+	$(RUN) --mode split $(DATA_ARGS)
 
 # Trains the keras model only; `pipeline` also quantizes it to .tflite.
 train:
-	$(RUN) --mode train --slug $(SLUG) $(TRAIN_ARGS)
+	$(RUN) --mode train $(DATA_ARGS) $(TRAIN_ARGS)
 
-# Evaluates the .tflite model, so run `pipeline` first.
+# Evaluates the .keras and .tflite model, whichever exist; image size and labels come from models/<name>.json.
 evaluate:
-	$(RUN) --mode eval --slug $(SLUG) --image-size $(IMAGE_SIZE)
+	$(RUN) --mode eval $(DATA_ARGS) $(MODEL_ARGS) $(if $(TAG),--tag "$(TAG)")
 
 similarity:
-	$(RUN) --mode similarity --slug $(SLUG) --export-duplicates --splits raw
+	$(RUN) --mode similarity $(DATA_ARGS) --export-duplicates --splits raw
 
 # Download + split, train, int8-quantize to .tflite and evaluate. The C export of the
 # model happens in the vision_controller build (components/cnn/CMakeLists.txt).
 pipeline:
-	$(RUN) --mode full --slug $(SLUG) $(TRAIN_ARGS)
+	$(RUN) --mode full $(DATA_ARGS) $(TRAIN_ARGS)
+
+# Plain python3 on purpose: model_artifact has to work without the venv.
+test:
+	python3 -m unittest discover -s tests -t .

@@ -9,18 +9,21 @@ if (NOT NATIVE_BUILD)
     )
 
     # Generates model_data.h / model_data.cc (g_model, kLabels) from the trained int8 model in
-    # embedded_vision_training (see model_helper/cExport.py; `make pipeline` there produces the
+    # embedded_vision_training (see model_artifact/export; `make pipeline` there produces the
     # model). Written to this component's binary dir, which is a public include dir above.
-    set(CNN_TRAINING_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../embedded_vision_training")
-    # Model name as written by embedded_vision_training/cli.py: the kaggle dataset slug with '/' -> '_'.
+    get_filename_component(CNN_TRAINING_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../embedded_vision_training" ABSOLUTE)
+    # Model name as written by embedded_vision_training (ExperimentConfig.model_name): the kaggle dataset slug with '/' -> '_'.
     set(CNN_MODEL_NAME "warcoder_flamevision-dataset-for-wildfire-classification" CACHE STRING
             "Model in embedded_vision_training/models to embed (without extension)")
+    # The metadata json holds the labels and the path of the .tflite file; the .tflite is only listed
+    # here so the export reruns when it changes.
+    set(CNN_MODEL_METADATA "${CNN_TRAINING_DIR}/models/${CNN_MODEL_NAME}.json")
     set(CNN_MODEL_TFLITE "${CNN_TRAINING_DIR}/models/${CNN_MODEL_NAME}.tflite")
-    set(CNN_MODEL_LABELS "${CNN_TRAINING_DIR}/models/${CNN_MODEL_NAME}.labels.txt")
-    set(CNN_MODEL_EXPORT "${CNN_TRAINING_DIR}/model_helper/cExport.py")
+    # The exporter package is stdlib only, so any python3 runs it, no venv needed.
+    file(GLOB_RECURSE CNN_MODEL_EXPORT CONFIGURE_DEPENDS "${CNN_TRAINING_DIR}/model_artifact/*.py")
     set(CNN_MODEL_OUT "${CMAKE_CURRENT_BINARY_DIR}/model_data.h" "${CMAKE_CURRENT_BINARY_DIR}/model_data.cc")
 
-    foreach (input IN ITEMS "${CNN_MODEL_TFLITE}" "${CNN_MODEL_LABELS}")
+    foreach (input IN ITEMS "${CNN_MODEL_METADATA}" "${CNN_MODEL_TFLITE}")
         if (NOT EXISTS "${input}")
             message(FATAL_ERROR "cnn: ${input} not found, train and convert the model first "
                     "(make pipeline in embedded_vision_training)")
@@ -37,18 +40,21 @@ if (NOT NATIVE_BUILD)
             "${CNN_TFLM_DIR}/tensorflow/lite/schema/schema_generated.h")
 
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
-    set(CNN_MODEL_GEN_CMD ${Python3_EXECUTABLE} "${CNN_MODEL_EXPORT}"
-            --model "${CNN_MODEL_TFLITE}"
+    # Run as module from the training dir, which puts the model_artifact package on sys.path.
+    set(CNN_MODEL_GEN_CMD ${Python3_EXECUTABLE} -m model_artifact.export
+            --model "${CNN_MODEL_METADATA}"
             --tflm-dir "${CNN_TFLM_DIR}"
             --out "${CMAKE_CURRENT_BINARY_DIR}/model_data")
     # Also generate once at configure time, so the header exists as soon as the project is
     # loaded (IDEs like CLion resolve includes after a CMake reload, before any build).
-    execute_process(COMMAND ${CNN_MODEL_GEN_CMD} OUTPUT_QUIET COMMAND_ERROR_IS_FATAL ANY)
-    # Regenerates on build whenever the model, the labels, the exporter or the tflm headers change.
+    execute_process(COMMAND ${CNN_MODEL_GEN_CMD} WORKING_DIRECTORY "${CNN_TRAINING_DIR}"
+            OUTPUT_QUIET COMMAND_ERROR_IS_FATAL ANY)
+    # Regenerates on build whenever the model, its metadata, the exporter or the tflm headers change.
     add_custom_command(
             OUTPUT ${CNN_MODEL_OUT}
             COMMAND ${CNN_MODEL_GEN_CMD}
-            DEPENDS "${CNN_MODEL_TFLITE}" "${CNN_MODEL_LABELS}" "${CNN_MODEL_EXPORT}" ${CNN_TFLM_HEADERS}
+            WORKING_DIRECTORY "${CNN_TRAINING_DIR}"
+            DEPENDS "${CNN_MODEL_METADATA}" "${CNN_MODEL_TFLITE}" ${CNN_MODEL_EXPORT} ${CNN_TFLM_HEADERS}
             COMMENT "Generating model_data.h/.cc from ${CNN_MODEL_NAME}.tflite"
     )
     add_custom_target(cnn_model_data DEPENDS ${CNN_MODEL_OUT})

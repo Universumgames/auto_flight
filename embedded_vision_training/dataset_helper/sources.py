@@ -15,7 +15,7 @@ from typing import Any, Protocol
 
 import kagglehub
 
-from constants import DATASETS_DIR
+from config import Paths
 from dataset_helper.commons import is_image, normalize
 from dataset_helper.dataset import SimpleDataset
 from dataset_helper.metadata import DatasetMetadata
@@ -102,7 +102,7 @@ class KaggleSource(LocalSource):
     """
 
     def __init__(self, slug: str, class_aliases: dict[str, list[str]] | None = None,
-                 datasets_dir: Path = DATASETS_DIR):
+                 datasets_dir: Path = Paths().datasets_dir):
         self.slug = slug
         self.class_aliases = class_aliases
         root = datasets_dir / slug.replace("/", "_")

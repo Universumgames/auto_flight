@@ -33,14 +33,14 @@ from scipy.spatial.distance import jensenshannon
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score
 
-from constants import DUPLICATE_COSINE_THRESHOLD, DUPLICATE_HASH_THRESHOLD
+from config import DataConfig
 from dataset_helper.features import EMBEDDING_IMAGE_SIZE, EMBEDDING_MODEL, hash_size_for
 
 if TYPE_CHECKING:
     from dataset_helper.dataset import SimpleDataset
 
-HASH_THRESHOLD = DUPLICATE_HASH_THRESHOLD  # max share of differing hash bits to count as near-duplicate
-COSINE_THRESHOLD = DUPLICATE_COSINE_THRESHOLD  # nearest-neighbour similarity to count as near-duplicate
+HASH_THRESHOLD = DataConfig.hash_threshold  # max share of differing hash bits to count as near-duplicate
+COSINE_THRESHOLD = DataConfig.cosine_threshold  # nearest-neighbour similarity to count as near-duplicate
 NUM_EXAMPLES = 10  # most similar cross-split pairs listed in the report
 CHUNK_SIZE = 1024
 HASH_CHUNK_SIZE = 64  # hash distances need n_chunk x n_images x n_words memory

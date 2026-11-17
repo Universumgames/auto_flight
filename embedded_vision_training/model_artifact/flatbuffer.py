@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 import struct
+
 
 class FlatBuffer:
     """Just enough of a flatbuffer reader to walk tables, vectors and strings."""

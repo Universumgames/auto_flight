@@ -33,6 +33,23 @@ flight_controller_test:
       - flight_controller/build_native/report.xml
     expire_in: 1 week
 
+# The vision_controller build runs the model C exporter with a plain python3, so test it on the
+# oldest supported Python without installing anything; fails if model_artifact imports a non-stdlib module.
+model_export_test:
+  stage: test
+  needs: []
+  rules:
+    - *run_always
+    - changes:
+        - "embedded_vision_training/model_artifact/**/*"
+        - "embedded_vision_training/tests/**/*"
+        - "embedded_vision_training/models/**/*"
+        - ".gitlab-ci.yml"
+  image: python:3.9-slim
+  script:
+    - cd embedded_vision_training
+    - python3 -m unittest discover -s tests -t . -v
+
 readme_pdf:
   stage: doc
   needs: []
@@ -174,8 +191,7 @@ vision_controller:
         - "shared_components/**/*"
         # The cnn component embeds the trained model and runs the C exporter from here.
         - "embedded_vision_training/models/**/*"
-        - "embedded_vision_training/model_helper/**/*"
-        - "embedded_vision_training/config.py"
+        - "embedded_vision_training/model_artifact/**/*"
         - ".gitlab-ci.yml"
   image: espressif/idf:v6.1
   script:

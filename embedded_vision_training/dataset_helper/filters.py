@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Protocol
 
 import numpy as np
 
-from constants import DUPLICATE_COSINE_THRESHOLD, DUPLICATE_HASH_THRESHOLD
+from config import DataConfig
 from dataset_helper.features import hash_size_for
 from dataset_helper.similarity import HASH_CHUNK_SIZE, _hamming, greedy_keep, min_hamming_distances, \
     nearest_neighbours
@@ -56,7 +56,7 @@ class HashDuplicates:
     hash_size: hash grid side, None to derive it from the first image like the similarity report
     """
 
-    def __init__(self, threshold: float = DUPLICATE_HASH_THRESHOLD, hash_size: int | None = None):
+    def __init__(self, threshold: float = DataConfig.hash_threshold, hash_size: int | None = None):
         self.threshold = threshold
         self.hash_size = hash_size
 
@@ -100,7 +100,7 @@ class CosineDuplicates:
     Semantic near-duplicates whose embeddings have a cosine similarity greater than threshold
     """
 
-    def __init__(self, threshold: float = DUPLICATE_COSINE_THRESHOLD):
+    def __init__(self, threshold: float = DataConfig.cosine_threshold):
         self.threshold = threshold
 
     def keep_mask(self, ds: SimpleDataset) -> np.ndarray:
