@@ -10,12 +10,13 @@
 #include "freertos/task.h"
 
 #include "scanner_i2c_manager.hpp"
+#include "CNN.hpp"
 
 using namespace CameraCommunication;
 
 static const char* TAG_SCANNER_CONTROLLER = "ScannerController";
 
-static ScannerControllerClass *scannerControllerClass = nullptr;
+static ScannerControllerClass* scannerControllerClass = nullptr;
 
 ScannerControllerClass& ScannerController = ScannerControllerClass::getInstance();
 
@@ -52,7 +53,7 @@ void ScannerControllerClass::init() {
         return;
     }
 
-    xTaskCreate(scanLoop, "scanner_scan", 4096, this, configMAX_PRIORITIES - 3, nullptr);
+    xTaskCreate(scanLoopEntry, "scanner_scan", 4096, this, configMAX_PRIORITIES - 3, nullptr);
 
     camera = new Camera();
     if (camera->init() != ESP_OK) {
@@ -100,43 +101,70 @@ void ScannerControllerClass::handleReceive(const uint8_t* data, size_t length) {
 void ScannerControllerClass::handleRequest(uint8_t command) {
     xSemaphoreTake(stateMutex, portMAX_DELAY);
     switch (command) {
-        case PROBE: {
-            auto res = sendCNNClassifierMetadata(classifierMetadata.value_or(CNNClassifierMetadata{}), slaveHandle);
-            if (!res) {
-                ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send classifier metadata");
-            }
-            break;
+    case PROBE: {
+        const bool res = sendProbeResponse(slaveHandle);
+        if (!res) {
+            ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send probe response");
         }
-        case SCAN_RESULT_READY: {
-            const uint8_t ready = scanResult.has_value();
-            uint32_t written = 0;
-            i2c_slave_write(slaveHandle, &ready, 1, &written, 100);
-            break;
+        break;
+    }
+    case METADATA_BASIC: {
+        auto res = sendCNNClassifierMetadata(classifierMetadata.value_or(CNNClassifierMetadata{}), slaveHandle);
+        if (!res) {
+            ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send classifier metadata");
         }
-        case SCAN_RESULT_DATA: {
-            auto res = sendScanResult(scanResult.value_or(ScanResult{}), slaveHandle);
-            if (!res) {
-                ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send scan result");
-            }
-            break;
+        break;
+    }
+    case SCAN_RESULT_READY: {
+        auto res = sendScanResultStatus(scanResult.has_value(), slaveHandle);
+        if (!res) {
+            ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send scan result status");
         }
-        default:
-            ESP_LOGW(TAG_SCANNER_CONTROLLER, "Read for unknown command 0x%02X", command);
-            break;
+        break;
+    }
+    case SCAN_RESULT_DATA: {
+        auto res = sendScanResult(scanResult.value_or(ScanResult{}), slaveHandle);
+        if (!res) {
+            ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send scan result");
+        }
+        break;
+    }
+    case METADATA_FULL: {
+        auto res = sendFullMetadata(classifier->getFullMetadata(), slaveHandle);
+        if (!res) {
+            ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send full metadata");
+        }
+        break;
+    }
+    default:
+        ESP_LOGW(TAG_SCANNER_CONTROLLER, "Read for unknown command 0x%02X", command);
+        break;
     }
     xSemaphoreGive(stateMutex);
 }
 
-void ScannerControllerClass::scanLoop(void* arg) {
-    const auto self = getInstancePtr();
+void ScannerControllerClass::scanLoopEntry(void* arg) {
+    auto self = static_cast<ScannerControllerClass*>(arg);
+    self->scanLoop();
+}
+
+void ScannerControllerClass::scanLoop() {
     while (true) {
-        auto request = self->waitForScanRequest();
+        auto request = waitForScanRequest();
         if (!request) {
+            vTaskDelay(pdMS_TO_TICKS(10));
             continue;
         }
-        // TODO camera record image
-        // TODO run scan on image
-        // TODO update scan result
-        self->setScanResult(std::nullopt);
+        // record picture and run scan on it
+        camera->captureFrame([this](Camera::FrameData frameData) {
+            processImage(&frameData);
+        });
     }
+}
+
+void ScannerControllerClass::processImage(Camera::FrameData* frameData) {
+
+    // TODO run scan on image
+    // TODO update scan result
+    setScanResult(std::nullopt);
 }

@@ -83,5 +83,62 @@ namespace CameraCommunication{
         esp_err_t err = i2c_slave_write(slaveHandle, cbor.data(), cbor.size(), &written, timeoutMs);
         return err == ESP_OK && written == cbor.size();
     }
+
+    bool receiveProbeResponse(i2c_bus_device_handle_t devHandle) {
+        uint8_t response;
+        esp_err_t err = i2c_bus_read_byte(devHandle, PROBE, &response);
+        return err == ESP_OK && response != 0;
+    }
+
+    bool sendProbeResponse(i2c_slave_dev_handle_t slaveHandle, int timeoutMs) {
+        uint8_t response = 0x01; // Arbitrary non-zero value to indicate presence
+        uint32_t written = 0;
+        esp_err_t err = i2c_slave_write(slaveHandle, &response, sizeof(response), &written, timeoutMs);
+        return err == ESP_OK && written == sizeof(response);
+    }
+
+    bool checkScanResultReady(i2c_bus_device_handle_t devHandle) {
+        uint8_t ready;
+        esp_err_t err = i2c_bus_read_byte(devHandle, SCAN_RESULT_READY, &ready);
+        return err == ESP_OK && ready != 0;
+    }
+
+    bool sendScanResultStatus(bool ready, i2c_slave_dev_handle_t slaveHandle, int timeoutMs) {
+        uint8_t status = ready ? 1 : 0;
+        uint32_t written = 0;
+        esp_err_t err = i2c_slave_write(slaveHandle, &status, sizeof(status), &written, timeoutMs);
+        return err == ESP_OK && written == sizeof(status);
+    }
+
+    std::string getFullMetadata(i2c_bus_device_handle_t devHandle) {
+        uint8_t length = 0;
+        esp_err_t err = i2c_bus_read_byte(devHandle, PROBE, &length);
+        if (err != ESP_OK || length == 0) {
+            return "";
+        }
+
+        std::vector<uint8_t> data(length);
+        err = i2c_bus_read_bytes(devHandle, NULL_I2C_MEM_ADDR, length, data.data());
+        if (err != ESP_OK) {
+            return "";
+        }
+
+        return std::string(data.begin(), data.end());
+    }
+
+    bool sendFullMetadata(const std::string& metadata, i2c_slave_dev_handle_t slaveHandle, int timeoutMs) {
+        size_t payloadLength = metadata.size();
+        if (payloadLength > UINT8_MAX) {
+            ESP_LOGE("CameraCommunication", "Full metadata too large: %u bytes", static_cast<unsigned>(payloadLength));
+            return false;
+        }
+        std::vector<uint8_t> data;
+        data.push_back(static_cast<uint8_t>(payloadLength));
+        data.insert(data.end(), metadata.begin(), metadata.end());
+
+        uint32_t written = 0;
+        esp_err_t err = i2c_slave_write(slaveHandle, data.data(), data.size(), &written, timeoutMs);
+        return err == ESP_OK && written == data.size();
+    }
 }
 #endif

@@ -13,18 +13,12 @@ bool CameraComMasterClass::isSlaveConnected() {
     if (!devHandle) {
         return false;
     }
-    uint8_t resultReady;
-    errorCode = i2c_bus_read_byte(devHandle, CameraCommunication::ScanI2CCommand::PROBE, &resultReady);
-    return errorCode == ESP_OK && resultReady == 1;
+    bool result = CameraCommunication::receiveProbeResponse(devHandle);
+    return result;
 }
 
 bool CameraComMasterClass::isResultReady() {
-    uint8_t resultReady = 0;
-    errorCode = i2c_bus_read_byte(devHandle, CameraCommunication::ScanI2CCommand::SCAN_RESULT_READY, &resultReady);
-    if (errorCode != ESP_OK) {
-        return false;
-    }
-    return resultReady == 1;
+    return CameraCommunication::checkScanResultReady(devHandle);
 }
 
 std::optional<CameraCommunication::ScanResult> CameraComMasterClass::getScanResult() {

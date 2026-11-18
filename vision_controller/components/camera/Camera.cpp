@@ -53,8 +53,6 @@ void Camera::processImage(const camera_fb_t* frame, const std::function<void(Fra
         .format = frame->format
     };
 
-
-
     // Call the callback function with the processed image data
     callback(frameData);
 

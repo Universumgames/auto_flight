@@ -8,17 +8,14 @@ dependencies:
       type: local
     version: '*'
   esp-idf-lib/ads111x:
-    dependencies: []
+    dependencies:
+    - name: idf
+      version: '>=4.0'
+    - name: espressif/i2c_bus
+      public: true
     source:
       path: ../shared_components/esp-idf-lib__ads111x
       type: local
-    version: 1.1.14
-  esp-idf-lib/esp_idf_lib_helpers:
-    component_hash: 689853bb8993434f9556af0f2816e808bf77b5d22100144b21f3519993daf237
-    dependencies: []
-    source:
-      registry_url: https://components.espressif.com/
-      type: service
     targets:
     - esp32
     - esp32c2
@@ -30,7 +27,14 @@ dependencies:
     - esp32p4
     - esp32s2
     - esp32s3
-    version: 1.4.0
+    version: 1.1.14
+  esp-idf-lib/esp_idf_lib_helpers:
+    component_hash: 2b46288d7500846fe9f5ca7bfa2597067de9e38d94fb0d6ff834639ab02734ba
+    dependencies: []
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.4.2
   esp-idf-lib/i2cdev:
     component_hash: ad8981cc64533dcaced5107d72e42bcebe79345e194e82795792af531b300ce3
     dependencies:
@@ -82,7 +86,7 @@ dependencies:
       type: service
     version: 0.5.3
   espressif/esp-nn:
-    component_hash: 8411b307e5bb3618df19fe442f7ca5d5a8cb488f5010d9070eb14d80257aa140
+    component_hash: 55d167047662a4dc5cc67981581d5e5a98bdca5be80253921dbc526130ff5317
     dependencies:
     - name: idf
       require: private
@@ -90,7 +94,7 @@ dependencies:
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 1.4.2
+    version: 1.5.0
   espressif/esp-tflite-micro:
     component_hash: bdb2625ed976d5b861177cdc295abc6738724f84f4c7c60fc58c721d2b30bed6
     dependencies:
@@ -144,7 +148,11 @@ dependencies:
       type: service
     version: 1.5.2
   espressif/mpu6050:
-    dependencies: []
+    dependencies:
+    - name: idf
+      version: '>=4.0'
+    - name: espressif/i2c_bus
+      public: true
     source:
       path: ../shared_components/espressif__mpu6050
       type: local
@@ -164,7 +172,9 @@ dependencies:
       type: idf
     version: 6.1.0
   jgromes/radiolib:
-    dependencies: []
+    dependencies:
+    - name: idf
+      version: '>=4.1'
     source:
       path: ../shared_components/jgromes__radiolib
       type: local
@@ -236,6 +246,6 @@ direct_dependencies:
 - johboh/nlohmann-json
 - lvgl/lvgl
 - waveshare/esp_oled_ssd1315
-manifest_hash: 9a9ade4b6f7fe7fd4a5fbc1939f9eb4c9bf9513befcd1a2241df10cccfe6cfc7
+manifest_hash: 46339316c7bd0c98c58efc0b61685ecd041fa1a81ab181f601d10d36bf510cd4
 target: esp32s3
 version: 3.0.0

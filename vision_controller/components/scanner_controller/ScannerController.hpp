@@ -65,7 +65,10 @@ private:
     void handleReceive(const uint8_t* data, size_t length);
     void handleRequest(uint8_t command);
 
-    static void scanLoop(void* arg);
+    static void scanLoopEntry(void* arg);
+    void scanLoop();
+
+    void processImage(Camera::FrameData* frameData);
 };
 
 extern ScannerControllerClass& ScannerController;

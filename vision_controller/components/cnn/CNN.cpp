@@ -126,3 +126,7 @@ bool CNN::inference_run(Prediction* top, float* all_scores)  {
     ESP_LOGD(TAG, "Invoke took %lld ms", dt / 1000);
     return true;
 }
+
+std::string CNN::getFullMetadata() {
+    return std::string(::model::kMetadataJson);
+}

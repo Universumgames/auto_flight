@@ -18,7 +18,9 @@ namespace CameraCommunication {
         PROBE = 0x00,
         SCAN_REQUEST = 0x01,
         SCAN_RESULT_READY = 0x02,
-        SCAN_RESULT_DATA = 0x03
+        SCAN_RESULT_DATA = 0x03,
+        METADATA_BASIC = 0x04,
+        METADATA_FULL = 0x05,
     };
 
     struct ScanRequest {
@@ -64,6 +66,12 @@ namespace CameraCommunication {
      */
     std::optional<ScanResult> receiveScanResult(i2c_bus_device_handle_t devHandle);
 
+    bool checkScanResultReady(i2c_bus_device_handle_t devHandle);
+
+    bool receiveProbeResponse(i2c_bus_device_handle_t devHandle);
+
+    std::string getFullMetadata(i2c_bus_device_handle_t devHandle);
+
     // Slave side
 
     /**
@@ -96,6 +104,12 @@ namespace CameraCommunication {
      * @return true if the full metadata was written, false otherwise
      */
     bool sendCNNClassifierMetadata(const CNNClassifierMetadata& metadata, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
+
+    bool sendScanResultStatus(bool ready, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
+
+    bool sendProbeResponse(i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
+
+    bool sendFullMetadata(const std::string& metadata, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
 
 
 #endif

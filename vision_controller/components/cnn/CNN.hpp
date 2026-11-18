@@ -38,6 +38,8 @@ private:
 public:
     esp_err_t init();
 
+    std::string getFullMetadata();
+
 private:
 
     int8_t quantize_input(float x);
