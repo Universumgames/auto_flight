@@ -7,3 +7,6 @@
 [submodule "flight_controller/test/lib"]
 	path = flight_controller/test/lib
 	url = https://github.com/google/googletest
+[submodule "shared_components/glm/upstream"]
+	path = shared_components/glm/upstream
+	url = https://github.com/g-truc/glm
