@@ -49,11 +49,27 @@ public:
      */
     void setClassifierMetadata(const CameraCommunication::CNNClassifierMetadata& metadata);
 
+    using ManualScanCallback = std::function<void(const Camera::FrameData& frame,
+                                                  const std::optional<CameraCommunication::ScanResult>& result,
+                                                  const std::vector<float>& scores)>;
+
+    /**
+     * Capture a frame outside of a scan request (e.g. from the CLI) and optionally classify it.
+     * Serialized with the scan loop, which waits while the callback runs. The result is not published to the master.
+     * @param classify run the classifier on the frame before calling the callback
+     * @param callback gets the frame (only valid during the call), the classification and the scores of all labels,
+     *                 result is std::nullopt and scores empty if not requested or the classification failed
+     * @return ESP_OK if a frame was captured, ESP_ERR_INVALID_STATE if init did not create the camera or capture failed
+     */
+    esp_err_t manualScan(bool classify, const ManualScanCallback& callback);
+
 private:
     i2c_slave_dev_handle_t slaveHandle = nullptr;
 
     QueueHandle_t scanRequestQueue = nullptr;
     SemaphoreHandle_t stateMutex = nullptr;
+    // Guards camera and classifier, both are used by the scan loop and manualScan
+    SemaphoreHandle_t captureMutex = nullptr;
 
     // Guarded by stateMutex
     std::optional<CameraCommunication::ScanResult> scanResult;
@@ -68,7 +84,7 @@ private:
     static void scanLoopEntry(void* arg);
     void scanLoop();
 
-    void processImage(Camera::FrameData* frameData);
+    void processImage(Camera::FrameData* frameData, const CameraCommunication::ScanRequest& request);
 };
 
 extern ScannerControllerClass& ScannerController;

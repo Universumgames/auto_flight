@@ -40,7 +40,8 @@ void ScannerControllerClass::init() {
 
     scanRequestQueue = xQueueCreate(1, sizeof(ScanRequest));
     stateMutex = xSemaphoreCreateMutex();
-    if (!scanRequestQueue || !stateMutex) {
+    captureMutex = xSemaphoreCreateMutex();
+    if (!scanRequestQueue || !stateMutex || !captureMutex) {
         ESP_LOGE(TAG_SCANNER_CONTROLLER, "Failed to create queues");
         return;
     }
@@ -53,8 +54,7 @@ void ScannerControllerClass::init() {
         return;
     }
 
-    xTaskCreate(scanLoopEntry, "scanner_scan", 4096, this, configMAX_PRIORITIES - 3, nullptr);
-
+    // Camera and classifier must exist before the scan loop can receive a request
     camera = new Camera();
     if (camera->init() != ESP_OK) {
         ESP_LOGE(TAG_SCANNER_CONTROLLER, "Failed to initialize camera");
@@ -62,7 +62,15 @@ void ScannerControllerClass::init() {
     classifier = new CNN();
     if (classifier->init() != ESP_OK) {
         ESP_LOGE(TAG_SCANNER_CONTROLLER, "Failed to initialize CNN classifier");
+    } else {
+        setClassifierMetadata({
+            .name = std::string(::model::kMetadata.name),
+            .labels = std::vector<std::string>(kLabels, kLabels + kNumLabels),
+        });
     }
+
+    // Larger stack for JPEG decoding and the model invocation
+    xTaskCreate(scanLoopEntry, "scanner_scan", 8192, this, configMAX_PRIORITIES - 3, nullptr);
 }
 
 std::optional<ScanRequest> ScannerControllerClass::waitForScanRequest(int timeoutMs) const {
@@ -156,15 +164,42 @@ void ScannerControllerClass::scanLoop() {
             continue;
         }
         // record picture and run scan on it
-        camera->captureFrame([this](Camera::FrameData frameData) {
-            processImage(&frameData);
+        xSemaphoreTake(captureMutex, portMAX_DELAY);
+        camera->captureFrame([this, &request](Camera::FrameData frameData) {
+            processImage(&frameData, *request);
         });
+        xSemaphoreGive(captureMutex);
     }
 }
 
-void ScannerControllerClass::processImage(Camera::FrameData* frameData) {
+esp_err_t ScannerControllerClass::manualScan(bool classify, const ManualScanCallback& callback) {
+    if (!camera) {
+        ESP_LOGE(TAG_SCANNER_CONTROLLER, "Camera not created, init failed or was not called");
+        return ESP_ERR_INVALID_STATE;
+    }
 
-    // TODO run scan on image
-    // TODO update scan result
-    setScanResult(std::nullopt);
+    xSemaphoreTake(captureMutex, portMAX_DELAY);
+    const esp_err_t err = camera->captureFrame([this, classify, &callback](Camera::FrameData frameData) {
+        std::optional<ScanResult> result;
+        std::vector<float> scores;
+        if (classify) {
+            result = classifier->classify(frameData, &scores);
+            if (!result) {
+                scores.clear();
+            }
+        }
+        callback(frameData, result, scores);
+    });
+    xSemaphoreGive(captureMutex);
+    return err;
+}
+
+void ScannerControllerClass::processImage(Camera::FrameData* frameData, const ScanRequest& request) {
+    auto result = classifier->classify(*frameData);
+    if (result) {
+        // the ground quad the camera saw when the picture was taken
+        const auto corners = camera->getFrustumCorners(request);
+        std::copy(corners.begin(), corners.end(), result->area);
+    }
+    setScanResult(result);
 }

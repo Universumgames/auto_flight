@@ -5,3 +5,6 @@ dependencies:
     version: '>=5.2'
   espressif/esp-tflite-micro:
     version: '*'
+  espressif/gmf_core:
+    require: public
+    version: "~1.0"

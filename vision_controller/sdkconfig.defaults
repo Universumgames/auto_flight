@@ -22,3 +22,6 @@ CONFIG_SPIRAM_SPEED_80M=y
 # The shared default 47/48 is used by the XIAO Sense camera (HREF/D7).
 CONFIG_I2C_PIN_SDA=5
 CONFIG_I2C_PIN_SCL=6
+
+# The XIAO's USB-C port is the USB Serial/JTAG, the CLI only reads input from the primary console.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y

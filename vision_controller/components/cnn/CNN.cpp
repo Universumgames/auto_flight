@@ -4,7 +4,11 @@
 
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "jpeg_decoder.h"
 #include "tensorflow/lite/micro/micro_interpreter.h"
+
+#include <algorithm>
+#include <cmath>
 
 CNN::CNN() {}
 
@@ -76,6 +80,13 @@ esp_err_t CNN::loadModel() {
         return ESP_ERR_INVALID_STATE;
     }
 
+    // fill_input writes NHWC with 1 or 3 channels
+    if (input->dims->size != 4 || (input->dims->data[3] != 1 && input->dims->data[3] != 3) ||
+        (input->type != kTfLiteInt8 && input->type != kTfLiteFloat32)) {
+        ESP_LOGE(TAG, "Unsupported model input, expected int8/float32 NHWC with 1 or 3 channels");
+        return ESP_ERR_INVALID_STATE;
+    }
+
     return ESP_OK;
 }
 
@@ -129,4 +140,166 @@ bool CNN::inference_run(Prediction* top, float* all_scores)  {
 
 std::string CNN::getFullMetadata() {
     return std::string(::model::kMetadataJson);
+}
+
+std::optional<CameraCommunication::ScanResult> CNN::classify(const Camera::FrameData& frame,
+                                                             std::vector<float>* scores) {
+    if (interpreter == nullptr) {
+        ESP_LOGE(TAG, "classify called before successful init");
+        return std::nullopt;
+    }
+
+    if (frame.format == PIXFORMAT_JPEG) {
+        size_t width = 0, height = 0;
+        if (decode_jpeg(frame, &width, &height) != ESP_OK) {
+            return std::nullopt;
+        }
+        // tjpgd writes RGB888 as R, G, B
+        const uint8_t* rgb = decode_buffer;
+        fill_input([rgb, width](size_t x, size_t y) {
+            const uint8_t* p = rgb + (y * width + x) * 3;
+            return Camera::FrameData::Pixel{p[0], p[1], p[2]};
+        }, width, height);
+    } else {
+        if (frame.bytesPerPixel() == 0 || frame.width * frame.height * frame.bytesPerPixel() > frame.length) {
+            ESP_LOGE(TAG, "Unsupported frame: format=%d %ux%u length=%u", frame.format,
+                     (unsigned)frame.width, (unsigned)frame.height, (unsigned)frame.length);
+            return std::nullopt;
+        }
+        fill_input([&frame](size_t x, size_t y) { return frame[x, y]; }, frame.width, frame.height);
+    }
+
+    Prediction top{};
+    // inference_run writes kNumLabels scores, also for a single sigmoid output
+    std::vector<float> allScores(scores ? kNumLabels : 0);
+    if (!inference_run(&top, scores ? allScores.data() : nullptr)) {
+        return std::nullopt;
+    }
+    if (scores) {
+        *scores = std::move(allScores);
+    }
+    ESP_LOGI(TAG, "Classified as %s (%d) with confidence %.3f", top.label, top.index, top.confidence);
+
+    CameraCommunication::ScanResult result;
+    result.resultId = static_cast<uint8_t>(top.index);
+    result.confidence = top.confidence;
+    return result;
+}
+
+void CNN::fill_input(const PixelAccessor& pixelAt, size_t width, size_t height) {
+    // NHWC input, see the dims check in loadModel
+    const int outH = input->dims->data[1];
+    const int outW = input->dims->data[2];
+    const int channels = input->dims->data[3];
+
+    // Center square crop, like image_dataset_from_directory(crop_to_aspect_ratio=True) in training
+    const size_t side = std::min(width, height);
+    const size_t x0 = (width - side) / 2;
+    const size_t y0 = (height - side) / 2;
+    const float scaleX = static_cast<float>(side) / outW;
+    const float scaleY = static_cast<float>(side) / outH;
+
+    // Bilinear sampling with half pixel centers, like tf.image.resize
+    auto sourceCoord = [](int dst, float scale, size_t size, size_t* lo, size_t* hi, float* frac) {
+        float src = (dst + 0.5f) * scale - 0.5f;
+        src = std::clamp(src, 0.f, static_cast<float>(size - 1));
+        *lo = static_cast<size_t>(src);
+        *hi = std::min(*lo + 1, size - 1);
+        *frac = src - *lo;
+    };
+
+    for (int oy = 0; oy < outH; ++oy) {
+        size_t yLo, yHi;
+        float fy;
+        sourceCoord(oy, scaleY, side, &yLo, &yHi, &fy);
+        for (int ox = 0; ox < outW; ++ox) {
+            size_t xLo, xHi;
+            float fx;
+            sourceCoord(ox, scaleX, side, &xLo, &xHi, &fx);
+
+            const auto p00 = pixelAt(x0 + xLo, y0 + yLo);
+            const auto p10 = pixelAt(x0 + xHi, y0 + yLo);
+            const auto p01 = pixelAt(x0 + xLo, y0 + yHi);
+            const auto p11 = pixelAt(x0 + xHi, y0 + yHi);
+            auto lerp = [fx, fy](uint8_t a, uint8_t b, uint8_t c, uint8_t d) {
+                const float top = a + (b - a) * fx;
+                const float bottom = c + (d - c) * fx;
+                return top + (bottom - top) * fy;
+            };
+            const float rgb[3] = {
+                lerp(p00.r, p10.r, p01.r, p11.r),
+                lerp(p00.g, p10.g, p01.g, p11.g),
+                lerp(p00.b, p10.b, p01.b, p11.b),
+            };
+
+            const size_t base = (static_cast<size_t>(oy) * outW + ox) * channels;
+            for (int c = 0; c < channels; ++c) {
+                // A single channel model gets the luma
+                const float v = channels == 3 ? rgb[c] : 0.299f * rgb[0] + 0.587f * rgb[1] + 0.114f * rgb[2];
+                if (input->type == kTfLiteInt8) {
+                    input->data.int8[base + c] = quantize_input(v);
+                } else {
+                    input->data.f[base + c] = v;
+                }
+            }
+        }
+    }
+}
+
+esp_err_t CNN::decode_jpeg(const Camera::FrameData& frame, size_t* width, size_t* height) {
+    esp_jpeg_image_cfg_t cfg = {
+        .indata = frame.data,
+        .indata_size = static_cast<uint32_t>(frame.length),
+        .out_format = JPEG_IMAGE_FORMAT_RGB888,
+        .out_scale = JPEG_IMAGE_SCALE_0,
+        .flags = {.swap_color_bytes = 0},
+    };
+    esp_jpeg_image_output_t info{};
+    esp_err_t err = esp_jpeg_get_image_info(&cfg, &info);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to read JPEG header: %s", esp_err_to_name(err));
+        return err;
+    }
+
+    // Decode at the smallest size whose short side still covers the model input, tjpgd scales in the DCT for free
+    const size_t needed = std::max(input->dims->data[1], input->dims->data[2]);
+    const size_t shortSide = std::min(info.width, info.height);
+    static constexpr esp_jpeg_image_scale_t scales[] = {
+        JPEG_IMAGE_SCALE_1_8, JPEG_IMAGE_SCALE_1_4, JPEG_IMAGE_SCALE_1_2, JPEG_IMAGE_SCALE_0
+    };
+    static constexpr size_t divisors[] = {8, 4, 2, 1};
+    size_t div = 1;
+    for (size_t i = 0; i < std::size(scales); ++i) {
+        if (shortSide / divisors[i] >= needed) {
+            cfg.out_scale = scales[i];
+            div = divisors[i];
+            break;
+        }
+    }
+    *width = info.width / div;
+    *height = info.height / div;
+
+    const size_t size = *width * *height * 3;
+    if (size > decode_buffer_size) {
+        heap_caps_free(decode_buffer);
+        decode_buffer = static_cast<uint8_t*>(heap_caps_malloc(size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+        if (decode_buffer == nullptr) {
+            decode_buffer_size = 0;
+            ESP_LOGE(TAG, "Failed to allocate JPEG decode buffer of %u bytes", (unsigned)size);
+            return ESP_ERR_NO_MEM;
+        }
+        decode_buffer_size = size;
+    }
+
+    cfg.outbuf = decode_buffer;
+    cfg.outbuf_size = static_cast<uint32_t>(decode_buffer_size);
+    esp_jpeg_image_output_t out{};
+    err = esp_jpeg_decode(&cfg, &out);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to decode JPEG: %s", esp_err_to_name(err));
+        return err;
+    }
+    ESP_LOGD(TAG, "Decoded %ux%u JPEG at 1/%u to %ux%u", info.width, info.height, (unsigned)div,
+             (unsigned)*width, (unsigned)*height);
+    return ESP_OK;
 }

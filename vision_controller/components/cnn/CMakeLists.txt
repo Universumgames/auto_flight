@@ -5,7 +5,7 @@ if (NOT NATIVE_BUILD)
     idf_component_register(
             SRCS ${cnn_srcs} "${CMAKE_CURRENT_BINARY_DIR}/model_data.cc"
             INCLUDE_DIRS "." "${CMAKE_CURRENT_BINARY_DIR}"
-            REQUIRES freertos esp_timer flight_com camera
+            REQUIRES freertos esp_timer flight_com camera cam_com
     )
 
     # Generates model_data.h / model_data.cc (g_model, kLabels) from the trained int8 model in
