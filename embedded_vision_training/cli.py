@@ -11,6 +11,7 @@ class Mode(Enum):
     SPLIT = "split"
     TRAIN = "train"
     EVALUATE = "eval"
+    DEVICE = "device"
     FULL = "full"
     SIMILARITY = "similarity"
 
@@ -57,6 +58,19 @@ def main():
     parser.add_argument("--export-duplicates", action="store_true")
     parser.add_argument("--materialize", action="store_true",
                         help="With --mode split: also copy the split into <dataset>/{train,val,test}/<class>/")
+    device = parser.add_argument_group("--mode device", "evaluate the model on the vision_controller over serial")
+    device.add_argument("--port", help="Serial port of the board, found automatically if there's only one")
+    device.add_argument("--baud", type=int, default=115200)
+    device.add_argument("--samples", type=int, default=100,
+                        help="Number of randomly chosen test images to classify, 0 for the whole test set")
+    device.add_argument("--seed", type=int,
+                        help="Seed of the random subset, to classify the same images again (printed every run)")
+    device.add_argument("--max-side", type=int, default=640,
+                        help="Downscale test images to this longer side before sending them")
+    device.add_argument("--fresh", action="store_true", help="Don't reuse scores cached by an interrupted run")
+    device.add_argument("--line-delay", type=float, default=0.002,
+                        help="Seconds to pause after every pasted line, doubled automatically when the board loses "
+                             "input")
 
     args = parser.parse_args()
 
@@ -77,6 +91,10 @@ def main():
             experiment.train(experiment.prepare_data())
         case Mode.EVALUATE:
             experiment.evaluate(experiment.prepare_data())
+        case Mode.DEVICE:
+            experiment.evaluate_device(experiment.prepare_data(), args.port, args.baud, args.samples or None,
+                                       args.seed, args.max_side,
+                                       args.fresh, args.line_delay)
         case Mode.FULL:
             experiment.run()
         case Mode.SIMILARITY:

@@ -12,13 +12,18 @@ EPOCHS        ?=
 BATCH_SIZE    ?=
 LEARNING_RATE ?=
 TAG           ?=
+# evaluate_device: serial port of the board (found automatically if there's only one), number of random test
+# images (default 100, 0 for all), seed of the random subset (printed every run, repeats the same images)
+PORT          ?=
+SAMPLES       ?=
+SEED          ?=
 
 DATA_ARGS  := $(if $(SLUG),--slug $(SLUG)) $(if $(NAME),--name $(NAME))
 MODEL_ARGS := $(if $(IMAGE_SIZE),--image-size $(IMAGE_SIZE)) $(if $(CHANNELS),--channels $(CHANNELS))
 TRAIN_ARGS := $(MODEL_ARGS) $(if $(EPOCHS),--epochs $(EPOCHS)) $(if $(BATCH_SIZE),--batch-size $(BATCH_SIZE)) \
               $(if $(LEARNING_RATE),--learning-rate $(LEARNING_RATE)) $(if $(TAG),--tag "$(TAG)")
 
-.PHONY: venv download prepare train evaluate similarity pipeline test
+.PHONY: venv download prepare train evaluate evaluate_device similarity pipeline test
 
 venv:
 	uv sync
@@ -36,6 +41,13 @@ train:
 # Evaluates the .keras and .tflite model, whichever exist; image size and labels come from models/<name>.json.
 evaluate:
 	$(RUN) --mode eval $(DATA_ARGS) $(MODEL_ARGS) $(if $(TAG),--tag "$(TAG)")
+
+# Classifies a random subset of the test set on the vision_controller (`infer_b64` over the serial console) and
+# compares it to the .tflite model; flash the firmware with this model and close `idf.py monitor` first.
+# An interrupted run continues with the same SEED.
+evaluate_device:
+	$(RUN) --mode device $(DATA_ARGS) $(if $(PORT),--port $(PORT)) $(if $(SAMPLES),--samples $(SAMPLES)) \
+		$(if $(SEED),--seed $(SEED)) $(if $(TAG),--tag "$(TAG)")
 
 similarity:
 	$(RUN) --mode similarity $(DATA_ARGS) --export-duplicates --splits raw

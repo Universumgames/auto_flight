@@ -7,8 +7,9 @@ Produces comparable numbers per model:
     miss rate, false alarm rate, ROC-AUC and PR-AUC from the class score
   * confusion matrix
   * model size (file bytes) and, for .keras models, parameter count
-  * when compared against a reference (the .keras model of a .tflite one):
-    prediction agreement and the accuracy drop caused by int8 quantization
+  * when compared against a reference (the .keras model of a .tflite one, the host .tflite model of an on-device
+    run): prediction agreement and accuracy drop, for .tflite vs .keras the drop caused by int8 quantization
+  * for on-device runs (training/device.py): latency per image on the board
 
 ResultsLog writes a full JSON report per model to <out-dir>/<model>.<kind>.json and
 appends one flat row to <out-dir>/results.csv, so runs can be compared later.
@@ -45,6 +46,7 @@ CSV_COLUMNS = [
     "positive_class", "pos_precision", "pos_recall", "pos_recall_ci_low", "pos_recall_ci_high",
     "false_alarm_rate", "roc_auc", "pr_auc",
     "size_kb", "params", "agreement_with_keras", "quantization_accuracy_drop",
+    "reference_kind", "agreement_with_reference", "accuracy_drop", "latency_ms_mean", "latency_ms_p95",
 ]
 
 
@@ -127,9 +129,14 @@ class EvaluationReport:
     def compare_to(self, reference: EvaluationReport) -> None:
         """
         Add agreement with and accuracy drop from reference, e.g. the keras model this tflite model was quantized from
+        or the host tflite model of an on-device run
         """
-        self.metrics["agreement_with_keras"] = float(np.mean(self.predictions == reference.predictions))
-        self.metrics["quantization_accuracy_drop"] = float(self.metrics["accuracy"] - reference.metrics["accuracy"])
+        agreement = float(np.mean(self.predictions == reference.predictions))
+        drop = float(self.metrics["accuracy"] - reference.metrics["accuracy"])
+        self.metrics.update(reference_kind=reference.kind, agreement_with_reference=agreement, accuracy_drop=drop)
+        if reference.kind == "keras":
+            self.metrics["agreement_with_keras"] = agreement
+            self.metrics["quantization_accuracy_drop"] = drop
 
     def to_dict(self) -> dict:
         return {
@@ -153,6 +160,11 @@ class EvaluationReport:
             "size_kb": m.get("size_kb", ""), "params": m.get("params", ""),
             "agreement_with_keras": m.get("agreement_with_keras", ""),
             "quantization_accuracy_drop": m.get("quantization_accuracy_drop", ""),
+            "reference_kind": m.get("reference_kind", ""),
+            "agreement_with_reference": m.get("agreement_with_reference", ""),
+            "accuracy_drop": m.get("accuracy_drop", ""),
+            "latency_ms_mean": m.get("latency_ms", {}).get("mean", ""),
+            "latency_ms_p95": m.get("latency_ms", {}).get("p95", ""),
         }
 
     def print(self) -> None:
@@ -179,9 +191,14 @@ class EvaluationReport:
         if "size_kb" in m:
             params = f", {m['params']:,} params" if m.get("params") else ""
             print(f"\nmodel size {m['size_kb']:.1f} KB{params}")
-        if "agreement_with_keras" in m:
-            print(f"agreement with keras {m['agreement_with_keras']:.4f}, "
-                  f"quantization accuracy drop {m['quantization_accuracy_drop']:+.4f}")
+        if "latency_ms" in m:
+            t = m["latency_ms"]
+            print(f"on-device latency {t['mean']:.0f} ms mean, {t['median']:.0f} median, {t['p95']:.0f} p95, "
+                  f"{t['max']:.0f} max (decode + preprocessing + inference)")
+        if "agreement_with_reference" in m:
+            drop_name = "quantization accuracy drop" if m["reference_kind"] == "keras" else "accuracy drop"
+            print(f"agreement with {m['reference_kind']} {m['agreement_with_reference']:.4f}, "
+                  f"{drop_name} {m['accuracy_drop']:+.4f}")
 
 
 class ResultsLog:
@@ -201,6 +218,7 @@ class ResultsLog:
         json_path = self.out_dir / f"{report.model}.{report.kind}.json"
         json_path.write_text(json.dumps(report.to_dict(), indent=2))
 
+        self._migrate_csv()
         new_file = not self.csv_path.exists()
         with open(self.csv_path, "a", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
@@ -209,6 +227,22 @@ class ResultsLog:
             writer.writerow({k: (f"{v:.6f}" if isinstance(v, float) else v) for k, v in report.to_csv_row().items()})
         print(f"\nWrote {json_path} and appended to {self.csv_path}")
         return json_path
+
+    def _migrate_csv(self) -> None:
+        """
+        Rewrite results.csv with the current columns if it was written with other ones, missing values stay empty
+        """
+        if not self.csv_path.exists():
+            return
+        with open(self.csv_path, newline="") as f:
+            reader = csv.DictReader(f)
+            if reader.fieldnames == CSV_COLUMNS:
+                return
+            rows = list(reader)
+        with open(self.csv_path, "w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
 
 
 # ---------------------------------------------------------------- evaluator
@@ -237,8 +271,18 @@ class Evaluator:
         """
         reference: report of the model predictor was derived from, e.g. the keras model of a tflite model
         """
-        scores = predictor.predict(self.images)
+        return self.report(predictor, predictor.predict(self.images), reference)
+
+    def report(self, predictor: Predictor, scores: np.ndarray, reference: EvaluationReport | None = None,
+               latencies_ms: np.ndarray | None = None) -> EvaluationReport:
+        """
+        Report of class scores the predictor computed elsewhere, e.g. on the device, in the order of the test images
+        latencies_ms: time per image, summarized in the metrics
+        """
         m = compute_metrics(self.labels, scores, self.class_names, self.positive_class)
+        if latencies_ms is not None:
+            m["latency_ms"] = {"mean": float(np.mean(latencies_ms)), "median": float(np.median(latencies_ms)),
+                               "p95": float(np.percentile(latencies_ms, 95)), "max": float(np.max(latencies_ms))}
         m["size_kb"] = predictor.path.stat().st_size / 1024
         if predictor.params is not None:
             m["params"] = predictor.params

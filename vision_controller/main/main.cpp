@@ -65,13 +65,23 @@ static void printClassification(const std::optional<CameraCommunication::ScanRes
 }
 
 /**
+ * Lines a sender may send before waiting for the next "ACK <lines>" of infer_b64 --ack. 16 lines of 128 base64
+ * characters are about 2 KB, half the console RX buffer, so a window always fits with room for longer lines or
+ * leftover input, and the acks are rare enough that the round trips barely slow down the transfer.
+ */
+constexpr unsigned kAckLines = 16;
+static_assert(kAckLines * (128 + 2) <= APP_CLI_RX_BUFFER_SIZE, "an ack window has to fit into the RX buffer");
+
+/**
  * Read base64 from the console until a -----END JPEG----- line, an empty line after data or Ctrl-D.
  * Lines starting with '-' (the BEGIN/END markers of printFrameBase64) and characters outside the base64 alphabet are
  * skipped, so a single long line works as well as the wrapped output of `capture`.
  * The input is read raw, bypassing linenoise, whose line length limit is far too short for an image.
+ * @param ack print "ACK <lines received>" after every kAckLines non empty lines (markers included) unless the input
+ *            is complete, so a program sending the image can wait for it instead of overflowing the RX buffer
  * @return the base64 characters, std::nullopt if aborted with Ctrl-C
  */
-static std::optional<std::string> readBase64FromConsole() {
+static std::optional<std::string> readBase64FromConsole(bool ack) {
     const int fd = fileno(stdin);
     // The REPL may have switched stdin to non blocking
     const int flags = fcntl(fd, F_GETFL);
@@ -82,6 +92,7 @@ static std::optional<std::string> readBase64FromConsole() {
     bool inMarker = false;
     bool lineEmpty = true;
     bool previousCR = false;
+    unsigned lines = 0;
     std::optional<bool> completed;
     char buffer[256];
     while (!completed) {
@@ -106,6 +117,9 @@ static std::optional<std::string> readBase64FromConsole() {
             } else if (c == '\r' || c == '\n') {
                 if (inMarker ? marker.find("END") != std::string::npos : lineEmpty && !base64.empty()) {
                     completed = true;
+                } else if (ack && (inMarker || !lineEmpty) && ++lines % kAckLines == 0) {
+                    printf("ACK %u\n", lines);
+                    fflush(stdout);
                 }
                 inMarker = false;
                 marker.clear();
@@ -135,6 +149,11 @@ static struct {
     struct arg_lit* image;
     struct arg_end* end;
 } inferArgs;
+
+static struct {
+    struct arg_lit* ack;
+    struct arg_end* end;
+} inferB64Args;
 
 static const esp_console_cmd_t cmds[] = {
     {
@@ -191,9 +210,18 @@ static const esp_console_cmd_t cmds[] = {
                 "End the input with a -----END JPEG----- line, an empty line or Ctrl-D, abort with Ctrl-C",
         .hint = nullptr,
         .func = [](int argc, char** argv) {
-            printf("Paste the base64 JPEG:\n");
+            if (arg_parse(argc, argv, reinterpret_cast<void**>(&inferB64Args)) != 0) {
+                arg_print_errors(stderr, inferB64Args.end, argv[0]);
+                return 1;
+            }
+            const bool ack = inferB64Args.ack->count > 0;
+            if (ack) {
+                printf("Paste the base64 JPEG, acking every %u lines:\n", kAckLines);
+            } else {
+                printf("Paste the base64 JPEG:\n");
+            }
             fflush(stdout);
-            const auto base64 = readBase64FromConsole();
+            const auto base64 = readBase64FromConsole(ack);
             if (!base64) {
                 printf("Aborted\n");
                 return 1;
@@ -226,6 +254,7 @@ static const esp_console_cmd_t cmds[] = {
             printClassification(result, scores);
             return result ? 0 : 1;
         },
+        .argtable = &inferB64Args,
     },
 };
 
@@ -233,6 +262,9 @@ extern "C" void app_main() {
     esp_gmf_app_cli_init("cmd> ", [] {
         inferArgs.image = arg_lit0("i", "image", "Also print the classified frame as base64 encoded JPEG");
         inferArgs.end = arg_end(1);
+        inferB64Args.ack = arg_lit0("a", "ack", "Acknowledge received lines with \"ACK <lines>\" now and then, "
+                                               "for programs sending the image");
+        inferB64Args.end = arg_end(1);
         for (const auto& cmd : cmds) {
             ESP_ERROR_CHECK(esp_console_cmd_register(&cmd));
         }

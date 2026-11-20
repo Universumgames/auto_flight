@@ -94,6 +94,35 @@ make evaluate  # metrics of the .keras and .tflite model (whichever exist) on th
 
 `make evaluate` only has a `.tflite` model to compare after `make pipeline`.
 
+### Evaluate on the device
+
+`make evaluate_device` runs a random subset of the test set through the `infer_b64` CLI command of the
+[`vision_controller`](../vision_controller) over its serial console, so the numbers include the board's
+JPEG decoder, center crop / resize and the TFLite Micro int8 kernels. Flash the firmware built with the
+same model first and close `idf.py monitor` (only one program can open the port).
+
+```bash
+make evaluate_device                     # 100 random test images, a new subset every run
+make evaluate_device SAMPLES=300 TAG="first board run"
+make evaluate_device SEED=1234567        # the same images as the run that printed seed 1234567
+make evaluate_device SAMPLES=0           # the whole test set
+```
+
+The seed of the subset is printed at the start of every run (`--samples`, `--seed` on the CLI).
+
+Images are downscaled to 640 px (`--max-side`) and re-saved as baseline JPEG before sending. The board's
+USB-Serial-JTAG driver drops input once its RX buffer is full, so the transfer is flow controlled: the
+evaluator runs `infer_b64 --ack`, the board answers `ACK <lines>` every 16 lines (`kAckLines` in
+`vision_controller/main/main.cpp`, the RX buffer is enlarged to 4 KB for it) and the next lines are sent
+after the ack. Older firmware without `--ack` gets the lines with a 2 ms pause each (`--line-delay`). If the
+size the board reports doesn't match, the image is resent (with a doubled pause without acks). The report
+has the usual metrics plus the on-device latency (decode + preprocessing + inference) and the agreement
+with the host `.tflite` model on the same images, followed by the images where the two disagree. It is
+logged as kind `device` in `models/evaluations/`. Scores are cached per image in
+`models/evaluations/<id>.device.jsonl`, so an interrupted run continues where it stopped when it is
+started again with the same seed, and images of earlier subsets aren't sent again (`--fresh` starts over;
+the cache is also dropped when the local `.tflite` changes).
+
 All defaults live in `config.py` (`ExperimentConfig` and its parts). They can
 be overridden per call, e.g.
 `make pipeline EPOCHS=5 BATCH_SIZE=64 SLUG=owner/other-dataset NAME=test TAG="bs 64"`. When using
@@ -137,6 +166,7 @@ training/          needs the venv (tensorflow, sklearn, ...)
   quantizer.py     Int8Quantizer
   predictors.py    KerasPredictor, TFLitePredictor
   evaluation.py    Evaluator -> EvaluationReport, ResultsLog (models/evaluations/)
+  device.py        DeviceConnection (serial client of the infer_b64 command), DevicePredictor
 model_artifact/    stdlib only, runs with any python3 >= 3.9 without the venv
   artifact.py      ModelArtifact: the files of one model (models/<name>.*)
   metadata.py      ModelMetadata: models/<name>.json (labels, input size, model file paths, config, history)

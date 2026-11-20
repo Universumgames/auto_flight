@@ -16,6 +16,7 @@ dependencies = [
     "ai-edge-litert>=2.3.0",
     "scipy>=1.18.1",
     "scipy-stubs~=1.18.1",
+    "pyserial>=3.5",
 ]
 
 [project.scripts]

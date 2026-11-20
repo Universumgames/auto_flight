@@ -6,11 +6,13 @@
     trained = exp.train(splits)
     exp.quantize(trained, splits)
     exp.evaluate(splits)
+    exp.evaluate_device(splits, samples=100)   # the int8 model on the vision_controller, over the serial console
 """
 from __future__ import annotations
 
 from dataclasses import asdict
 
+import numpy as np
 from tensorflow import keras
 
 from config import ExperimentConfig
@@ -124,6 +126,73 @@ class Experiment:
             self.results.append(report)
             reports.append(report)
         return reports
+
+    def evaluate_device(self, splits: SplitDataset, port: str | None = None, baud: int = 115200,
+                        samples: int | None = 100, seed: int | None = None, max_side: int = 640, fresh: bool = False,
+                        line_delay: float = 0.002) -> EvaluationReport:
+        """
+        Classify a random subset of the test split on the vision_controller (its `infer_b64` CLI command) and compare
+        it to the host tflite model on the same images; the firmware has to embed the same model as
+        models/<name>.tflite
+        samples: number of test images to classify, None for all
+        seed: seed of the random subset, a new one every run if None; pass the printed one to repeat a subset, e.g.
+            to continue an interrupted run
+        max_side: test images are downscaled to this longer side before sending
+        fresh: ignore the scores cached from an earlier, interrupted run
+        line_delay: initial pause after every pasted line, raised automatically when the board loses input
+        """
+        from training.device import DeviceConnection, DevicePredictor  # lazy: needs pyserial and a board
+
+        metadata = self.artifact.metadata()
+        if "tflite" not in metadata.files:
+            raise SystemExit(f"No tflite model {self.artifact.name} in {self.artifact.directory}, run the pipeline first")
+        test = splits.test
+        if samples is not None and samples < len(test):
+            test = self._sample(test, samples, seed)
+
+        evaluator = Evaluator(test, metadata.image_size, metadata.labels, self.config.positive_class, self.config.tag)
+        reference = evaluator.evaluate(TFLitePredictor.from_artifact(self.artifact))
+
+        with DeviceConnection(port, baud, line_delay=line_delay) as connection:
+            predictor = DevicePredictor(connection, self.artifact.file("tflite"), self.artifact.name,
+                                        evaluator.class_names,
+                                        self.config.paths.evaluations_dir / f"{self.artifact.name}.device.jsonl",
+                                        max_side, fresh)
+            scores, latencies = predictor.predict_paths(list(test.paths))
+
+        report = evaluator.report(predictor, scores, reference, latencies)
+        self._print_disagreements(test, reference, report)
+        self.results.append(report)
+        return report
+
+    @staticmethod
+    def _sample(test, samples: int, seed: int | None = None):
+        """
+        Random subset of samples images, a new one every run unless seed is given; the seed is printed
+        """
+        if seed is None:
+            seed = int(np.random.SeedSequence().generate_state(1)[0])
+        keep = np.random.default_rng(seed).choice(len(test), samples, replace=False)
+        subset = test.subset(sorted(keep.tolist()), step={"op": "sample", "samples": samples, "seed": seed})
+        print(f"Random subset of {samples} of {len(test)} test images {subset.class_counts()}, seed {seed} "
+              f"(--seed {seed} picks the same images again)")
+        return subset
+
+    @staticmethod
+    def _print_disagreements(test, reference: EvaluationReport, report: EvaluationReport, max_lines: int = 20) -> None:
+        differ = np.flatnonzero(reference.predictions != report.predictions)
+        if not len(differ):
+            print(f"\n{report.kind} and {reference.kind} agree on every image")
+            return
+        names = report.class_names
+        print(f"\n{len(differ)} images where {report.kind} and {reference.kind} disagree "
+              f"(true -> {reference.kind} / {report.kind}):")
+        for i in differ[:max_lines]:
+            path = test.paths[i]
+            print(f"  {path.parent.name}/{path.name}: {test.labels[i]} -> {names[reference.predictions[i]]} / "
+                  f"{names[report.predictions[i]]}")
+        if len(differ) > max_lines:
+            print(f"  ... and {len(differ) - max_lines} more")
 
     def run(self) -> list[EvaluationReport]:
         splits = self.prepare_data()

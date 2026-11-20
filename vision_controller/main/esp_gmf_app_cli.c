@@ -18,7 +18,31 @@
 #include "esp_gmf_oal_sys.h"
 #include "esp_gmf_app_cli.h"
 
+#if CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+#include "driver/usb_serial_jtag.h"
+#include "driver/usb_serial_jtag_vfs.h"
+#endif  /* CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG */
+
 static bool is_app_cli_initialized = false;
+
+#if CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
+/**
+ * The console installs the USB-Serial-JTAG driver with a 256 byte RX buffer and the driver drops input once it is
+ * full, too small for pasting images into infer_b64. Reinstall it with APP_CLI_RX_BUFFER_SIZE; only safe before the
+ * REPL is started, nothing reads stdin until then.
+ */
+static void reinstall_usb_serial_jtag_driver(void)
+{
+    fflush(stdout);
+    usb_serial_jtag_wait_tx_done(pdMS_TO_TICKS(50));
+    usb_serial_jtag_vfs_use_nonblocking();
+    ESP_ERROR_CHECK(usb_serial_jtag_driver_uninstall());
+    usb_serial_jtag_driver_config_t config = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
+    config.rx_buffer_size = APP_CLI_RX_BUFFER_SIZE;
+    ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&config));
+    usb_serial_jtag_vfs_use_driver();
+}
+#endif  /* CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG */
 
 #ifdef CONFIG_FREERTOS_USE_STATS_FORMATTING_FUNCTIONS
 #define WITH_TASKS_INFO 1
@@ -207,6 +231,7 @@ esp_err_t esp_gmf_app_cli_init(const char *prompt, console_cmds_register cmds)
 #elif CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
     esp_console_dev_usb_serial_jtag_config_t usbjtag_config = ESP_CONSOLE_DEV_USB_SERIAL_JTAG_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_console_new_repl_usb_serial_jtag(&usbjtag_config, &repl_config, &repl));
+    reinstall_usb_serial_jtag_driver();
 #endif  /* CONFIG_ESP_CONSOLE_UART */
 
     cli_register_sys();

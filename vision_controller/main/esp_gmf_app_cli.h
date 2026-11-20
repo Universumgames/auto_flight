@@ -15,6 +15,12 @@ extern "C" {
 #endif  /* __cplusplus */
 
 /**
+ * @brief  Size of the console RX buffer (USB-Serial-JTAG console only), input beyond it is dropped while the reading
+ *         task is busy; the default of 256 bytes is too small for pasting images
+ */
+#define APP_CLI_RX_BUFFER_SIZE 4096
+
+/**
  * @brief  Function pointer type for registering console commands
  *         This callback type is used for registering custom console commands
  *         The implementation should use esp_console_cmd_register() to add commands
