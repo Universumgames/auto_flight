@@ -1,5 +1,11 @@
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
+#include <fcntl.h>
+#include <optional>
+#include <string>
+#include <unistd.h>
+#include <vector>
 
 #include "argtable3/argtable3.h"
 #include "esp_console.h"
@@ -45,6 +51,86 @@ static void printFrameBase64(const Camera::FrameData& frame) {
     fflush(stdout);
 }
 
+static void printClassification(const std::optional<CameraCommunication::ScanResult>& result,
+                                const std::vector<float>& scores) {
+    if (!result) {
+        printf("Inference failed\n");
+        return;
+    }
+    printf("Result: %s (%u) with confidence %.3f\n", kLabels[result->resultId], result->resultId,
+           result->confidence);
+    for (size_t i = 0; i < scores.size(); ++i) {
+        printf("\t%s: %.3f\n", kLabels[i], scores[i]);
+    }
+}
+
+/**
+ * Read base64 from the console until a -----END JPEG----- line, an empty line after data or Ctrl-D.
+ * Lines starting with '-' (the BEGIN/END markers of printFrameBase64) and characters outside the base64 alphabet are
+ * skipped, so a single long line works as well as the wrapped output of `capture`.
+ * The input is read raw, bypassing linenoise, whose line length limit is far too short for an image.
+ * @return the base64 characters, std::nullopt if aborted with Ctrl-C
+ */
+static std::optional<std::string> readBase64FromConsole() {
+    const int fd = fileno(stdin);
+    // The REPL may have switched stdin to non blocking
+    const int flags = fcntl(fd, F_GETFL);
+    fcntl(fd, F_SETFL, flags & ~O_NONBLOCK);
+
+    std::string base64;
+    std::string marker;
+    bool inMarker = false;
+    bool lineEmpty = true;
+    bool previousCR = false;
+    std::optional<bool> completed;
+    char buffer[256];
+    while (!completed) {
+        const ssize_t n = read(fd, buffer, sizeof(buffer));
+        if (n <= 0) {
+            vTaskDelay(1);
+            continue;
+        }
+        for (ssize_t i = 0; i < n && !completed; ++i) {
+            const char c = buffer[i];
+            // CRLF counts as a single line break, otherwise it would look like an empty line
+            const bool skip = previousCR && c == '\n';
+            previousCR = c == '\r';
+            if (skip) {
+                continue;
+            }
+
+            if (c == 0x03) {
+                completed = false;
+            } else if (c == 0x04) {
+                completed = true;
+            } else if (c == '\r' || c == '\n') {
+                if (inMarker ? marker.find("END") != std::string::npos : lineEmpty && !base64.empty()) {
+                    completed = true;
+                }
+                inMarker = false;
+                marker.clear();
+                lineEmpty = true;
+            } else if (inMarker || (lineEmpty && c == '-')) {
+                inMarker = true;
+                if (marker.size() < 64) {
+                    marker += c;
+                }
+            } else {
+                lineEmpty = false;
+                if (isalnum(static_cast<unsigned char>(c)) || c == '+' || c == '/' || c == '=') {
+                    base64 += c;
+                }
+            }
+        }
+    }
+
+    fcntl(fd, F_SETFL, flags);
+    if (!*completed) {
+        return std::nullopt;
+    }
+    return base64;
+}
+
 static struct {
     struct arg_lit* image;
     struct arg_end* end;
@@ -88,16 +174,8 @@ static const esp_console_cmd_t cmds[] = {
                 if (printImage) {
                     printFrameBase64(frame);
                 }
-                if (!result) {
-                    printf("Inference failed\n");
-                    return;
-                }
                 printf("Capture + inference took %lld ms\n", elapsed / 1000);
-                printf("Result: %s (%u) with confidence %.3f\n", kLabels[result->resultId],
-                       result->resultId, result->confidence);
-                for (size_t i = 0; i < scores.size(); ++i) {
-                    printf("\t%s: %.3f\n", kLabels[i], scores[i]);
-                }
+                printClassification(result, scores);
             });
             if (err != ESP_OK) {
                 printf("Capture failed: %s\n", esp_err_to_name(err));
@@ -106,6 +184,48 @@ static const esp_console_cmd_t cmds[] = {
             return 0;
         },
         .argtable = &inferArgs,
+    },
+    {
+        .command = "infer_b64",
+        .help = "Read a base64 encoded JPEG from the console and run the classifier on it. "
+                "End the input with a -----END JPEG----- line, an empty line or Ctrl-D, abort with Ctrl-C",
+        .hint = nullptr,
+        .func = [](int argc, char** argv) {
+            printf("Paste the base64 JPEG:\n");
+            fflush(stdout);
+            const auto base64 = readBase64FromConsole();
+            if (!base64) {
+                printf("Aborted\n");
+                return 1;
+            }
+
+            const auto* encoded = reinterpret_cast<const unsigned char*>(base64->data());
+            size_t length = 0;
+            // Called without output buffer it only reports the decoded length
+            mbedtls_base64_decode(nullptr, 0, &length, encoded, base64->size());
+            std::vector<uint8_t> jpeg(length);
+            if (length == 0 ||
+                mbedtls_base64_decode(jpeg.data(), jpeg.size(), &length, encoded, base64->size()) != 0) {
+                printf("Invalid base64 input (%u chars)\n", static_cast<unsigned>(base64->size()));
+                return 1;
+            }
+            printf("Received %u bytes of JPEG\n", static_cast<unsigned>(length));
+
+            // The classifier reads the dimensions from the JPEG header
+            const Camera::FrameData frame{
+                .data = jpeg.data(),
+                .length = length,
+                .width = 0,
+                .height = 0,
+                .format = PIXFORMAT_JPEG,
+            };
+            std::vector<float> scores;
+            const int64_t start = esp_timer_get_time();
+            const auto result = ScannerController.classifyFrame(frame, &scores);
+            printf("Inference took %lld ms\n", (esp_timer_get_time() - start) / 1000);
+            printClassification(result, scores);
+            return result ? 0 : 1;
+        },
     },
 };
 

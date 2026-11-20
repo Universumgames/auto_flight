@@ -194,6 +194,19 @@ esp_err_t ScannerControllerClass::manualScan(bool classify, const ManualScanCall
     return err;
 }
 
+std::optional<ScanResult> ScannerControllerClass::classifyFrame(const Camera::FrameData& frame,
+                                                                std::vector<float>* scores) {
+    if (!classifier) {
+        ESP_LOGE(TAG_SCANNER_CONTROLLER, "Classifier not created, init failed or was not called");
+        return std::nullopt;
+    }
+
+    xSemaphoreTake(captureMutex, portMAX_DELAY);
+    auto result = classifier->classify(frame, scores);
+    xSemaphoreGive(captureMutex);
+    return result;
+}
+
 void ScannerControllerClass::processImage(Camera::FrameData* frameData, const ScanRequest& request) {
     auto result = classifier->classify(*frameData);
     if (result) {

@@ -63,6 +63,16 @@ public:
      */
     esp_err_t manualScan(bool classify, const ManualScanCallback& callback);
 
+    /**
+     * Classify a frame that did not come from the camera (e.g. pasted into the CLI). Serialized with the scan loop.
+     * The result is not published to the master.
+     * @param frame JPEG or raw frame, see CNN::classify
+     * @param scores if not null, set to the score of every label on success
+     * @return the classification, std::nullopt if init did not create the classifier or the classification failed
+     */
+    std::optional<CameraCommunication::ScanResult> classifyFrame(const Camera::FrameData& frame,
+                                                                 std::vector<float>* scores = nullptr);
+
 private:
     i2c_slave_dev_handle_t slaveHandle = nullptr;
 
