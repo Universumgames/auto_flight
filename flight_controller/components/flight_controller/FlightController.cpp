@@ -143,8 +143,8 @@ void FlightControllerClass::updateConnectionStates() {
                                                         ? ConnectionState::CONNECTED
                                                         : ConnectionState::CONNECTING);
     FlightStorage.updatePlaneCameraControlConnectionState(CameraComMaster.isSlaveConnected()
-                                                                ? ConnectionState::CONNECTED
-                                                                : ConnectionState::CONNECTING);
+                                                              ? ConnectionState::CONNECTED
+                                                              : ConnectionState::CONNECTING);
 }
 
 void FlightControllerClass::sendUpdateTaskEntry(void* param) {
@@ -334,9 +334,39 @@ void FlightControllerClass::steerToWaypoint(Coordinate waypoint, float height, G
 }
 
 std::optional<CoveredQuadrilateral> FlightControllerClass::checkArea(float height, Coordinate currentPosition) {
-    // TODO implement camera-based area check
-    // I2C communication with checker
-    // give position and altitude and get back a quadrilateral of the area that was checked
-    // check takes long time, so we will send a request and check for a response in the next loop iterations
-    return std::nullopt;
+    auto status = CameraComMaster.getScanResultStatus();
+    switch (status) {
+    case CameraCommunication::ScanResultStatus::WORKING: {
+        ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Camera is still processing the scan");
+        return std::nullopt;
+    }
+    case CameraCommunication::ScanResultStatus::ERROR: {
+        ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Camera scan failed");
+        return std::nullopt;
+    }
+    case CameraCommunication::ScanResultStatus::WAITING: {
+        ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Camera is waiting, sending scan request");
+        CameraCommunication::ScanRequest request{
+            .position = currentPosition,
+            .groundAngle = Gyroscope.getGroundAngle(),
+            .heading = Magnetometer.getHeading(),
+            .heightAboveGround = height
+        };
+        CameraComMaster.requestScan(request);
+        return std::nullopt;
+    }
+    case CameraCommunication::ScanResultStatus::READY: {
+        ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Camera scan result is ready");
+        auto result = CameraComMaster.getScanResult();
+        if (result.has_value()) {
+            ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Received scan result from camera: id=%d confidence=%.2f",
+                     result->resultId, result->confidence);
+            return CoveredQuadrilateral{
+                std::vector(&result->area[0], &result->area[3])
+            };
+        }
+        ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Failed to create CoveredQuadrilateral from camera scan result");
+        return std::nullopt;
+    }
+    }
 }

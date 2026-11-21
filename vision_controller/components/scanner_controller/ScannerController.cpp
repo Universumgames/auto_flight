@@ -124,7 +124,7 @@ void ScannerControllerClass::handleRequest(uint8_t command) {
         break;
     }
     case SCAN_RESULT_READY: {
-        auto res = sendScanResultStatus(scanResult.has_value(), slaveHandle);
+        auto res = sendScanResultStatus(status, slaveHandle);
         if (!res) {
             ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send scan result status");
         }
@@ -132,6 +132,7 @@ void ScannerControllerClass::handleRequest(uint8_t command) {
     }
     case SCAN_RESULT_DATA: {
         auto res = sendScanResult(scanResult.value_or(ScanResult{}), slaveHandle);
+        status = ScanResultStatus::WAITING;
         if (!res) {
             ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send scan result");
         }
@@ -165,6 +166,7 @@ void ScannerControllerClass::scanLoop() {
         }
         // record picture and run scan on it
         xSemaphoreTake(captureMutex, portMAX_DELAY);
+        status = ScanResultStatus::WORKING;
         camera->captureFrame([this, &request](Camera::FrameData frameData) {
             processImage(&frameData, *request);
         });
@@ -215,4 +217,5 @@ void ScannerControllerClass::processImage(Camera::FrameData* frameData, const Sc
         std::copy(corners.begin(), corners.end(), result->area);
     }
     setScanResult(result);
+    status = ScanResultStatus::READY;
 }

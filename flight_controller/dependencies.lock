@@ -30,23 +30,12 @@ dependencies:
       type: local
     version: 1.1.14
   esp-idf-lib/esp_idf_lib_helpers:
-    component_hash: 689853bb8993434f9556af0f2816e808bf77b5d22100144b21f3519993daf237
+    component_hash: 2b46288d7500846fe9f5ca7bfa2597067de9e38d94fb0d6ff834639ab02734ba
     dependencies: []
     source:
       registry_url: https://components.espressif.com/
       type: service
-    targets:
-    - esp32
-    - esp32c2
-    - esp32c3
-    - esp32c5
-    - esp32c6
-    - esp32c61
-    - esp32h2
-    - esp32p4
-    - esp32s2
-    - esp32s3
-    version: 1.4.0
+    version: 1.4.2
   esp-idf-lib/i2cdev:
     component_hash: 9e22a91420695242ceac2c00788820ae45826224d38ef003a1a894367c55ede4
     dependencies:
@@ -134,6 +123,12 @@ dependencies:
       path: ../shared_components/flight_data
       type: local
     version: '*'
+  glm:
+    dependencies: []
+    source:
+      path: ../shared_components/glm
+      type: local
+    version: 1.0.3
   gps:
     dependencies:
     - name: idf
@@ -216,6 +211,7 @@ direct_dependencies:
 - espressif/i2c_bus
 - espressif/mpu6050
 - flight_data
+- glm
 - gps
 - gyroscope
 - idf
@@ -225,6 +221,6 @@ direct_dependencies:
 - magnetometer
 - motor_com_master
 - waveshare/esp_oled_ssd1315
-manifest_hash: b221d01f7fa1abd77251c613b2d86a600223ef480c8decc980a167605e628917
+manifest_hash: c80d28ea851a6e9dd7e447301b6bd7250536c1321c2a1b49971c9ee3e51c487e
 target: esp32s3
 version: 3.0.0

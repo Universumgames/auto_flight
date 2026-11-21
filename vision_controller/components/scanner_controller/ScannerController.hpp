@@ -82,6 +82,7 @@ private:
     SemaphoreHandle_t captureMutex = nullptr;
 
     // Guarded by stateMutex
+    CameraCommunication::ScanResultStatus status = CameraCommunication::ScanResultStatus::WAITING;
     std::optional<CameraCommunication::ScanResult> scanResult;
     std::optional<CameraCommunication::CNNClassifierMetadata> classifierMetadata;
 

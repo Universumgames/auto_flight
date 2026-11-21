@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "FlightTypes.generated.hpp"
+#include "Gyroscope.hpp"
 
 #ifndef NATIVE_BUILD
 #include "i2c_bus.h"
@@ -25,11 +26,14 @@ namespace CameraCommunication {
 
     struct ScanRequest {
         Coordinate position;
+        GyroscopeClass::GroundAngle groundAngle{};
+        float heading{};
         float heightAboveGround{};
     };
 
     struct ScanResult {
         uint8_t resultId = 0;
+        float confidence = 0.0f;
         Coordinate area[4]; // The four corners of the scanned area, in order
     };
 
@@ -38,6 +42,17 @@ namespace CameraCommunication {
         std::vector<std::string> labels;
 
         NLOHMANN_DEFINE_TYPE_INTRUSIVE(CNNClassifierMetadata, name, labels)
+    };
+
+    enum class ScanResultStatus : uint8_t {
+        /// Waiting for new scan request, the master can send one via SCAN_REQUEST
+        WAITING = 0x00,
+        /// The scan is complete and the master can read the result via SCAN_RESULT_DATA
+        READY = 0x01,
+        /// The scan is in progress, the master can wait and poll for READY
+        WORKING = 0x02,
+        /// Error state
+        ERROR = 0xFF,
     };
 
     // Master side
@@ -66,7 +81,7 @@ namespace CameraCommunication {
      */
     std::optional<ScanResult> receiveScanResult(i2c_bus_device_handle_t devHandle);
 
-    bool checkScanResultReady(i2c_bus_device_handle_t devHandle);
+    ScanResultStatus checkScanResultReady(i2c_bus_device_handle_t devHandle);
 
     bool receiveProbeResponse(i2c_bus_device_handle_t devHandle);
 
@@ -105,7 +120,7 @@ namespace CameraCommunication {
      */
     bool sendCNNClassifierMetadata(const CNNClassifierMetadata& metadata, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
 
-    bool sendScanResultStatus(bool ready, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
+    bool sendScanResultStatus(ScanResultStatus status, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
 
     bool sendProbeResponse(i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
 

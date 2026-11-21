@@ -97,16 +97,18 @@ namespace CameraCommunication{
         return err == ESP_OK && written == sizeof(response);
     }
 
-    bool checkScanResultReady(i2c_bus_device_handle_t devHandle) {
-        uint8_t ready;
-        esp_err_t err = i2c_bus_read_byte(devHandle, SCAN_RESULT_READY, &ready);
-        return err == ESP_OK && ready != 0;
+    ScanResultStatus checkScanResultReady(i2c_bus_device_handle_t devHandle) {
+        ScanResultStatus status;
+        esp_err_t err = i2c_bus_read_byte(devHandle, SCAN_RESULT_READY, reinterpret_cast<uint8_t*>(&status));
+        if (err != ESP_OK) {
+            return ScanResultStatus::ERROR;
+        }
+        return status;
     }
 
-    bool sendScanResultStatus(bool ready, i2c_slave_dev_handle_t slaveHandle, int timeoutMs) {
-        uint8_t status = ready ? 1 : 0;
+    bool sendScanResultStatus(ScanResultStatus status, i2c_slave_dev_handle_t slaveHandle, int timeoutMs) {
         uint32_t written = 0;
-        esp_err_t err = i2c_slave_write(slaveHandle, &status, sizeof(status), &written, timeoutMs);
+        esp_err_t err = i2c_slave_write(slaveHandle, reinterpret_cast<uint8_t*>(&status), sizeof(status), &written, timeoutMs);
         return err == ESP_OK && written == sizeof(status);
     }
 

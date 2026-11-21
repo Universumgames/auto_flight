@@ -18,11 +18,11 @@ public:
 
     void init();
 
-    [[nodiscard]] bool isSlaveConnected();
+    [[nodiscard]] bool isSlaveConnected() const;
 
-    bool isResultReady();
+    CameraCommunication::ScanResultStatus getScanResultStatus() const;
 
-    std::optional<CameraCommunication::ScanResult> getScanResult();
+    std::optional<CameraCommunication::ScanResult> getScanResult() const;
 
     void requestScan(const CameraCommunication::ScanRequest& request);
 

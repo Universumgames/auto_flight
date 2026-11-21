@@ -16,6 +16,7 @@
     </libraryRoots>
     <excludeRoots>
       <file path="$PROJECT_DIR$/.vscode" />
+      <file path="$PROJECT_DIR$/build_native" />
     </excludeRoots>
   </component>
   <component name="DiscordProjectSettings">

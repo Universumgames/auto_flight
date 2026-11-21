@@ -9,7 +9,7 @@ void CameraComMasterClass::init() {
     devHandle = i2c_bus_device_create(I2CManager::getBus(), CAMERA_CONTROLLER_I2C_ADDR, i2c_bus_get_current_clk_speed(I2CManager::getBus()));
 }
 
-bool CameraComMasterClass::isSlaveConnected() {
+bool CameraComMasterClass::isSlaveConnected() const {
     if (!devHandle) {
         return false;
     }
@@ -17,12 +17,13 @@ bool CameraComMasterClass::isSlaveConnected() {
     return result;
 }
 
-bool CameraComMasterClass::isResultReady() {
+CameraCommunication::ScanResultStatus CameraComMasterClass::getScanResultStatus() const {
     return CameraCommunication::checkScanResultReady(devHandle);
 }
 
-std::optional<CameraCommunication::ScanResult> CameraComMasterClass::getScanResult() {
-    if (!isResultReady()) {
+std::optional<CameraCommunication::ScanResult> CameraComMasterClass::getScanResult() const {
+    if (getScanResultStatus() != CameraCommunication::ScanResultStatus::READY) {
+        ESP_LOGW("CameraComMaster", "Tried to receive scan result when not ready");
         return std::nullopt;
     }
     return CameraCommunication::receiveScanResult(devHandle);
