@@ -58,13 +58,21 @@ public:
      * @brief Checks if the GPS reader has a valid position fix.
      * @return true if the GPS reader has a valid position fix, false otherwise.
      */
-    bool hasValidPosition() const;
+    [[nodiscard]] bool hasValidPosition() const;
 
     /**
      * @brief Registers a callback function to be called whenever the GPS position is updated.
      * @param callback_fn The callback function to register. It should take a Coordinate and a time_t as parameters.
      */
     void addPositionUpdateCallback(const PositionUpdateCallbackFn& callback_fn);
+
+    [[nodiscard]] float getCourse() const {
+        return minmea_tofloat(&lastRMC.course);
+    }
+
+    [[nodiscard]] float getSpeed() const {
+        return minmea_tofloat(&lastRMC.speed);
+    }
 
 private:
     bool initialized = false;

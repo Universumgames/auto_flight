@@ -25,20 +25,18 @@ RoutePlannerClass::RoutePlannerClass() {
     };
 }
 
-RouteData RoutePlannerClass::planRoute(const std::vector<Coordinate>& shape, RouteAlgorithm algorithm, float maxPointDistance, float maxSwathWidth, int overlapPercent) {
+RouteData RoutePlannerClass::planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) const {
     for (auto& impl : implementations) {
-        if (impl->supportsAlgorithm(algorithm)) {
-            auto rawPath = impl->planRoute(shape, (float)overlapPercent / 100.0f);
+        if (impl->supportsAlgorithm(settings.routeAlgorithm)) {
+            auto rawPath = impl->planRoute(shape, settings);
             if (rawPath.empty()) {
                 ESP_LOGW("RoutePlanner", "No raw path generated for the given shape, cannot plan route");
                 return {};
             }
-            auto interpolatedPath = IRoutePlanner::calculateIntermediatePoints(rawPath, maxPointDistance);
             return {
-                interpolatedPath,
                 rawPath,
-                algorithm,
-                overlapPercent
+                {},
+                settings
             };
         }
     }

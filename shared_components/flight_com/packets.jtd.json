@@ -2,7 +2,7 @@
   "metadata": {
     "description": "Single source of truth for the flight_com application-level packets (plane <-> base station <-> app), encoded as CBOR maps via nlohmann::json::to_cbor. RFC 8927 JSON Type Definition, with one extension: a definition with metadata.extends inherits that definition's properties (JTD itself has no inheritance), so packets only list their own fields. `python3 gen_packets.py --out-jtd <file>` writes a flattened copy that is plain JTD for standard validators. Everything else code generation needs lives in `metadata` (see gen_packets.py for the full list of keys). Edit this file, then regenerate: python3 gen_packets.py --out-cpp <dir> --out-kotlin <dir>",
     "cpp": {
-      "packetIncludes": ["\"DeviceId.hpp\"", "\"esp_log.h\""]
+      "packetIncludes": ["\"DeviceId.hpp\"", "\"esp_log.h\"", "<glm/vec2.hpp>"]
     },
     "kotlin": {
       "package": "de.universegame.auto_flight.app.wire",
@@ -109,14 +109,19 @@
         "cppBody": [
           "static bool isInvalid(Coordinate coord) {",
           "    return coord.latitude < -91 || coord.latitude > 91 || coord.longitude < -181 || coord.longitude > 181;",
-          "}"
+          "}",
+          "[[nodiscard]] glm::vec2 toVec2() const { return glm::vec2(longitude, latitude); }",
+          "static Coordinate fromVec2(const glm::vec2& v) { return Coordinate{v.x, v.y}; }"
         ]
       }
     },
     "RouteSettings": {
       "properties": {
         "routeAlgorithm": { "ref": "RouteAlgorithm" },
-        "overlapPercentage": { "type": "int32", "metadata": { "default": 20 } }
+        "overlapPercentage": { "type": "int32", "metadata": { "default": 20 } },
+        "cornerOptions": {
+          "elements": { "ref": "RouteCornerOption" }
+        }
       },
       "metadata": {
         "cppBody": [
@@ -133,6 +138,13 @@
         "metadata": {
             "values": { "entire": "0", "summarized": "1" },
             "descriptions": { "entire": "the entire route is sent, the base station can store it as the new planned route", "summarized": "only a part of the route is sent, the base station should append it to the existing planned route" }
+        }
+    },
+    "RouteCornerOption": {
+      "enum": ["none", "three_point_interpolation"],
+        "metadata": {
+            "values": { "none": "0", "three_point_interpolation": "1" },
+            "descriptions": { "none": "no corner interpolation, the route will have sharp corners", "three_point_interpolation": "the route will have smoothed corners, using three-point interpolation" }
         }
     },
     "RouteMetaData": {

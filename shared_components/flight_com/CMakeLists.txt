@@ -6,7 +6,7 @@ if (NOT NATIVE_BUILD)
             SRCS ${flight_com_srcs}
             INCLUDE_DIRS "." "${CMAKE_CURRENT_BINARY_DIR}"
             REQUIRES  driver freertos esp_timer lora_com battery nlohmann-json
-            PRIV_REQUIRES gps barometer device_id
+            PRIV_REQUIRES gps barometer device_id glm
     )
 
     if (FLIGHT_DEVICE_TYPE_PLANE EQUAL 1)
@@ -19,7 +19,7 @@ else ()
     idf_component_register(
             SRCS "PacketCodec.cpp"
             INCLUDE_DIRS "." "${CMAKE_CURRENT_BINARY_DIR}"
-            REQUIRES flight_data
+            REQUIRES flight_data glm
     )
 endif ()
 

@@ -12,10 +12,10 @@ public:
     /**
      * Plan a route for the given shape using the specified algorithm.
      * @param shape The shape to cover
-     * @param overlapFactor The percentage of overlap between two paths (0.0 - 0.9)
+     * @param settings The route settings to use, including the algorithm and overlap percentage
      * @return The planned route
      */
-    virtual std::vector<Coordinate> planRoute(const std::vector<Coordinate>& shape, float overlapFactor) = 0;
+    virtual std::vector<Coordinate> planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) = 0;
 
     [[nodiscard]] virtual RouteAlgorithm getImplementedAlgorithm() const = 0;
 

@@ -19,13 +19,10 @@ public:
     /**
      * Plan a waypoint mission to cover the given shape. The shape is defined as a list of coordinates (longitude, latitude) that form a closed polygon. The returned route is a list of waypoints that the drone should follow to cover the area defined by the shape.
      * @param shape coordinate array defining shape to cover
-     * @param algorithm the route algorithm to use
-     * @param maxPointDistance maximum distance between points on calculated path (in m)
-     * @param maxSwathWidth the maximum distance between two paths (in degree)
-     * @param overlapPercent the percentage of overlap between two paths (0 - 99)
+     * @param settings the route settings to use
      * @return list of points to cover the given shape
      */
-    RouteData planRoute(const std::vector<Coordinate>& shape, RouteAlgorithm algorithm, float maxPointDistance, float maxSwathWidth, int overlapPercent);
+    RouteData planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) const;
 
 private:
     std::vector<IRoutePlanner*> implementations;

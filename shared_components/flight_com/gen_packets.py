@@ -301,6 +301,7 @@ def gen_cpp(s: Schema) -> dict[str, str]:
     out = ["#pragma once", ""] + notice + [""]
     out += [f"#include <{inc}>" for inc in ("cstdint", "cstddef", "string", "type_traits", "vector")]
     out += ["", "#include <nlohmann/json.hpp>", ""]
+    out += [f"#include {inc}" for inc in s.meta.get("cpp", {}).get("packetIncludes", [])] + [""]
 
     # constants
     out.append("// ---- constants ----")

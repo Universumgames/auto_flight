@@ -4,8 +4,10 @@
 #include "esp_log.h"
 #include "geometry_helper.hpp"
 
-std::vector<Coordinate> BoustrophedonRoutePlanner::planRoute(const std::vector<Coordinate>& shape, float overlapFactor) {
-    auto rawPath = generateSimpleSweepPath(shape, metersToLatitudeDegree(40) * (1.0f - overlapFactor));
+std::vector<Coordinate> BoustrophedonRoutePlanner::planRoute(const std::vector<Coordinate>& shape,
+                                                             const RouteSettings& settings) {
+    auto rawPath = generateSimpleSweepPath(
+        shape, settings);
     if (rawPath.empty()) {
         std::cerr << "No raw path generated for the given shape, cannot plan route" << std::endl;
         return {};
@@ -16,7 +18,7 @@ std::vector<Coordinate> BoustrophedonRoutePlanner::planRoute(const std::vector<C
 
 
 std::vector<std::pair<Coordinate, Coordinate>> BoustrophedonRoutePlanner::generateSimpleSweepLines(
-    const std::vector<Coordinate>& shape, const float swathDistance) {
+    const std::vector<Coordinate>& shape, const RouteSettings& settings) {
     if (shape.size() < 3) {
         std::cerr << "Shape must have at least 3 points to generate sweep lines" << std::endl;
         return {};
@@ -26,17 +28,22 @@ std::vector<std::pair<Coordinate, Coordinate>> BoustrophedonRoutePlanner::genera
     Coordinate topLeft = {.longitude = leftMost.longitude, .latitude = topMost.latitude};
     Coordinate bottomRight = {.longitude = rightMost.longitude, .latitude = bottomMost.latitude};
 
-    ESP_LOGI("RoutePlanner", "Shape bounds: leftMost=(%.6f, %.6f), rightMost=(%.6f, %.6f), topMost=(%.6f, %.6f), bottomMost=(%.6f, %.6f)",
+    ESP_LOGI("RoutePlanner",
+             "Shape bounds: leftMost=(%.6f, %.6f), rightMost=(%.6f, %.6f), topMost=(%.6f, %.6f), bottomMost=(%.6f, %.6f)",
              leftMost.longitude, leftMost.latitude, rightMost.longitude, rightMost.latitude,
              topMost.longitude, topMost.latitude, bottomMost.longitude, bottomMost.latitude);
 
+    const float swathDistance = metersToLatitudeDegree(
+        metersToLatitudeDegree(40) * (1.0f - ((float)settings.overlapPercentage / 100.0f))) * (1.0f - ((float)settings.
+        overlapPercentage / 100.0f));
 
     const double latDiff = topMost.latitude - bottomMost.latitude - swathDistance * 0.9f;
     int lineCount = std::ceil(latDiff / swathDistance);
     if (lineCount <= 0) lineCount = 1;
     const double lineDistance = latDiff / (float)lineCount;
 
-    ESP_LOGI("RoutePlanner", "Generating %d sweep lines with distance %.6f degrees for shape with lat diff %.6f degrees, with swathDistance %.6f",
+    ESP_LOGI("RoutePlanner",
+             "Generating %d sweep lines with distance %.6f degrees for shape with lat diff %.6f degrees, with swathDistance %.6f",
              lineCount, lineDistance, latDiff, swathDistance);
 
     if (std::isnan(lineDistance) || lineDistance <= 0.0) {
@@ -47,18 +54,26 @@ std::vector<std::pair<Coordinate, Coordinate>> BoustrophedonRoutePlanner::genera
     std::vector<std::pair<Coordinate, Coordinate>> lines;
     for (int i = 0; i < lineCount; i++) {
         std::pair<Coordinate, Coordinate> line = {
-            {topLeft.longitude, topLeft.latitude - (float)(i * lineDistance) - 0.5f * swathDistance},
-            {bottomRight.longitude, topLeft.latitude - (float)(i * lineDistance) - 0.5f * swathDistance}
+            {
+                .longitude = topLeft.longitude,
+                .latitude = topLeft.latitude - (float)(i * lineDistance) - 0.5f * swathDistance
+            },
+            {
+                .longitude = bottomRight.longitude,
+                .latitude = topLeft.latitude - (float)(i * lineDistance) - 0.5f * swathDistance
+            }
         };
         lines.push_back(line);
     }
     return lines;
 }
 
-std::vector<std::pair<Coordinate, Coordinate>> BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(const std::vector<Coordinate>& shape, float swathDistance) {
-    auto simpleLines = generateSimpleSweepLines(shape, swathDistance);
+std::vector<std::pair<Coordinate, Coordinate>> BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(
+    const std::vector<Coordinate>& shape, const RouteSettings& settings) {
+    auto simpleLines = generateSimpleSweepLines(shape, settings);
     if (simpleLines.empty()) {
-        std::cerr << "No simple sweep lines generated for the given shape, cannot generate contained lines" << std::endl;
+        std::cerr << "No simple sweep lines generated for the given shape, cannot generate contained lines" <<
+            std::endl;
         return {};
     }
     std::vector<std::pair<Coordinate, Coordinate>> lines;
@@ -73,8 +88,9 @@ std::vector<std::pair<Coordinate, Coordinate>> BoustrophedonRoutePlanner::genera
 }
 
 
-std::vector<Coordinate> BoustrophedonRoutePlanner::generateSimpleSweepPath(const std::vector<Coordinate>& shape, float swathDistance) {
-    const auto lines = generateContainedSimpleSweepLines(shape, swathDistance);
+std::vector<Coordinate> BoustrophedonRoutePlanner::generateSimpleSweepPath(
+    const std::vector<Coordinate>& shape, const RouteSettings& settings) {
+    const auto lines = generateContainedSimpleSweepLines(shape, settings);
     if (lines.empty()) {
         std::cerr << "No sweep lines generated for the given shape, cannot generate path" << std::endl;
         return {};
@@ -83,11 +99,17 @@ std::vector<Coordinate> BoustrophedonRoutePlanner::generateSimpleSweepPath(const
     Coordinate lastPoint = lines[0].first;
     bool startLeft = true;
     for (const auto& line : lines) {
-        auto nextPoint = startLeft? line.first : line.second;
-        auto nextNextPoint = startLeft? line.second : line.first;
+        auto nextPoint = startLeft ? line.first : line.second;
+        auto nextNextPoint = startLeft ? line.second : line.first;
         const auto linesDist = lastPoint.latitude - nextPoint.latitude;
-        Coordinate intermediate = Coordinate{nextPoint.longitude + linesDist * (startLeft ? -1 : 1), nextPoint.latitude + 0.7f * linesDist};
-        Coordinate intermediate2 = {nextPoint.longitude + (intermediate.longitude - nextPoint.longitude) * 0.8f, nextPoint.latitude + 0.1f * linesDist};
+        Coordinate intermediate = {
+            .longitude = nextPoint.longitude + linesDist * (startLeft ? -1.0f : 1.0f),
+            .latitude = nextPoint.latitude + 0.7f * linesDist
+        };
+        Coordinate intermediate2 = {
+            .longitude = nextPoint.longitude + (intermediate.longitude - nextPoint.longitude) * 0.8f,
+            .latitude = nextPoint.latitude + 0.1f * linesDist
+        };
 
         path.push_back(intermediate);
         path.push_back(intermediate2);
