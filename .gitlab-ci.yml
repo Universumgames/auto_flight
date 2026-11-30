@@ -4,6 +4,14 @@
 .run_always: &run_always
   if: $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "schedule"
 
+# glm (shared_components/glm/upstream) is a git submodule and is needed by every C++ build
+# (FlightTypes.generated.hpp includes <glm/vec2.hpp>). Only fetch that one submodule; the
+# googletest ones aren't needed (the native tests use the distro's libgtest-dev).
+variables:
+  GIT_SUBMODULE_STRATEGY: normal
+  GIT_SUBMODULE_PATHS: shared_components/glm/upstream
+  GIT_SUBMODULE_DEPTH: 1
+
 stages:
   - test
   - build

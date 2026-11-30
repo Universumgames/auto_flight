@@ -155,12 +155,20 @@ TEST(FourPointCornerTest, intermediatePointsStayBetweenEndpointsLongitudinally) 
 // generateBezierCorner
 // ---------------------------------------------------------
 
+// The geometry checks below use the fixed overshoot for both control points; scaling the
+// entry control point by the line distance (considerPointDistance) is covered via the planners.
+static RouteSettings fixedOvershootSettings() {
+    RouteSettings settings;
+    settings.considerPointDistance = false;
+    return settings;
+}
+
 TEST(BezierCornerTest, appendsNumPointsEndingAtNextLineStart) {
     const Line lastLine = {{.longitude = 0, .latitude = 10}, {.longitude = 10, .latitude = 10}};
     const Line nextLine = {{.longitude = 10, .latitude = 8}, {.longitude = 0, .latitude = 8}};
     std::vector<Coordinate> path = {lastLine.first, lastLine.second};
 
-    IRoutePlanner::generateBezierCorner(lastLine, nextLine, 1.0f, 6, path);
+    IRoutePlanner::generateBezierCorner(lastLine, nextLine, 1.0f, 6, path, fixedOvershootSettings());
 
     // the curve start (end of last line) is not duplicated
     ASSERT_EQ(2u + 6u, path.size());
@@ -173,7 +181,7 @@ TEST(BezierCornerTest, eastboundTurnOvershootsToTheEast) {
     const Line nextLine = {{.longitude = 10, .latitude = 8}, {.longitude = 0, .latitude = 8}};
     std::vector<Coordinate> path;
 
-    IRoutePlanner::generateBezierCorner(lastLine, nextLine, 1.0f, 10, path);
+    IRoutePlanner::generateBezierCorner(lastLine, nextLine, 1.0f, 10, path, fixedOvershootSettings());
 
     // control points extend the lines beyond their ends, so the turn bulges outwards
     for (const auto& point : path) {
@@ -188,7 +196,7 @@ TEST(BezierCornerTest, westboundTurnOvershootsToTheWest) {
     const Line nextLine = {{.longitude = 0, .latitude = 6}, {.longitude = 10, .latitude = 6}};
     std::vector<Coordinate> path;
 
-    IRoutePlanner::generateBezierCorner(lastLine, nextLine, 1.0f, 10, path);
+    IRoutePlanner::generateBezierCorner(lastLine, nextLine, 1.0f, 10, path, fixedOvershootSettings());
 
     for (const auto& point : path) {
         EXPECT_LE(point.longitude, 0.0f + 1e-5f);
@@ -202,7 +210,7 @@ TEST(BezierCornerTest, degenerateLinesDoNotProduceNan) {
     const Line nextLine = {{.longitude = 5, .latitude = 8}, {.longitude = 5, .latitude = 8}};
     std::vector<Coordinate> path;
 
-    IRoutePlanner::generateBezierCorner(lastLine, nextLine, 1.0f, 4, path);
+    IRoutePlanner::generateBezierCorner(lastLine, nextLine, 1.0f, 4, path, fixedOvershootSettings());
 
     ASSERT_EQ(4u, path.size());
     for (const auto& point : path) {

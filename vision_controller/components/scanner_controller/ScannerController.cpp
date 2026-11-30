@@ -85,6 +85,7 @@ std::optional<ScanRequest> ScannerControllerClass::waitForScanRequest(int timeou
 void ScannerControllerClass::setScanResult(const std::optional<ScanResult>& result) {
     xSemaphoreTake(stateMutex, portMAX_DELAY);
     scanResult = result;
+    status = ScanResultStatus::READY;
     xSemaphoreGive(stateMutex);
 }
 
@@ -217,5 +218,4 @@ void ScannerControllerClass::processImage(Camera::FrameData* frameData, const Sc
         std::copy(corners.begin(), corners.end(), result->area);
     }
     setScanResult(result);
-    status = ScanResultStatus::READY;
 }

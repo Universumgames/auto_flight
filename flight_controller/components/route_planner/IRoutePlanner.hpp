@@ -155,7 +155,7 @@ public:
             }
             case RouteCornerOption::BEZIER_QUADRATIC: {
                 CORNER_CHECK_LINES_NOT_CONNECTED();
-                generateBezierCorner(lastLine, line, metersToLatitudeDegree(40), 5, mergedPath);
+                generateBezierCorner(lastLine, line, metersToLatitudeDegree(40), 5, mergedPath, settings);
                 mergedPath.push_back(line.second);
                 break;
             }

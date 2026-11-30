@@ -16,7 +16,8 @@ from model_artifact.export import CExporter, OpResolverCatalog
 from model_artifact.export.cpp_metadata import CONFIG_KEYS, CppMetadata
 
 ROOT = Path(__file__).resolve().parent.parent
-METADATA = ROOT / "models" / "fire_smoke_cnn.json"
+# Same model the vision_controller embeds by default (CNN_MODEL_NAME in vision_controller/components/cnn/CMakeLists.txt)
+METADATA = ROOT / "models" / "warcoder_flamevision-dataset-for-wildfire-classification.json"
 FORBIDDEN = ("numpy", "tensorflow", "keras", "sklearn", "scipy", "ai_edge_litert", "kagglehub", "PIL")
 
 
@@ -144,7 +145,8 @@ class ExportTest(unittest.TestCase):
                "        && model::kMetadataJson.starts_with(\"{\\\"name\\\":\") && g_model_len > 0;\n"
                "    return ok ? 0 : 1;\n"
                "}\n")
-        for metadata in (full_metadata(), ModelArtifact.from_path(METADATA).metadata()):
+        fixture = full_metadata()
+        for metadata in (fixture, ModelArtifact.from_path(METADATA).metadata()):
             with self.subTest(model=metadata.name), tempfile.TemporaryDirectory() as tmp:
                 tmp = Path(tmp)
                 write_stub_tflm(tmp / "tflm", codes)
@@ -155,7 +157,7 @@ class ExportTest(unittest.TestCase):
                                         "-I", str(tmp), str(tmp / "model_data.cc"), str(tmp / "use.cc"),
                                         "-o", str(tmp / "use")], capture_output=True, text=True)
                 self.assertEqual(build.returncode, 0, build.stderr)
-                if metadata.config:
+                if metadata is fixture:  # use.cc checks the fixture's values, the real model only has to compile
                     self.assertEqual(subprocess.run([str(tmp / "use")]).returncode, 0)
 
     def test_unsupported_op(self):

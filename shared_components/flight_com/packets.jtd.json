@@ -120,14 +120,16 @@
         "routeAlgorithm": { "ref": "RouteAlgorithm" },
         "overlapPercentage": { "type": "int32", "metadata": { "default": 20 } },
         "cornerOption": { "ref": "RouteCornerOption" },
-        "laneAlignment": { "ref": "LaneAlignment" }
+        "laneAlignment": { "ref": "LaneAlignment" },
+        "considerPointDistance": { "type": "boolean", "metadata": { "default": true } }
       },
       "metadata": {
         "cppBody": [
           "size_t hash() const {",
           "    size_t h1 = std::hash<int>()(static_cast<int>(routeAlgorithm));",
           "    size_t h2 = std::hash<int>()(overlapPercentage);",
-          "    return h1 ^ (h2 << 1); // Combine the two hashes",
+          "    size_t h3 = std::hash<bool>()(considerPointDistance);",
+          "    return h1 ^ (h2 << 1) ^ (h3 << 2); // Combine the two hashes",
           "}"
         ]
       }
