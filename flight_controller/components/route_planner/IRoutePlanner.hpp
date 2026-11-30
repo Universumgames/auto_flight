@@ -59,22 +59,25 @@ public:
         return curvePoints;
     }
 
-    static void generateFourPointCorner(const Coordinate& lastPoint, const std::pair<Coordinate, Coordinate>& line,
-                                        std::vector<Coordinate>& path) {
+    static void generateFourPointCorner(const std::pair<Coordinate, Coordinate>& lastLine, const std::pair<Coordinate, Coordinate>& line,
+                                        std::vector<Coordinate>& path, const RouteSettings& settings) {
         auto nextPoint = line.first;
         auto nextNextPoint = line.second;
-        const auto linesDist = lastPoint.latitude - nextPoint.latitude;
-        Coordinate intermediate = {
-            .longitude = nextPoint.longitude + (lastPoint.longitude - nextPoint.longitude) * 0.2f,
-            .latitude = nextPoint.latitude + 0.7f * linesDist
-        };
-        Coordinate intermediate2 = {
-            .longitude = nextPoint.longitude + (lastPoint.longitude - nextPoint.longitude) * 0.1f,
-            .latitude = nextPoint.latitude + 0.1f * linesDist
-        };
+        const auto isHorizontal = settings.laneAlignment == LaneAlignment::HORIZONTAL;
+        auto nextPointV = nextPoint.toVec2();
+        auto nextNextPointV = nextNextPoint.toVec2();
+        auto lastPointV = lastLine.second.toVec2();
+        auto lastLastPointV = lastLine.first.toVec2();
+        const auto linesDist = glm::distance(lastPointV, nextPointV);
+        auto directionComing = glm::normalize(lastPointV - lastLastPointV);
+        auto directionGoing = glm::normalize(nextNextPointV - nextPointV);
+        auto directionTurn = glm::normalize(nextPointV - lastPointV);
 
-        path.push_back(intermediate);
-        path.push_back(intermediate2);
+        auto intermediateV = lastPointV + directionComing * 0.2f * linesDist - directionGoing * 0.7f * linesDist + directionTurn * 0.4f * linesDist;
+        auto intermediate2V = nextPointV + directionComing * 0.8f * linesDist - directionGoing * 0.2f * linesDist - directionTurn * 0.1f * linesDist;
+
+        path.push_back(Coordinate::fromVec2(intermediateV));
+        path.push_back(Coordinate::fromVec2(intermediate2V));
         path.push_back(nextPoint);
         path.push_back(nextNextPoint);
     }
@@ -145,7 +148,7 @@ public:
             switch (settings.cornerOption) {
             case RouteCornerOption::FOUR_POINT_INTERPOLATION: {
                 CORNER_CHECK_LINES_NOT_CONNECTED();
-                generateFourPointCorner(lastLine.second, line, mergedPath);
+                generateFourPointCorner(lastLine, line, mergedPath, settings);
                 break;
             }
             case RouteCornerOption::BEZIER_QUADRATIC: {
