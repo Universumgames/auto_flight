@@ -1,8 +1,12 @@
 #pragma once
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <stdexcept>
 #include <esp_camera.h>
+#include <FlightTypes.generated.hpp>
+
+#include "CameraCommunication.hpp"
 
 // Seeed XIAO ESP32S3 Sense PIN Map
 // GPIO 26-37 are taken by flash/octal PSRAM, GPIO 47/48 by the camera (not usable for I2C)
@@ -157,6 +161,8 @@ public:
     esp_err_t init();
 
     esp_err_t captureFrame(const std::function<void(FrameData)>& callback);
+
+    [[nodiscard]] std::array<Coordinate, 4> getFrustumCorners(const CameraCommunication::ScanRequest& request);
 
     [[nodiscard]] float getFOV() const {
         return CONFIG_CAMERA_FOV;

@@ -361,11 +361,13 @@ std::optional<CoveredQuadrilateral> FlightControllerClass::checkArea(float heigh
             ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Received scan result from camera: id=%d confidence=%.2f",
                      result->resultId, result->confidence);
             return CoveredQuadrilateral{
-                std::vector(&result->area[0], &result->area[3])
+                std::vector(std::begin(result->area), std::end(result->area))
             };
         }
         ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Failed to create CoveredQuadrilateral from camera scan result");
         return std::nullopt;
     }
     }
+    ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Unknown camera scan result status: %d", static_cast<int>(status));
+    return std::nullopt;
 }

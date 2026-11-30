@@ -3,6 +3,7 @@
 //
 
 #include "Camera.hpp"
+#include "GroundIntersectionBoundingBox.hpp"
 
 #include "esp_log.h"
 #include "soc/gpio_num.h"
@@ -56,4 +57,15 @@ void Camera::processImage(const camera_fb_t* frame, const std::function<void(Fra
     // Call the callback function with the processed image data
     callback(frameData);
 
+}
+
+std::array<Coordinate, 4> Camera::getFrustumCorners(const CameraCommunication::ScanRequest& request) {
+    const GroundIntersectionBoundingBox::CameraOptics optics{
+        .diagonalFovDeg = static_cast<float>(CONFIG_CAMERA_FOV),
+        .imageWidth = CONFIG_CAMERA_RESOLUTION_X,
+        .imageHeight = CONFIG_CAMERA_RESOLUTION_Y,
+        .mountTiltDeg = static_cast<float>(CONFIG_CAMERA_MOUNT_TILT),
+        .maxGroundDistance = static_cast<float>(CONFIG_CAMERA_MAX_DISTANCE)
+    };
+    return GroundIntersectionBoundingBox::calculateGroundCorners(request, optics);
 }
