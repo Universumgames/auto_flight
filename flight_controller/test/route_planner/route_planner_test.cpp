@@ -1,100 +1,360 @@
 #include "BoustrophedonRoutePlanner.hpp"
 #include "geometry_helper.hpp"
+#include "route_planner.hpp"
+
+#include <algorithm>
 
 #include <gtest/gtest.h>
 
-#include "Packets.hpp"
-#include "serializer.hpp"
-#include "gmock/gmock-matchers.h"
+#include "route_planner_test_helpers.hpp"
 
-#define CoordinateEq(expected, actual) { \
-    EXPECT_EQ(expected.latitude, actual.latitude); \
-    EXPECT_EQ(expected.longitude, actual.longitude);\
-}
+using namespace route_planner_test;
 
-#define EXPECT_IN_BETWEEN(actual, lower, higher) { \
-    EXPECT_LE(lower, actual); \
-    EXPECT_GE(higher, actual); \
-}
+namespace {
 
-TEST(RoutePlannerTest, mostOuterPoints) {
-    const std::vector<Coordinate> shape = {
-        {0, 50},
-        {-10, 3},
-        {20, -50},
-        {50, 10},
-        {20, 20}
-    };
+constexpr float kShapeSizeMeters = 200;
+
+const std::vector<RouteCornerOption> kCornerOptions = {
+    RouteCornerOption::NONE,
+    RouteCornerOption::FOUR_POINT_INTERPOLATION,
+    RouteCornerOption::BEZIER_QUADRATIC,
+};
+
+struct Bounds {
     Coordinate leftMost{}, rightMost{}, topMost{}, bottomMost{};
-    GeometryHelper::getMostOuterPoints(shape, leftMost, rightMost, topMost, bottomMost);
+};
 
-    CoordinateEq(topMost, (Coordinate{0, 50}));
-    CoordinateEq(bottomMost, (Coordinate{20, -50}));
-    CoordinateEq(leftMost, (Coordinate{-10, 3}));
-    CoordinateEq(rightMost, (Coordinate{50, 10}));
+Bounds boundsOf(const std::vector<Coordinate>& shape) {
+    Bounds b;
+    GeometryHelper::getMostOuterPoints(shape, b.leftMost, b.rightMost, b.topMost, b.bottomMost);
+    return b;
 }
 
-TEST(RoutePlannerTest, intersection) {
-    Coordinate p1 = {0,5};
-    Coordinate p2 = {0,-5};
-    const std::vector<Coordinate> shape = {p1, p2};
+} // namespace
 
-    auto intersections = GeometryHelper::getShapeIntersection(
-        shape,
-        {-1,0},
-        {1,0});
+// ---------------------------------------------------------
+// algorithm selection
+// ---------------------------------------------------------
 
-    CoordinateEq(intersections.first, (Coordinate{0, 0}));
+TEST(BoustrophedonRoutePlannerTest, implementsBoustrophedon) {
+    const BoustrophedonRoutePlanner planner;
+    EXPECT_EQ(RouteAlgorithm::BOUSTROPHEDON, planner.getImplementedAlgorithm());
 }
 
-TEST(RoutePlannerTest, simpleSweepLines) {
-    const std::vector<Coordinate> shape = {
-        {0,0},
-        {0,10},
-        {10,10},
-        {10,0}
-    };
-    constexpr float swathDistance = 2;
-    auto simpleSweepLines = BoustrophedonRoutePlanner::generateSimpleSweepLines(shape, swathDistance);
+TEST(BoustrophedonRoutePlannerTest, supportsBasicAndBoustrophedon) {
+    const BoustrophedonRoutePlanner planner;
+    EXPECT_TRUE(planner.supportsAlgorithm(RouteAlgorithm::BOUSTROPHEDON));
+    EXPECT_TRUE(planner.supportsAlgorithm(RouteAlgorithm::BASIC));
+}
 
-    EXPECT_EQ(simpleSweepLines.size(), 5);
-    std::pair<Coordinate, Coordinate> lastLine = {{0, 10}, {10, 10}};
-    std::vector<Coordinate> path = {};
-    for (const auto& line : simpleSweepLines) {
-        std::cerr << line.first.latitude << ", " << line.first.longitude << "\t" << line.second.latitude << ", " << line.second.longitude << std::endl;
-        EXPECT_LT(abs(line.first.latitude - lastLine.first.latitude), swathDistance);
-        EXPECT_EQ(line.first.latitude, line.second.latitude);
-        EXPECT_IN_BETWEEN(line.first.latitude, 0, 10);
-        EXPECT_IN_BETWEEN(line.first.longitude, 0, 10);
-        EXPECT_IN_BETWEEN(line.second.longitude, 0, 10);
-        EXPECT_IN_BETWEEN(line.second.latitude, 0, 10);
-        lastLine = line;
-        path.push_back(line.first);
-        path.push_back(line.second);
+// ---------------------------------------------------------
+// generateSimpleSweepLines
+// ---------------------------------------------------------
+
+TEST(SimpleSweepLinesTest, tooFewShapePointsYieldNoLines) {
+    const auto settings = settingsWith(RouteCornerOption::NONE);
+    EXPECT_TRUE(BoustrophedonRoutePlanner::generateSimpleSweepLines({}, settings).empty());
+    EXPECT_TRUE(BoustrophedonRoutePlanner::generateSimpleSweepLines({kOrigin}, settings).empty());
+    EXPECT_TRUE(BoustrophedonRoutePlanner::generateSimpleSweepLines({kOrigin, offsetMeters(100, 100)}, settings).
+        empty());
+}
+
+TEST(SimpleSweepLinesTest, linesAreHorizontalAndSpanTheBoundingBox) {
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+    const auto bounds = boundsOf(shape);
+
+    const auto lines = BoustrophedonRoutePlanner::generateSimpleSweepLines(shape, settingsWith(RouteCornerOption::NONE));
+
+    ASSERT_FALSE(lines.empty());
+    for (const auto& [first, second] : lines) {
+        EXPECT_FLOAT_EQ(first.latitude, second.latitude);
+        EXPECT_FLOAT_EQ(bounds.leftMost.longitude, first.longitude);
+        EXPECT_FLOAT_EQ(bounds.rightMost.longitude, second.longitude);
+        EXPECT_IN_BETWEEN(first.latitude, bounds.bottomMost.latitude, bounds.topMost.latitude);
     }
-
-    std::ofstream os("sweepLines.txt");
-    simpleSerialize(path, os);
-    os.close();
 }
 
-TEST(RoutePlannerTest, sweepPath) {
-    const std::vector<Coordinate> shape = {
-        {0,0},
-        {0,10},
-        {10,10},
-        {10,0}
-    };
-    constexpr float swathDistance = 2;
-    auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, swathDistance);
+TEST(SimpleSweepLinesTest, firstLineIsHalfASwathBelowTheTop) {
+    constexpr int overlap = 20;
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+    const auto bounds = boundsOf(shape);
 
-    float lastLat = 300;
-    for (const auto& waypoint : path) {
-        EXPECT_LE(waypoint.latitude, lastLat + 0.001);
-        lastLat = waypoint.latitude;
+    const auto lines = BoustrophedonRoutePlanner::generateSimpleSweepLines(
+        shape, settingsWith(RouteCornerOption::NONE, overlap));
+
+    ASSERT_FALSE(lines.empty());
+    EXPECT_NEAR(bounds.topMost.latitude - 0.5f * expectedSwathDegrees(overlap), lines.front().first.latitude,
+                kDegreeTolerance);
+}
+
+TEST(SimpleSweepLinesTest, linesAreOrderedTopToBottomWithinSwathDistance) {
+    constexpr int overlap = 20;
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+    const float swath = expectedSwathDegrees(overlap);
+
+    const auto lines = BoustrophedonRoutePlanner::generateSimpleSweepLines(
+        shape, settingsWith(RouteCornerOption::NONE, overlap));
+
+    ASSERT_GE(lines.size(), 2u);
+    for (size_t i = 1; i < lines.size(); ++i) {
+        const float spacing = lines[i - 1].first.latitude - lines[i].first.latitude;
+        EXPECT_GT(spacing, 0.0f) << "line " << i;
+        // lines further apart than the (overlap reduced) camera footprint leave gaps
+        EXPECT_LE(spacing, swath + kDegreeTolerance) << "line " << i;
     }
+}
 
-    std::ofstream os("sweepPath.txt");
-    simpleSerialize(path, os);
-    os.close();
+TEST(SimpleSweepLinesTest, lineCountMatchesCameraFootprint) {
+    constexpr int overlap = 20;
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+    const auto bounds = boundsOf(shape);
+    const float swath = expectedSwathDegrees(overlap);
+    const float height = bounds.topMost.latitude - bounds.bottomMost.latitude;
+
+    const auto lines = BoustrophedonRoutePlanner::generateSimpleSweepLines(
+        shape, settingsWith(RouteCornerOption::NONE, overlap));
+
+    // 200 m with a 40 m footprint and 20 % overlap (32 m swath) needs ~6 lines, not thousands
+    EXPECT_GE(lines.size(), static_cast<size_t>(std::floor(height / swath)) - 1);
+    EXPECT_LE(lines.size(), static_cast<size_t>(std::ceil(height / swath)) + 1);
+}
+
+TEST(SimpleSweepLinesTest, higherOverlapProducesMoreLines) {
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+
+    const auto lowOverlap = BoustrophedonRoutePlanner::generateSimpleSweepLines(
+        shape, settingsWith(RouteCornerOption::NONE, 0));
+    const auto highOverlap = BoustrophedonRoutePlanner::generateSimpleSweepLines(
+        shape, settingsWith(RouteCornerOption::NONE, 60));
+
+    ASSERT_FALSE(lowOverlap.empty());
+    EXPECT_GT(highOverlap.size(), lowOverlap.size());
+}
+
+TEST(SimpleSweepLinesTest, shapeLowerThanOneSwathGetsASingleLine) {
+    const auto shape = rectangle(kShapeSizeMeters, 10);
+
+    const auto lines = BoustrophedonRoutePlanner::generateSimpleSweepLines(shape, settingsWith(RouteCornerOption::NONE));
+
+    EXPECT_EQ(1u, lines.size());
+}
+
+TEST(SimpleSweepLinesTest, vertexOrderDoesNotMatter) {
+    auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+    const auto settings = settingsWith(RouteCornerOption::NONE);
+    const auto expected = BoustrophedonRoutePlanner::generateSimpleSweepLines(shape, settings);
+
+    std::ranges::reverse(shape);
+    EXPECT_EQ(expected, BoustrophedonRoutePlanner::generateSimpleSweepLines(shape, settings));
+}
+
+// ---------------------------------------------------------
+// generateContainedSimpleSweepLines
+// ---------------------------------------------------------
+
+TEST(ContainedSweepLinesTest, tooFewShapePointsYieldNoLines) {
+    EXPECT_TRUE(BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(
+        {kOrigin, offsetMeters(10, 10)}, settingsWith(RouteCornerOption::NONE)).empty());
+}
+
+TEST(ContainedSweepLinesTest, rectangleKeepsEverySimpleLine) {
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+    const auto settings = settingsWith(RouteCornerOption::NONE);
+
+    const auto simple = BoustrophedonRoutePlanner::generateSimpleSweepLines(shape, settings);
+    const auto contained = BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(shape, settings);
+
+    ASSERT_EQ(simple.size(), contained.size());
+    for (size_t i = 0; i < simple.size(); ++i) {
+        EXPECT_COORD_NEAR(simple[i].first, contained[i].first, kDegreeTolerance);
+        EXPECT_COORD_NEAR(simple[i].second, contained[i].second, kDegreeTolerance);
+    }
+}
+
+TEST(ContainedSweepLinesTest, triangleLinesAreClippedToTheEdges) {
+    const auto shape = triangle(kShapeSizeMeters, kShapeSizeMeters);
+    const auto bounds = boundsOf(shape);
+    const float width = bounds.rightMost.longitude - bounds.leftMost.longitude;
+    const float height = bounds.topMost.latitude - bounds.bottomMost.latitude;
+    const float centerLongitude = bounds.leftMost.longitude + width / 2;
+
+    const auto lines = BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(
+        shape, settingsWith(RouteCornerOption::NONE));
+
+    ASSERT_GE(lines.size(), 2u);
+    float lastWidth = 0;
+    for (const auto& [left, right] : lines) {
+        EXPECT_FLOAT_EQ(left.latitude, right.latitude);
+        EXPECT_LT(left.longitude, right.longitude);
+
+        // half width of the triangle shrinks linearly towards the tip
+        const float relativeHeight = (left.latitude - bounds.bottomMost.latitude) / height;
+        const float expectedHalfWidth = width / 2 * (1 - relativeHeight);
+        EXPECT_NEAR(centerLongitude - expectedHalfWidth, left.longitude, kDegreeTolerance);
+        EXPECT_NEAR(centerLongitude + expectedHalfWidth, right.longitude, kDegreeTolerance);
+
+        // lines run top to bottom, so they get wider
+        EXPECT_GT(right.longitude - left.longitude, lastWidth);
+        lastWidth = right.longitude - left.longitude;
+    }
+}
+
+// ---------------------------------------------------------
+// generateSimpleSweepPath
+// ---------------------------------------------------------
+
+TEST(SweepPathTest, emptyForDegenerateShape) {
+    for (auto corner : kCornerOptions) {
+        EXPECT_TRUE(BoustrophedonRoutePlanner::generateSimpleSweepPath({kOrigin}, settingsWith(corner)).empty());
+    }
+}
+
+TEST(SweepPathTest, sharpCornersAlternateFlightDirection) {
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+    const auto settings = settingsWith(RouteCornerOption::NONE);
+    const auto lines = BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(shape, settings);
+
+    const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings);
+
+    ASSERT_GE(lines.size(), 2u);
+    ASSERT_EQ(2 * lines.size(), path.size());
+    for (size_t i = 0; i < lines.size(); ++i) {
+        const bool eastbound = i % 2 == 0;
+        SCOPED_TRACE("line " + std::to_string(i));
+        EXPECT_COORD_EQ(eastbound ? lines[i].first : lines[i].second, path[2 * i]);
+        EXPECT_COORD_EQ(eastbound ? lines[i].second : lines[i].first, path[2 * i + 1]);
+    }
+}
+
+class SweepPathCornerTest : public ::testing::TestWithParam<RouteCornerOption> {};
+
+TEST_P(SweepPathCornerTest, startsAtTopLeftAndVisitsEveryLineInOrder) {
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+    const auto settings = settingsWith(GetParam());
+    const auto lines = BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(shape, settings);
+
+    const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings);
+
+    ASSERT_FALSE(lines.empty());
+    ASSERT_FALSE(path.empty());
+    EXPECT_COORD_EQ(lines.front().first, path.front());
+
+    // every line must be flown completely, alternating direction
+    size_t pathIndex = 0;
+    for (size_t i = 0; i < lines.size(); ++i) {
+        const bool eastbound = i % 2 == 0;
+        for (const auto& expected : {eastbound ? lines[i].first : lines[i].second,
+                                     eastbound ? lines[i].second : lines[i].first}) {
+            while (pathIndex < path.size() && !(path[pathIndex] == expected)) ++pathIndex;
+            ASSERT_LT(pathIndex, path.size()) << "line " << i << " not flown in expected direction";
+            ++pathIndex;
+        }
+    }
+}
+
+TEST_P(SweepPathCornerTest, latitudeNeverIncreases) {
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+
+    const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settingsWith(GetParam()));
+
+    ASSERT_FALSE(path.empty());
+    for (size_t i = 1; i < path.size(); ++i) {
+        EXPECT_LE(path[i].latitude, path[i - 1].latitude + kDegreeTolerance) << "at index " << i;
+    }
+}
+
+TEST_P(SweepPathCornerTest, staysCloseToTheShape) {
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+    const auto bounds = boundsOf(shape);
+    // turns may overshoot the shape, but not further than one camera footprint
+    const float margin = metersToLongitudeDegree(kFootprintMeters, kOrigin.latitude);
+
+    const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settingsWith(GetParam()));
+
+    ASSERT_FALSE(path.empty());
+    for (const auto& point : path) {
+        EXPECT_IN_BETWEEN(point.longitude, bounds.leftMost.longitude - margin, bounds.rightMost.longitude + margin);
+        EXPECT_IN_BETWEEN(point.latitude, bounds.bottomMost.latitude, bounds.topMost.latitude);
+        EXPECT_FALSE(std::isnan(point.longitude));
+        EXPECT_FALSE(std::isnan(point.latitude));
+    }
+}
+
+TEST_P(SweepPathCornerTest, worksForTriangle) {
+    const auto shape = triangle(kShapeSizeMeters, kShapeSizeMeters);
+    const auto settings = settingsWith(GetParam());
+    const auto lines = BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(shape, settings);
+
+    const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings);
+
+    ASSERT_FALSE(path.empty());
+    EXPECT_COORD_EQ(lines.front().first, path.front());
+    EXPECT_COORD_EQ(lines.size() % 2 == 1 ? lines.back().second : lines.back().first, path.back());
+}
+
+INSTANTIATE_TEST_SUITE_P(AllCornerOptions, SweepPathCornerTest, ::testing::ValuesIn(kCornerOptions),
+                         [](const ::testing::TestParamInfo<RouteCornerOption>& info) {
+                             switch (info.param) {
+                             case RouteCornerOption::NONE: return std::string("None");
+                             case RouteCornerOption::FOUR_POINT_INTERPOLATION: return std::string("FourPoint");
+                             case RouteCornerOption::BEZIER_QUADRATIC: return std::string("Bezier");
+                             }
+                             return std::to_string(static_cast<int>(info.param));
+                         });
+
+// ---------------------------------------------------------
+// planRoute
+// ---------------------------------------------------------
+
+TEST(BoustrophedonPlanRouteTest, matchesSweepPath) {
+    BoustrophedonRoutePlanner planner;
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+    for (auto corner : kCornerOptions) {
+        const auto settings = settingsWith(corner);
+        EXPECT_EQ(BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings), planner.planRoute(shape, settings));
+    }
+}
+
+TEST(BoustrophedonPlanRouteTest, emptyForDegenerateShape) {
+    BoustrophedonRoutePlanner planner;
+    EXPECT_TRUE(planner.planRoute({kOrigin, offsetMeters(10, 0)}, settingsWith(RouteCornerOption::NONE)).empty());
+}
+
+// ---------------------------------------------------------
+// RoutePlanner (singleton dispatching to the implementations)
+// ---------------------------------------------------------
+
+TEST(RoutePlannerClassTest, singletonReturnsSameInstance) {
+    EXPECT_EQ(RoutePlannerClass::getInstancePtr(), &RoutePlannerClass::getInstance());
+    EXPECT_EQ(&RoutePlanner, &RoutePlannerClass::getInstance());
+}
+
+TEST(RoutePlannerClassTest, plansRouteForEverySupportedAlgorithm) {
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+    for (auto algorithm : {RouteAlgorithm::BOUSTROPHEDON, RouteAlgorithm::BASIC}) {
+        const auto settings = settingsWith(RouteCornerOption::NONE, 20, algorithm);
+
+        const auto route = RoutePlanner.planRoute(shape, settings);
+
+        EXPECT_TRUE(route.isInitialized());
+        EXPECT_EQ(settings, route.getSettings());
+        EXPECT_EQ(BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings), route.getRoutePoints());
+        EXPECT_TRUE(route.getSummarizedRoutePoints().empty());
+    }
+}
+
+TEST(RoutePlannerClassTest, routeLengthCoversAllLines) {
+    const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
+    const auto settings = settingsWith(RouteCornerOption::NONE);
+    const auto lineCount = BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(shape, settings).size();
+
+    const auto route = RoutePlanner.planRoute(shape, settings);
+
+    // at least every line flown across the full width
+    EXPECT_GE(route.getRouteLength(), static_cast<float>(lineCount) * kShapeSizeMeters * 0.99f);
+}
+
+TEST(RoutePlannerClassTest, degenerateShapeYieldsUninitializedRoute) {
+    const auto route = RoutePlanner.planRoute({kOrigin}, settingsWith(RouteCornerOption::NONE));
+    EXPECT_FALSE(route.isInitialized());
 }

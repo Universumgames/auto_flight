@@ -33,37 +33,68 @@ std::vector<std::pair<Coordinate, Coordinate>> BoustrophedonRoutePlanner::genera
              leftMost.longitude, leftMost.latitude, rightMost.longitude, rightMost.latitude,
              topMost.longitude, topMost.latitude, bottomMost.longitude, bottomMost.latitude);
 
-    const float swathDistance = metersToLatitudeDegree(
-        metersToLatitudeDegree(40) * (1.0f - ((float)settings.overlapPercentage / 100.0f))) * (1.0f - ((float)settings.
-        overlapPercentage / 100.0f));
+    const float swathDistance =
+        metersToLatitudeDegree(40) * (1.0f - ((float)settings.overlapPercentage / 100.0f));
 
-    const double latDiff = topMost.latitude - bottomMost.latitude - swathDistance * 0.9f;
-    int lineCount = std::ceil(latDiff / swathDistance);
-    if (lineCount <= 0) lineCount = 1;
-    const double lineDistance = latDiff / (float)lineCount;
+    const double rawLength = settings.laneAlignment == LaneAlignment::HORIZONTAL
+                                 ? (topMost.latitude - bottomMost.latitude)
+                                 : (rightMost.longitude - leftMost.longitude);
+    const double length = rawLength - swathDistance * 0.9f;
+    int lineCount = std::ceil(length / swathDistance);
+    // offset of the first line from the top/left edge of the shape
+    float firstLineOffset = 0.5f * swathDistance;
+    double lineDistance;
+    if (lineCount <= 1) {
+        // shape fits within (roughly) one swath: a single line through the middle of the shape covers it
+        lineCount = 1;
+        lineDistance = 0.0;
+        firstLineOffset = std::min(firstLineOffset, (float)(rawLength / 2.0));
+    }
+    else {
+        lineDistance = length / (float)lineCount;
+    }
 
     ESP_LOGI("RoutePlanner",
-             "Generating %d sweep lines with distance %.6f degrees for shape with lat diff %.6f degrees, with swathDistance %.6f",
-             lineCount, lineDistance, latDiff, swathDistance);
+             "Generating %d sweep lines with distance %.6f degrees for shape with diff %.6f degrees, with swathDistance %.6f",
+             lineCount, lineDistance, length, swathDistance);
 
-    if (std::isnan(lineDistance) || lineDistance <= 0.0) {
-        std::cerr << "Calculated line distance is NaN or non-positive, cannot generate sweep lines" << std::endl;
+    if (std::isnan(lineDistance) || std::isnan(firstLineOffset) || lineDistance < 0.0 || rawLength <= 0.0) {
+        std::cerr << "Calculated line distance is NaN or shape has no extent, cannot generate sweep lines" << std::endl;
         return {};
     }
 
     std::vector<std::pair<Coordinate, Coordinate>> lines;
     for (int i = 0; i < lineCount; i++) {
-        std::pair<Coordinate, Coordinate> line = {
-            {
-                .longitude = topLeft.longitude,
-                .latitude = topLeft.latitude - (float)(i * lineDistance) - 0.5f * swathDistance
-            },
-            {
-                .longitude = bottomRight.longitude,
-                .latitude = topLeft.latitude - (float)(i * lineDistance) - 0.5f * swathDistance
-            }
-        };
-        lines.push_back(line);
+        switch (settings.laneAlignment) {
+        case LaneAlignment::HORIZONTAL: {
+            std::pair<Coordinate, Coordinate> line = {
+                {
+                    .longitude = topLeft.longitude,
+                    .latitude = topLeft.latitude - (float)(i * lineDistance) - firstLineOffset
+                },
+                {
+                    .longitude = bottomRight.longitude,
+                    .latitude = topLeft.latitude - (float)(i * lineDistance) - firstLineOffset
+                }
+            };
+            lines.push_back(line);
+            break;
+        }
+        case LaneAlignment::VERTICAL:{
+            std::pair<Coordinate, Coordinate> line = {
+                {
+                    .longitude = topLeft.longitude + (float)(i * lineDistance) + firstLineOffset,
+                    .latitude = topLeft.latitude
+                },
+                {
+                    .longitude = topLeft.longitude + (float)(i * lineDistance) + firstLineOffset,
+                    .latitude = bottomRight.latitude
+                }
+            };
+            lines.push_back(line);
+            break;
+        }
+        }
     }
     return lines;
 }
@@ -95,28 +126,16 @@ std::vector<Coordinate> BoustrophedonRoutePlanner::generateSimpleSweepPath(
         std::cerr << "No sweep lines generated for the given shape, cannot generate path" << std::endl;
         return {};
     }
-    std::vector<Coordinate> path;
-    Coordinate lastPoint = lines[0].first;
-    bool startLeft = true;
+    std::vector<std::pair<Coordinate, Coordinate>> orientedLines;
+    auto startLeft = true;
     for (const auto& line : lines) {
-        auto nextPoint = startLeft ? line.first : line.second;
-        auto nextNextPoint = startLeft ? line.second : line.first;
-        const auto linesDist = lastPoint.latitude - nextPoint.latitude;
-        Coordinate intermediate = {
-            .longitude = nextPoint.longitude + linesDist * (startLeft ? -1.0f : 1.0f),
-            .latitude = nextPoint.latitude + 0.7f * linesDist
-        };
-        Coordinate intermediate2 = {
-            .longitude = nextPoint.longitude + (intermediate.longitude - nextPoint.longitude) * 0.8f,
-            .latitude = nextPoint.latitude + 0.1f * linesDist
-        };
-
-        path.push_back(intermediate);
-        path.push_back(intermediate2);
-        path.push_back(nextPoint);
-        path.push_back(nextNextPoint);
+        if (startLeft) {
+            orientedLines.push_back(line);
+        }
+        else {
+            orientedLines.emplace_back(line.second, line.first);
+        }
         startLeft = !startLeft;
-        lastPoint = nextNextPoint;
     }
-    return path;
+    return mergeLineSegments(orientedLines, settings);
 }

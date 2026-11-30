@@ -119,9 +119,8 @@
       "properties": {
         "routeAlgorithm": { "ref": "RouteAlgorithm" },
         "overlapPercentage": { "type": "int32", "metadata": { "default": 20 } },
-        "cornerOptions": {
-          "elements": { "ref": "RouteCornerOption" }
-        }
+        "cornerOption": { "ref": "RouteCornerOption" },
+        "laneAlignment": { "ref": "LaneAlignment" }
       },
       "metadata": {
         "cppBody": [
@@ -141,10 +140,17 @@
         }
     },
     "RouteCornerOption": {
-      "enum": ["none", "three_point_interpolation"],
+      "enum": ["none", "four_point_interpolation", "bezier_quadratic"],
         "metadata": {
-            "values": { "none": "0", "three_point_interpolation": "1" },
-            "descriptions": { "none": "no corner interpolation, the route will have sharp corners", "three_point_interpolation": "the route will have smoothed corners, using three-point interpolation" }
+            "values": { "none": "0", "four_point_interpolation": "1", "bezier_quadratic": "2" },
+            "descriptions": { "none": "no corner interpolation, the route will have sharp corners", "four_point_interpolation": "the route will have smoothed corners, using four-point interpolation", "bezier_quadratic": "the route will have smoothed corners, using bezier quadratic interpolation" }
+        }
+    },
+    "LaneAlignment": {
+      "enum": ["horizontal", "vertical"],
+        "metadata": {
+            "values": { "horizontal": "0", "vertical": "1" },
+            "descriptions": { "horizontal": "the lanes are aligned horizontally (east-west)", "vertical": "the lanes are aligned vertically (north-south)" }
         }
     },
     "RouteMetaData": {
