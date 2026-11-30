@@ -147,10 +147,11 @@ kotlin {
             // Not used by any of our own code - present solely because Swift Export's
             // generated `KotlinCoroutineSupport` shim unconditionally references
             // kotlinx-coroutines-core and fails to build without it on the classpath.
-            // 1.9.0 is the newest version verified to export cleanly by itself; do not
-            // bump without re-running `xcodebuild` against app/iosApp to confirm it still
-            // works (see the comment above).
-            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+            // Older Kotlin versions only exported cleanly with coroutines 1.9.0; since Kotlin
+            // 2.4.21 the catalog version (1.11.0, also 1.10.2) is verified via `xcodebuild`
+            // (simulator + device). Re-run `xcodebuild` against app/iosApp after bumping
+            // Kotlin or coroutines to confirm it still works (see the comment above).
+            implementation(libs.kotlinx.coroutines.core)
         }
     }
 }
