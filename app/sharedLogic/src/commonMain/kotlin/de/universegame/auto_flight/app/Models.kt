@@ -15,6 +15,7 @@ typealias ConnectionState = de.universegame.auto_flight.app.wire.ConnectionState
  * Steps of the on-device flight configuration wizard (connect -> plan -> fly).
  */
 enum class ConfigurationState {
+    GROUNDED("configurationState.grounded", -2),
     CONNECTING("configurationState.connecting", -1),
     CONNECTION("configurationState.connection", 0),
     AREA_SELECTION("configurationState.area.selection", 1),
@@ -50,10 +51,11 @@ enum class ConfigurationState {
 
         fun fromFlightState(flightState: FlightState): ConfigurationState {
             return when (flightState) {
-                FlightState.PLANNING -> ConfigurationState.AREA_SELECTION
-                FlightState.PLANNED -> ConfigurationState.ROUTE_APPROVAL
-                FlightState.FLYING -> ConfigurationState.FLYING
-                FlightState.RETURNING -> ConfigurationState.FLYING
+                FlightState.PLANNING -> AREA_SELECTION
+                FlightState.PLANNED -> ROUTE_APPROVAL
+                FlightState.FLYING -> FLYING
+                FlightState.RETURNING -> FLYING
+                FlightState.GROUNDED -> GROUNDED
             }
         }
     }

@@ -16,7 +16,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		0518A740379188ABF3109DDF /* Exceptions for "iosApp" folder in "FlightPlanner" target */ = {
+		0518A740379188ABF3109DDF /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -29,13 +29,21 @@
 		2AB048961519C7B4C6AAA89B /* iosApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				0518A740379188ABF3109DDF /* Exceptions for "iosApp" folder in "FlightPlanner" target */,
+				0518A740379188ABF3109DDF /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
 			);
 			path = iosApp;
 			sourceTree = "<group>";
 		};
 		992FC46D3D538FECDA41E6E6 /* Configuration */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
 			path = Configuration;
 			sourceTree = "<group>";
 		};
@@ -181,7 +189,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Swift Export builds its Swift wrapper package with `xcodebuild -destination id=$TARGET_DEVICE_IDENTIFIER`.\n# For \"My Mac (Designed for iPad)\" that id is the Mac itself, which yields macOS objects that fail to link\n# into the iOS app. Without it the Kotlin plugin uses the generic iOS / iOS Simulator destination instead.\nunset TARGET_DEVICE_IDENTIFIER\ncd \"$SRCROOT/..\"\n./gradlew :sharedLogic:embedSwiftExportForXcode\n";
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\n# Swift Export builds its Swift wrapper package with `xcodebuild -destination id=$TARGET_DEVICE_IDENTIFIER`.\n# For \"My Mac (Designed for iPad)\" that id is the Mac itself, which yields macOS objects that fail to link\n# into the iOS app. Without it the Kotlin plugin uses the generic iOS / iOS Simulator destination instead.\nunset TARGET_DEVICE_IDENTIFIER\ncd \"$SRCROOT/..\"\n./gradlew :sharedLogic:embedSwiftExportForXcode";
 		};
 		E72A2BF2FAAAB6F366DCE034 /* Compile Kotlin Framework */ = {
 			isa = PBXShellScriptBuildPhase;

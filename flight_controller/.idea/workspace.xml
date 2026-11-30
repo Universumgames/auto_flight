@@ -247,14 +247,15 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="fix clion project name">
-      <change beforePath="$PROJECT_DIR$/../base_station/.idea/editor.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/.idea/editor.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../base_station/components/base_controller/BaseController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/base_controller/BaseController.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../base_station/dependencies.lock" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/dependencies.lock" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../base_station/sdkconfig" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/sdkconfig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.name" beforeDir="false" />
+    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="fix clion idf imports">
+      <change afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Components/RouteSettingsView.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Localizable.xcstrings" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Localizable.xcstrings" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/AreaView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/AreaView.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/sharedLogic/src/androidHostTest/kotlin/de/universegame/auto_flight/app/PacketParserAndroidHostTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/src/androidHostTest/kotlin/de/universegame/auto_flight/app/PacketParserAndroidHostTest.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/sharedLogic/src/commonMain/kotlin/de/universegame/auto_flight/app/Models.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/src/commonMain/kotlin/de/universegame/auto_flight/app/Models.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/sharedLogic/src/commonTest/kotlin/de/universegame/auto_flight/app/wire/FrontendPacketsTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/src/commonTest/kotlin/de/universegame/auto_flight/app/wire/FrontendPacketsTest.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -385,7 +386,7 @@
   <component name="EmbeddingIndexingInfo">
     <option name="cachedIndexableFilesCount" value="12477" />
   </component>
-  <component name="ExecutionTargetManager" SELECTED_TARGET="CMakeBuildProfile:Debug-Native-Tests" />
+  <component name="ExecutionTargetManager" SELECTED_TARGET="CMakeBuildProfile:Debug-ESP-IDF" />
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
@@ -432,23 +433,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0053732413781564" />
-      <entry key="MS500" value="1.408939575850182" />
-      <entry key="S2" value="2.8585608861937946" />
-      <entry key="S5" value="3.8964853912219874" />
-      <entry key="S10" value="4.395098556548387" />
-      <entry key="S30" value="4.7851521649748054" />
-      <entry key="S60" value="4.890827749313946" />
-      <entry key="M2" value="4.944969189045061" />
-      <entry key="M5" value="4.977879962311352" />
-      <entry key="M10" value="4.9889255269522605" />
-      <entry key="M15" value="4.993008257633605" />
-      <entry key="M30" value="5.0868239068113965" />
-      <entry key="H1" value="8.258974438730817" />
-      <entry key="H2" value="36.813479655498455" />
-      <entry key="H4" value="119.72582001464836" />
-      <entry key="D1" value="377.3782684111048" />
-      <entry key="W1" value="1511.7015601244266" />
+      <entry key="MS100" value="1.0081022668656718" />
+      <entry key="MS500" value="1.605524557913879" />
+      <entry key="S2" value="3.9128070510766304" />
+      <entry key="S5" value="5.765621124843976" />
+      <entry key="S10" value="6.741365920130449" />
+      <entry key="S30" value="7.543637915179244" />
+      <entry key="S60" value="7.766829621987483" />
+      <entry key="M2" value="7.882136298671159" />
+      <entry key="M5" value="7.9525435902369095" />
+      <entry key="M10" value="7.97622320293303" />
+      <entry key="M15" value="7.984531913712564" />
+      <entry key="M30" value="8.082522012703317" />
+      <entry key="H1" value="11.255768526224458" />
+      <entry key="H2" value="39.807129519204885" />
+      <entry key="H4" value="122.71575263830941" />
+      <entry key="D1" value="380.3730207274462" />
+      <entry key="W1" value="1514.6985653160089" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -456,37 +457,37 @@
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
       <entry key="S10" value="0.0" />
-      <entry key="S30" value="3.481592504279922E-176" />
-      <entry key="S60" value="3.2159078436500374E-88" />
-      <entry key="M2" value="3.10230000367662E-44" />
-      <entry key="M5" value="7.63521243759601E-18" />
-      <entry key="M10" value="4.7896791735794175E-9" />
-      <entry key="M15" value="4.139076599241573E-6" />
-      <entry key="M30" value="0.004522977279363597" />
-      <entry key="H1" value="0.33804980282573716" />
-      <entry key="H2" value="4.590281784289139" />
-      <entry key="H4" value="18.5828373438371" />
-      <entry key="D1" value="64.70608055095656" />
-      <entry key="W1" value="300.8914401440733" />
+      <entry key="S30" value="3.345404565451831E-176" />
+      <entry key="S60" value="3.1523827926091786E-88" />
+      <entry key="M2" value="3.0715067212682935E-44" />
+      <entry key="M5" value="7.60480698359815E-18" />
+      <entry key="M10" value="4.780132769525877E-9" />
+      <entry key="M15" value="4.133574987181967E-6" />
+      <entry key="M30" value="0.004519970335662758" />
+      <entry key="H1" value="0.33793741383236364" />
+      <entry key="H2" value="4.589518671826108" />
+      <entry key="H4" value="18.58129262557541" />
+      <entry key="D1" value="64.70518405952792" />
+      <entry key="W1" value="300.89084459792616" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9711989903833955" />
-      <entry key="MS500" value="1.4002440185952532" />
-      <entry key="S2" value="2.8544161951226132" />
-      <entry key="S5" value="3.894225555607636" />
-      <entry key="S10" value="4.393822017283084" />
-      <entry key="S30" value="4.784688206133027" />
-      <entry key="S60" value="4.89059054808712" />
-      <entry key="M2" value="4.944849249712755" />
-      <entry key="M5" value="4.9778316609367455" />
-      <entry key="M10" value="4.988901326375641" />
-      <entry key="M15" value="4.992996234495211" />
-      <entry key="M30" value="5.091332121931547" />
-      <entry key="H1" value="8.596800691840267" />
-      <entry key="H2" value="41.40236901637153" />
-      <entry key="H4" value="138.30590662321353" />
-      <entry key="D1" value="442.0827489721188" />
-      <entry key="W1" value="1812.5917100070578" />
+      <entry key="MS100" value="0.9345220925083244" />
+      <entry key="MS500" value="1.5838747257791241" />
+      <entry key="S2" value="3.899777886240247" />
+      <entry key="S5" value="5.758441662094203" />
+      <entry key="S10" value="6.737303070250767" />
+      <entry key="S30" value="7.542159076363646" />
+      <entry key="S60" value="7.766073214676661" />
+      <entry key="M2" value="7.881753732817302" />
+      <entry key="M5" value="7.952389501821362" />
+      <entry key="M10" value="7.976145985174859" />
+      <entry key="M15" value="7.984484512762429" />
+      <entry key="M30" value="8.08700952536776" />
+      <entry key="H1" value="11.593473609890996" />
+      <entry key="H2" value="44.39525157118568" />
+      <entry key="H4" value="141.29429254318237" />
+      <entry key="D1" value="445.07660445016614" />
+      <entry key="W1" value="1815.5881196023272" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -593,7 +594,7 @@
       <recent name="$PROJECT_DIR$/components" />
     </key>
   </component>
-  <component name="RunManager" selected="Google Test.Visualisation Tests">
+  <component name="RunManager" selected="CMake Application.Upload &amp; Monitor">
     <configuration default="true" type="CLionExternalRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
       <method v="2">
         <option name="CLION.EXTERNAL.BUILD" enabled="true" />
@@ -2159,7 +2160,6 @@
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/spiffs/spiffs" />
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/unity/unity" />
     </ignored-roots>
-    <MESSAGE value="fix display bug on base station" />
     <MESSAGE value="fix battery percentage measurement" />
     <MESSAGE value="add a data request packet" />
     <MESSAGE value="update lora coms &quot;isDuplicateFragment&quot; to account for device restarts and messageId resets" />
@@ -2184,7 +2184,8 @@
     <MESSAGE value="show route length and bugfixes" />
     <MESSAGE value="fix ci/cd" />
     <MESSAGE value="fix clion project name" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix clion project name" />
+    <MESSAGE value="fix clion idf imports" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix clion idf imports" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
