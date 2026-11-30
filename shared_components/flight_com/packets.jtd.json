@@ -85,9 +85,9 @@
       }
     },
     "FlightState": {
-      "enum": ["planning", "planned", "flying", "returning"],
+      "enum": ["planning", "planned", "flying", "returning", "grounded"],
       "metadata": {
-        "values": { "planning": "0x22", "planned": "0x33", "flying": "0x44", "returning": "0x55" }
+        "values": { "planning": "0x22", "planned": "0x33", "flying": "0x44", "returning": "0x55", "grounded": "0x11" }
       }
     },
     "RouteAlgorithm": {

@@ -77,7 +77,7 @@ void BaseControllerClass::loopTaskEntry(void* param) {
             ConnectionState::CONNECTING,
             Battery.isAvailable() ? ConnectionState::CONNECTED : ConnectionState::CONNECTING,
             false,
-            FlightState::PLANNING
+            FlightState::GROUNDED
         };
         Cache.savePacket(DeviceId::BASE_STATION, PacketType::COMPONENT_STATUS, connection.serialize());
 
