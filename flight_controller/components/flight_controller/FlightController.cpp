@@ -269,9 +269,8 @@ void FlightControllerClass::recalculateRoute(const AreaData& newPlannedArea) {
         ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Cannot recalculate route: planned area is empty");
         return;
     }
-    auto plannedRoute = RoutePlanner.planRoute(newPlannedArea.areaPoints, newPlannedArea.settings.routeAlgorithm, 60,
-                                               metersToLatitudeDegree(40),
-                                               newPlannedArea.settings.overlapPercentage);
+    auto plannedRoute = RoutePlanner.planRoute(newPlannedArea.areaPoints,
+                                               newPlannedArea.settings);
     FlightStorage.updatePlannedRoute(plannedRoute);
     nextWaypointIndex = 0;
     FlightStorage.updateFlightState(FlightState::PLANNED);

@@ -34,6 +34,10 @@ def to_local_meters(points, origin_lon, origin_lat):
     return xs, ys
 
 
+def format_length(meters):
+    return f"{meters / 1000:.2f} km" if meters >= 1000 else f"{meters:.0f} m"
+
+
 def plot_shape_row(axes_row, shape_data, corner_names, footprint):
     shape = shape_data["shape"]
     alignment = shape_data.get("alignment", "horizontal")
@@ -68,7 +72,11 @@ def plot_shape_row(axes_row, shape_data, corner_names, footprint):
             ax.plot(px, py, color="tab:red", linewidth=1.2, marker="o", markersize=2.5, zorder=2, label="path")
             ax.plot(px[0], py[0], marker="^", color="black", markersize=8, zorder=3, label="start")
             ax.plot(px[-1], py[-1], marker="s", color="black", markersize=6, zorder=3, label="end")
-            ax.set_title(f"{title}\n{corner} ({len(path)} points)", fontsize=9)
+            length = shape_data.get("pathLengthsMeters", {}).get(corner)
+            if length is None:
+                # older JSON files without the length calculated by the route planner test
+                length = sum(math.hypot(px[i] - px[i - 1], py[i] - py[i - 1]) for i in range(1, len(px)))
+            ax.set_title(f"{title}\n{corner} ({len(path)} points, {format_length(length)})", fontsize=9)
         else:
             ax.set_title(f"{title}\n{corner} (no path)", fontsize=9, color="tab:red")
 

@@ -70,6 +70,14 @@ nlohmann::ordered_json toJson(const std::vector<Coordinate>& points) {
     return array;
 }
 
+float pathLengthMeters(const std::vector<Coordinate>& path) {
+    float length = 0.0f;
+    for (size_t i = 1; i < path.size(); ++i) {
+        length += distanceInMeters(path[i - 1], path[i]);
+    }
+    return length;
+}
+
 std::filesystem::path outputDirectory() {
     if (const char* dir = std::getenv("ROUTE_PLANNER_OUTPUT_DIR"); dir && *dir) {
         return dir;
@@ -104,11 +112,13 @@ TEST(RoutePlannerVisualization, writePathsForAllCornerOptions) {
             shapeJson["sweepLines"] = linesJson;
 
             shapeJson["paths"] = nlohmann::ordered_json::object();
+            shapeJson["pathLengthsMeters"] = nlohmann::ordered_json::object();
             for (const auto& [cornerName, corner] : kVisualizedCornerOptions) {
                 const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(
                     shape, settingsFor(corner, alignment, overlap));
                 EXPECT_FALSE(path.empty()) << "corner option " << cornerName << ", alignment " << alignmentName;
                 shapeJson["paths"][cornerName] = toJson(path);
+                shapeJson["pathLengthsMeters"][cornerName] = pathLengthMeters(path);
             }
 
             output["shapes"].push_back(shapeJson);

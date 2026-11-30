@@ -22,7 +22,7 @@ public:
      * @param settings the route settings to use
      * @return list of points to cover the given shape
      */
-    RouteData planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) const;
+    [[nodiscard]] RouteData planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) const;
 
 private:
     std::vector<IRoutePlanner*> implementations;
