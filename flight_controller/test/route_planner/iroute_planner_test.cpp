@@ -138,7 +138,8 @@ TEST(FourPointCornerTest, appendsTwoIntermediatePointsAndTheNextLine) {
     EXPECT_GT(path[1].latitude, path[2].latitude);
 }
 
-TEST(FourPointCornerTest, intermediatePointsStayBetweenEndpointsLongitudinally) {
+TEST(FourPointCornerTest, intermediatePointsOvershootOutwardsBetweenLanes) {
+    // staggered line ends: the next line starts further east than the last one ends
     const Line lastLine = {{.longitude = 9, .latitude = 10}, {.longitude = 10, .latitude = 10}};
     const Line nextLine = {{.longitude = 11, .latitude = 8}, {.longitude = 0, .latitude = 8}};
     std::vector<Coordinate> path;
@@ -147,8 +148,12 @@ TEST(FourPointCornerTest, intermediatePointsStayBetweenEndpointsLongitudinally) 
     IRoutePlanner::generateFourPointCorner(lastLine, nextLine, path, settings);
 
     ASSERT_EQ(4u, path.size());
-    EXPECT_IN_BETWEEN(path[0].longitude, 9.0f, 11.0f);
-    EXPECT_IN_BETWEEN(path[1].longitude, 9.0f, 11.0f);
+    // the turn swings out beyond both line ends (room to turn), like the bezier corner
+    EXPECT_GT(path[0].longitude, 11.0f);
+    EXPECT_GT(path[1].longitude, 11.0f);
+    // ... while staying between the two lanes
+    EXPECT_IN_BETWEEN(path[0].latitude, 8.0f, 10.0f);
+    EXPECT_IN_BETWEEN(path[1].latitude, 8.0f, 10.0f);
 }
 
 // ---------------------------------------------------------

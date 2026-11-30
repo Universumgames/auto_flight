@@ -12,6 +12,16 @@ variables:
   GIT_SUBMODULE_PATHS: shared_components/glm/upstream
   GIT_SUBMODULE_DEPTH: 1
 
+# Every job runs on the Mac: the Linux image jobs on its docker-executor runner (tags below),
+# ios_app on its shell-executor runner (that job's own tags include `macos`, which only the
+# shell runner has, so the two runners never pick up each other's jobs).
+default:
+  tags:
+    - private
+    - arm
+    - universum
+    - docker
+
 stages:
   - test
   - build
