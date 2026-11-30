@@ -158,6 +158,10 @@ public:
 
     esp_err_t captureFrame(const std::function<void(FrameData)>& callback);
 
+    [[nodiscard]] float getFOV() const {
+        return CONFIG_CAMERA_FOV;
+    }
+
 private:
     void processImage(const camera_fb_t* frame, const std::function<void(FrameData)>& callback);
 };

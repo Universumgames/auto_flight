@@ -1,0 +1,4 @@
+dependencies:
+    gyroscope:
+      path: ../gyroscope
+      public: true

@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "FlightTypes.generated.hpp"
-#include "Gyroscope.hpp"
+#include "GyroscopeAngles.hpp"
 
 #ifndef NATIVE_BUILD
 #include "i2c_bus.h"
@@ -26,7 +26,7 @@ namespace CameraCommunication {
 
     struct ScanRequest {
         Coordinate position;
-        GyroscopeClass::GroundAngle groundAngle{};
+        GroundAngle groundAngle{};
         float heading{};
         float heightAboveGround{};
     };

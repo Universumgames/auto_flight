@@ -6,15 +6,15 @@
 void CameraComMasterClass::init() {
 }
 
-bool CameraComMasterClass::isSlaveConnected() {
+bool CameraComMasterClass::isSlaveConnected() const {
     return false;
 }
 
-bool CameraComMasterClass::isResultReady() {
-    return false;
+CameraCommunication::ScanResultStatus CameraComMasterClass::getScanResultStatus() const {
+    return CameraCommunication::ScanResultStatus::ERROR;
 }
 
-std::optional<CameraCommunication::ScanResult> CameraComMasterClass::getScanResult() {
+std::optional<CameraCommunication::ScanResult> CameraComMasterClass::getScanResult() const {
     return std::nullopt;
 }
 

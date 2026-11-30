@@ -4,13 +4,21 @@ menu "Camera"
         int "Camera Field of View (FOV)"
         default 90
         help
-          Set the field of view for the camera in degrees. This determines how wide the camera can see.
+          Set the diagonal field of view for the camera in degrees. This determines how wide the camera can see.
+
+    config CAMERA_MOUNT_TILT
+        int "Camera Mount Tilt"
+        default 30
+        range 0 90
+        help
+          Set how many degrees the camera is tilted forward from looking straight down (0 = straight down).
 
     config CAMERA_MAX_DISTANCE
         int "Camera Maximum Distance"
         default 20
         help
-          Set the maximum distance the camera can capture. This is useful for limiting the range of the camera.
+          Set the maximum distance the camera can capture in meters. This is useful for limiting the range of the camera.
+          Ground corners farther away than this (e.g. close to the horizon) are clamped to this distance.
 
     config CAMERA_RESOLUTION_X
         int "Camera Resolution X"
