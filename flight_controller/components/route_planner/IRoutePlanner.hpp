@@ -91,7 +91,7 @@ public:
      */
     static void generateBezierCorner(const std::pair<Coordinate, Coordinate>& lastLine,
                                      const std::pair<Coordinate, Coordinate>& line,
-                                     float overshoot, int numPoints, std::vector<Coordinate>& path) {
+                                     float overshoot, int numPoints, std::vector<Coordinate>& path, const RouteSettings& settings) {
         auto direction = [](const Coordinate& from, const Coordinate& to) -> std::pair<float, float> {
             const float dLon = to.longitude - from.longitude;
             const float dLat = to.latitude - from.latitude;
@@ -103,6 +103,8 @@ public:
         const auto [lastDirLon, lastDirLat] = direction(lastLine.first, lastLine.second);
         const auto [nextDirLon, nextDirLat] = direction(line.first, line.second);
 
+        const auto dist = settings.considerPointDistance ? glm::distance(lastLine.second.toVec2(), line.first.toVec2()) : overshoot;
+
         const Coordinate& p0 = lastLine.second;
         const Coordinate p1 = {
             .longitude = p0.longitude + lastDirLon * overshoot,
@@ -110,8 +112,8 @@ public:
         };
         const Coordinate& p3 = line.first;
         const Coordinate p2 = {
-            .longitude = p3.longitude - nextDirLon * overshoot,
-            .latitude = p3.latitude - nextDirLat * overshoot
+            .longitude = p3.longitude - nextDirLon * overshoot * (dist / overshoot),
+            .latitude = p3.latitude - nextDirLat * overshoot * (dist / overshoot)
         };
 
         auto curve = calculateCubicBezierCurve(p0, p1, p2, p3, numPoints);
