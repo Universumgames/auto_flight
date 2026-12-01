@@ -62,11 +62,14 @@ void ScannerControllerClass::init() {
     classifier = new CNN();
     if (classifier->init() != ESP_OK) {
         ESP_LOGE(TAG_SCANNER_CONTROLLER, "Failed to initialize CNN classifier");
-    } else {
-        setClassifierMetadata({
-            .name = std::string(::model::kMetadata.name),
-            .labels = std::vector<std::string>(kLabels, kLabels + kNumLabels),
-        });
+    }
+    else {
+        const CNNClassifierMetadata fullMetadata = classifier->getFullMetadata();
+        setClassifierMetadata(BasicCNNClassifierMetadata(fullMetadata.timestamp, fullMetadata.name,
+                                                         fullMetadata.image_size, fullMetadata.image_size,
+                                                         static_cast<int32_t>(fullMetadata.labels.size()),
+                                                         fullMetadata.labels));
+        setFullClassifierMetadata(fullMetadata);
     }
 
     // Larger stack for JPEG decoding and the model invocation
@@ -89,9 +92,18 @@ void ScannerControllerClass::setScanResult(const std::optional<ScanResult>& resu
     xSemaphoreGive(stateMutex);
 }
 
-void ScannerControllerClass::setClassifierMetadata(const CNNClassifierMetadata& metadata) {
+void ScannerControllerClass::setClassifierMetadata(const BasicCNNClassifierMetadata& metadata) {
+    auto cbor = encodeMetadata(metadata);
     xSemaphoreTake(stateMutex, portMAX_DELAY);
-    classifierMetadata = metadata;
+    basicMetadataCbor = std::move(cbor);
+    xSemaphoreGive(stateMutex);
+}
+
+void ScannerControllerClass::setFullClassifierMetadata(const CNNClassifierMetadata& metadata) {
+    auto cbor = encodeMetadata(metadata);
+    ESP_LOGI(TAG_SCANNER_CONTROLLER, "Full classifier metadata: %u bytes CBOR", static_cast<unsigned>(cbor.size()));
+    xSemaphoreTake(stateMutex, portMAX_DELAY);
+    fullMetadataCbor = std::move(cbor);
     xSemaphoreGive(stateMutex);
 }
 
@@ -104,6 +116,16 @@ void ScannerControllerClass::handleReceive(const uint8_t* data, size_t length) {
         }
         auto request = decodeScanRequest(data + 1, length - 1);
         xQueueOverwrite(scanRequestQueue, &request);
+    }
+    else if (data[0] == METADATA_BASIC || data[0] == METADATA_FULL) {
+        // Selects the chunk the following read returns, see CameraCommunication::METADATA_CHUNK_SIZE
+        xSemaphoreTake(stateMutex, portMAX_DELAY);
+        metadataOffset = decodeMetadataOffset(data + 1, length - 1);
+        xSemaphoreGive(stateMutex);
+        if (metadataOffset == 0) {
+            // A new transfer, drop what an aborted one left in the tx buffer before the master reads
+            resetMetadataTransmitBuffer(slaveHandle);
+        }
     }
 }
 
@@ -118,7 +140,7 @@ void ScannerControllerClass::handleRequest(uint8_t command) {
         break;
     }
     case METADATA_BASIC: {
-        auto res = sendCNNClassifierMetadata(classifierMetadata.value_or(CNNClassifierMetadata{}), slaveHandle);
+        auto res = sendCNNClassifierMetadata(basicMetadataCbor, metadataOffset, slaveHandle);
         if (!res) {
             ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send classifier metadata");
         }
@@ -140,7 +162,7 @@ void ScannerControllerClass::handleRequest(uint8_t command) {
         break;
     }
     case METADATA_FULL: {
-        auto res = sendFullMetadata(classifier->getFullMetadata(), slaveHandle);
+        auto res = sendFullMetadata(fullMetadataCbor, metadataOffset, slaveHandle);
         if (!res) {
             ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send full metadata");
         }

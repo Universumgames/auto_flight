@@ -39,11 +39,16 @@ if (NOT NATIVE_BUILD)
     set(CNN_TFLM_HEADERS "${CNN_TFLM_DIR}/tensorflow/lite/micro/micro_mutable_op_resolver.h"
             "${CNN_TFLM_DIR}/tensorflow/lite/schema/schema_generated.h")
 
+    # model::kMetadata is a CNNClassifierMetadata packet, the exporter writes it along flight_com's packet schema.
+    idf_component_get_property(CNN_FLIGHT_COM_DIR flight_com COMPONENT_DIR)
+    set(CNN_PACKET_SCHEMA "${CNN_FLIGHT_COM_DIR}/packets.jtd.json")
+
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
     # Run as module from the training dir, which puts the model_artifact package on sys.path.
     set(CNN_MODEL_GEN_CMD ${Python3_EXECUTABLE} -m model_artifact.export
             --model "${CNN_MODEL_METADATA}"
             --tflm-dir "${CNN_TFLM_DIR}"
+            --packet-schema "${CNN_PACKET_SCHEMA}"
             --out "${CMAKE_CURRENT_BINARY_DIR}/model_data")
     # Also generate once at configure time, so the header exists as soon as the project is
     # loaded (IDEs like CLion resolve includes after a CMake reload, before any build).
@@ -55,6 +60,7 @@ if (NOT NATIVE_BUILD)
             COMMAND ${CNN_MODEL_GEN_CMD}
             WORKING_DIRECTORY "${CNN_TRAINING_DIR}"
             DEPENDS "${CNN_MODEL_METADATA}" "${CNN_MODEL_TFLITE}" ${CNN_MODEL_EXPORT} ${CNN_TFLM_HEADERS}
+                    "${CNN_PACKET_SCHEMA}" "${CNN_FLIGHT_COM_DIR}/gen_packets.py"
             COMMENT "Generating model_data.h/.cc from ${CNN_MODEL_NAME}.tflite"
     )
     add_custom_target(cnn_model_data DEPENDS ${CNN_MODEL_OUT})

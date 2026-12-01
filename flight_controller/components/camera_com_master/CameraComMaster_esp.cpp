@@ -36,4 +36,18 @@ void CameraComMasterClass::requestScan(const CameraCommunication::ScanRequest& r
     }
     CameraCommunication::sendScanRequest(request, devHandle);
 }
+
+std::optional<CNNClassifierMetadata> CameraComMasterClass::getCNNClassifierMetadata() const {
+    if (!devHandle) {
+        return std::nullopt;
+    }
+    return CameraCommunication::readFullClassifierMetadata(devHandle);
+}
+
+std::optional<BasicCNNClassifierMetadata> CameraComMasterClass::getBasicClassifierMetadata() const {
+    if (!devHandle) {
+        return std::nullopt;
+    }
+    return CameraCommunication::readClassifierMetadata(devHandle);
+}
 #endif

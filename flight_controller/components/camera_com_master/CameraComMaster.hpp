@@ -26,6 +26,11 @@ public:
 
     void requestScan(const CameraCommunication::ScanRequest& request);
 
+    /// std::nullopt if the camera controller is not connected or the transfer failed
+    std::optional<CNNClassifierMetadata> getCNNClassifierMetadata() const;
+
+    std::optional<BasicCNNClassifierMetadata> getBasicClassifierMetadata() const;
+
 private:
 #ifndef NATIVE_BUILD
     i2c_bus_device_handle_t devHandle = nullptr;

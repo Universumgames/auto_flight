@@ -198,6 +198,7 @@ bool ScannerI2CManager::registerSlaveCallbacks(SlaveReceiveCallback onReceive, S
         return false;
     }
 
+    ESP_LOGI("scanner_i2c_manager", "Slave callbacks registered");
     // High priority, the master is clock stretched until the request is answered
     xTaskCreate(slaveTaskLoop, "scanner_i2c", 4096, instance, configMAX_PRIORITIES - 2, nullptr);
     return true;

@@ -171,11 +171,11 @@ model_artifact/    stdlib only, runs with any python3 >= 3.9 without the venv
   artifact.py      ModelArtifact: the files of one model (models/<name>.*)
   metadata.py      ModelMetadata: models/<name>.json (labels, input size, model file paths, config, history)
   export/          C export for the vision_controller: python3 -m model_artifact.export
-                   writes model_data.cc (g_model, registerModelOps) and model_data.h, which also holds
-                   every metadata value as constexpr C++20 structs: model::kMetadata (labels, input,
-                   files, config, split with its dataset operations and counts, history); json keys
-                   without a C++ field in export/cpp_metadata.py are left out with a warning;
-                   the complete json is in model::kMetadataJson
+                   writes model_data.cc (g_model, registerModelOps) and model_data.h, which also
+                   declares model::kMetadata: the metadata json as CNNClassifierMetadata, the packet
+                   type the camera module sends (shared_components/flight_com/packets.jtd.json, its
+                   property names are the json keys); json keys without a property in the schema
+                   are left out with a warning, add them there
 ```
 
 ```python

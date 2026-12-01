@@ -21,4 +21,12 @@ std::optional<CameraCommunication::ScanResult> CameraComMasterClass::getScanResu
 void CameraComMasterClass::requestScan(const CameraCommunication::ScanRequest& request) {
 
 }
+
+std::optional<CNNClassifierMetadata> CameraComMasterClass::getCNNClassifierMetadata() const {
+    return std::nullopt;
+}
+
+std::optional<BasicCNNClassifierMetadata> CameraComMasterClass::getBasicClassifierMetadata() const {
+    return std::nullopt;
+}
 #endif

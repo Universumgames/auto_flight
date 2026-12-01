@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <ctime>
 
 CNN::CNN() {}
 
@@ -138,8 +139,10 @@ bool CNN::inference_run(Prediction* top, float* all_scores)  {
     return true;
 }
 
-std::string CNN::getFullMetadata() {
-    return std::string(::model::kMetadataJson);
+CNNClassifierMetadata CNN::getFullMetadata() const {
+    CNNClassifierMetadata metadata = ::model::kMetadata;
+    metadata.timestamp = time(nullptr);
+    return metadata;
 }
 
 std::optional<CameraCommunication::ScanResult> CNN::classify(const Camera::FrameData& frame,

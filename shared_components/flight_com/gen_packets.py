@@ -4,6 +4,14 @@
 packets.jtd.json is an RFC 8927 JSON Type Definition plus code generation hints in
 `metadata`, with one extension: a definition with metadata.extends inherits the
 properties of that definition, so packets don't repeat the BasePacket fields.
+A definition with `properties` but without metadata.extends is a plain struct (no PacketType).
+
+Supported property forms: type, ref, enum (via ref), elements (std::vector / List),
+values (std::map<std::string, T> / Map<String, T>), nested in any order, `nullable`
+(std::optional / T?, written as null, decoded as null when null or missing), and inline
+objects: a property (or elements/values item) with its own `properties` becomes a struct
+named <Parent><Field> (PascalCase) or its metadata.name, so nested data needs no separate
+top-level definitions. Other definitions can ref that generated name.
 --out-jtd writes the flattened plain-JTD equivalent for standard JTD validators.
 The official jtd-codegen has no C++ or Kotlin target, hence this script. It emits:
 
@@ -34,6 +42,7 @@ Metadata keys understood (all optional, "//"-prefixed keys are comments):
                values{wire: int} + descriptions{wire: text} + kotlinExtraValues[] (enums, Kotlin-only values placed first),
                kotlinName, kotlinExternal (use an existing Kotlin class, only generate the
                wire twin), kotlinRejectNaN, kotlinDecoder, kotlinAliases{alias: field or field.path}
+  inline obj:  name (struct name instead of <Parent><Field>), description
   property /
   type alias:  description, default (JSON value), cppDefault (C++ expression), cppType,
                kotlinType, enum: "PacketType" (uint8 holding a PacketType)
@@ -101,18 +110,66 @@ def flatten_jtd(raw: dict) -> dict:
     return flat
 
 
+def pascal(name: str) -> str:
+    """source_history -> SourceHistory, positiveClass -> PositiveClass"""
+    return "".join(part[:1].upper() + part[1:] for part in name.replace("-", "_").split("_"))
+
+
+def hoist_inline(defs: dict) -> dict:
+    """Returns defs with every inline object schema ({"properties": ...} inside a property,
+    possibly wrapped in elements/values) moved to its own definition and replaced by a ref.
+    The name is the inline schema's metadata.name, else <Parent><Field> in PascalCase."""
+    out = dict(defs)
+
+    def hoist(owner: str, field: str, schema: dict) -> dict:
+        for wrapper in ("elements", "values"):
+            if wrapper in schema:
+                return {**schema, wrapper: hoist(owner, field, schema[wrapper])}
+        if "properties" not in schema:
+            return schema
+        inner = {k: v for k, v in schema.items() if k not in ("nullable",)}
+        meta = dict(inner.get("metadata", {}))
+        name = meta.pop("name", None) or owner + pascal(field)
+        if name in out:
+            raise SystemExit(f"error: inline object {owner}.{field}: definition {name} already exists")
+        inner["metadata"] = meta
+        out[name] = inner
+        visit(name)
+        ref = {"ref": name}
+        if schema.get("nullable"):
+            ref["nullable"] = True
+        if "description" in meta:
+            ref["metadata"] = {"description": meta["description"]}
+        return ref
+
+    def visit(name: str):
+        d = out[name]
+        if "properties" in d:
+            out[name] = {**d, "properties": {n: hoist(name, n, p) for n, p in d["properties"].items()}}
+
+    for name in list(defs):
+        visit(name)
+    return out
+
+
 class Field:
-    """One property, with refs to type aliases (e.g. Timestamp) already resolved."""
+    """One property, with refs to type aliases (e.g. Timestamp) already resolved.
+    wrappers lists the containers around the item type, outermost first ("elements" ->
+    std::vector / List, "values" -> std::map<std::string, ...> / Map<String, ...>);
+    nullable wraps the whole thing in std::optional / `?`."""
 
     def __init__(self, name: str, schema: dict, defs: dict):
         self.name = name
         self.meta = dict(schema.get("metadata", {}))
-        self.elements = "elements" in schema
-        if self.elements:
-            schema = schema["elements"]
+        self.nullable = bool(schema.get("nullable"))
+        self.wrappers = []
+        while "elements" in schema or "values" in schema:
+            wrapper = "elements" if "elements" in schema else "values"
+            self.wrappers.append(wrapper)
+            schema = schema[wrapper]
+            if schema.get("nullable"):
+                raise SystemExit(f"error: {name}: nullable container items are not supported")
             self.meta = {**schema.get("metadata", {}), **self.meta}
-        if "values" in schema or schema.get("nullable"):
-            raise SystemExit(f"error: {name}: `values` and `nullable` are not supported")
         self.ref = schema.get("ref")
         self.prim = schema.get("type")
         # Inline type aliases: a ref to a definition in "type" form carries its metadata along.
@@ -125,6 +182,11 @@ class Field:
             raise SystemExit(f"error: {name}: needs a `type`, `ref` or `elements`")
 
     @property
+    def elements(self) -> bool:
+        """True for any container (list or map), i.e. no scalar default/literal applies."""
+        return bool(self.wrappers)
+
+    @property
     def is_packet_type(self) -> bool:
         return self.meta.get("enum") == "PacketType"
 
@@ -133,7 +195,7 @@ class Schema:
     def __init__(self, raw: dict):
         raw = strip_comments(raw)
         self.meta = raw.get("metadata", {})
-        self.defs = raw.get("definitions", {})
+        self.defs = hoist_inline(raw.get("definitions", {}))
         self.constants = self.meta.get("constants", {})
         self.packet_types = {name: {**e, "value": parse_int(e["value"])}
                              for name, e in self.meta.get("packetTypes", {}).items()}
@@ -221,7 +283,9 @@ def cpp_type(s: Schema, f: Field) -> str:
         t = f.ref
     else:
         t = CPP_TYPES[f.prim]
-    return f"std::vector<{t}>" if f.elements else t
+    for wrapper in reversed(f.wrappers):
+        t = f"std::vector<{t}>" if wrapper == "elements" else f"std::map<std::string, {t}>"
+    return f"std::optional<{t}>" if f.nullable else t
 
 
 def cpp_literal(s: Schema, f: Field, value) -> str:
@@ -250,6 +314,8 @@ def cpp_default(s: Schema, f: Field) -> str:
         return f.meta["cppDefault"]
     if "default" in f.meta and not f.elements:
         return cpp_literal(s, f, f.meta["default"])
+    if f.nullable:
+        return "std::nullopt"
     t = cpp_type(s, f)
     if f.elements or f.ref in s.structs:
         return f"{t}{{}}"
@@ -262,6 +328,34 @@ def cpp_default(s: Schema, f: Field) -> str:
     if f.prim in ("string", "timestamp"):
         return '""'
     return "0"
+
+
+def cpp_json_functions(name: str, fields: list[Field], base: str | None = None) -> list[str]:
+    """nlohmann (de)serialization of a struct. The NLOHMANN_DEFINE_* macros require every key
+    (and their _WITH_DEFAULT variants don't compile with std::optional), so a struct with nullable
+    fields gets hand-rolled functions instead: nullable fields are written as null and decode
+    to std::nullopt when null or missing, every other key stays required."""
+    names = ", ".join(f.name for f in fields)
+    if not any(f.nullable for f in fields):
+        if base:
+            return [f"    NLOHMANN_DEFINE_DERIVED_TYPE_INTRUSIVE({name}, {base}, {names})"]
+        return [f"    NLOHMANN_DEFINE_TYPE_INTRUSIVE({name}, {names})"]
+    out = [f"    friend void to_json(nlohmann::json& j, const {name}& v) {{"]
+    if base:
+        out.append(f"        to_json(j, static_cast<const {base}&>(v));")
+    out += [f'        j["{f.name}"] = v.{f.name};' for f in fields]
+    out += ["    }", "", f"    friend void from_json(const nlohmann::json& j, {name}& v) {{"]
+    if base:
+        out.append(f"        from_json(j, static_cast<{base}&>(v));")
+    for f in fields:
+        if f.nullable:
+            # nlohmann's own std::optional from_json is disabled while implicit conversions are on (the default)
+            out.append(f'        if (auto it = j.find("{f.name}"); it != j.end() && !it->is_null()) '
+                       f'v.{f.name} = it->get<decltype(v.{f.name})::value_type>(); else v.{f.name} = std::nullopt;')
+        else:
+            out.append(f'        j.at("{f.name}").get_to(v.{f.name});')
+    out.append("    }")
+    return out
 
 
 def cpp_doc(text, indent="") -> list[str]:
@@ -299,7 +393,7 @@ def gen_cpp(s: Schema) -> dict[str, str]:
     base_name, base_def, base_fields = s.base
     notice = [f"// {line}" for line in GENERATED_NOTICE.splitlines()]
     out = ["#pragma once", ""] + notice + [""]
-    out += [f"#include <{inc}>" for inc in ("cstdint", "cstddef", "string", "type_traits", "vector")]
+    out += [f"#include <{inc}>" for inc in ("cstdint", "cstddef", "map", "optional", "string", "type_traits", "vector")]
     out += ["", "#include <nlohmann/json.hpp>", ""]
     out += [f"#include {inc}" for inc in s.meta.get("cpp", {}).get("packetIncludes", [])] + [""]
 
@@ -363,6 +457,13 @@ def gen_cpp(s: Schema) -> dict[str, str]:
     out += [
         "namespace flight_com_detail {",
         "template <typename T>",
+        "std::string toString(const std::vector<T>& value);",
+        "template <typename T>",
+        "std::string toString(const std::map<std::string, T>& value);",
+        "template <typename T>",
+        "std::string toString(const std::optional<T>& value);",
+        "",
+        "template <typename T>",
         "std::string toString(const T& value) {",
         "    if constexpr (std::is_same_v<T, bool>) return value ? \"true\" : \"false\";",
         "    else if constexpr (std::is_enum_v<T>) return std::to_string(static_cast<int>(value));",
@@ -374,6 +475,16 @@ def gen_cpp(s: Schema) -> dict[str, str]:
         "template <typename T>",
         "std::string toString(const std::vector<T>& value) {",
         "    return \"[\" + std::to_string(value.size()) + \" items]\";",
+        "}",
+        "",
+        "template <typename T>",
+        "std::string toString(const std::map<std::string, T>& value) {",
+        "    return \"{\" + std::to_string(value.size()) + \" entries}\";",
+        "}",
+        "",
+        "template <typename T>",
+        "std::string toString(const std::optional<T>& value) {",
+        "    return value ? toString(*value) : std::string(\"null\");",
         "}",
         "} // namespace flight_com_detail",
         "",
@@ -387,7 +498,7 @@ def gen_cpp(s: Schema) -> dict[str, str]:
         out.append(f"struct {name} {{")
         out += cpp_members(s, fields)
         out.append("")
-        out.append(f"    NLOHMANN_DEFINE_TYPE_INTRUSIVE({name}, {', '.join(f.name for f in fields)})")
+        out += cpp_json_functions(name, fields)
         out.append("")
         out.append(f"    bool operator==(const {name}& other) const = default;")
         out.append("")
@@ -482,7 +593,7 @@ def gen_cpp(s: Schema) -> dict[str, str]:
         ptype = s.packet_type_of(name)
         params = ", ".join([f"{cpp_type(s, ts)} time = 0"] + [f"{cpp_type(s, f)} {f.name} = {cpp_default(s, f)}" for f in own])
         inits = ", ".join([f"{base_name}(time, TYPE)"] + [
-            f"{f.name}(std::move({f.name}))" if f.elements or f.ref in s.structs else f"{f.name}({f.name})" for f in own])
+            f"{f.name}(std::move({f.name}))" if f.elements or f.nullable or f.ref in s.structs else f"{f.name}({f.name})" for f in own])
         out += cpp_doc(m.get("description"))
         out.append(f"struct {name} : public {base_name} {{")
         out.append(f"    static constexpr PacketType TYPE = PacketType::{ptype};")
@@ -507,8 +618,8 @@ def gen_cpp(s: Schema) -> dict[str, str]:
             "        SERIALIZE_THIS_PACKET();",
             "    }",
             "",
-            f"    NLOHMANN_DEFINE_DERIVED_TYPE_INTRUSIVE({name}, {base_name}, {', '.join(f.name for f in own)})",
         ]
+        out += cpp_json_functions(name, own, base_name)
         if m.get("cppBody"):
             out.append("")
             out += [f"    {line}" if line else "" for line in m["cppBody"]]
@@ -542,7 +653,9 @@ def kt_scalar(s: Schema, f: Field, wire: bool) -> str:
 
 def kt_type(s: Schema, f: Field, wire: bool) -> str:
     t = kt_scalar(s, f, wire)
-    return f"List<{t}>" if f.elements else t
+    for wrapper in reversed(f.wrappers):
+        t = f"List<{t}>" if wrapper == "elements" else f"Map<String, {t}>"
+    return f"{t}?" if f.nullable else t
 
 
 def kt_needs_conversion(f: Field) -> bool:
@@ -556,7 +669,22 @@ def kt_convert(s: Schema, f: Field, expr: str, to_wire: bool) -> str:
         one = (lambda e: f"{e}.wireValue") if to_wire else (lambda e: f"packetTypeOf({e})")
     else:
         one = (lambda e: f"{e}.toWire()") if to_wire else (lambda e: f"{e}.toPublic()")
-    return f"{expr}.map {{ {one('it')} }}" if f.elements else one(expr)
+
+    def wrap(e: str, depth: int) -> str:
+        if depth == len(f.wrappers):
+            return one(e)
+        v = f"v{depth}"
+        inner = wrap(v, depth + 1)
+        call = "map" if f.wrappers[depth] == "elements" else "mapValues"
+        arg = f"{v} ->" if call == "map" else f"(_, {v}) ->"
+        dot = "?." if f.nullable and depth == 0 else "."
+        if call == "map" and len(f.wrappers) == 1:
+            return f"{e}{dot}map {{ {one('it')} }}"
+        return f"{e}{dot}{call} {{ {arg} {inner} }}"
+
+    if f.nullable and not f.wrappers:
+        return f"{expr}?.let {{ {one('it')} }}"
+    return wrap(expr, 0)
 
 
 def kt_literal(s: Schema, f: Field, value) -> str:
@@ -598,6 +726,8 @@ def kt_doc(text, indent="") -> list[str]:
 def kt_param(s: Schema, f: Field, override: bool = False) -> list[str]:
     out = kt_doc(f.meta.get("description"), "    ")
     default = f" = {kt_literal(s, f, f.meta['default'])}" if "default" in f.meta and not f.elements else ""
+    if not default and f.nullable:
+        default = " = null"
     out.append(f"    {'override ' if override else ''}val {f.name}: {kt_type(s, f, wire=False)}{default},")
     return out
 
@@ -740,7 +870,7 @@ def gen_kotlin(s: Schema) -> dict[str, str]:
         wire.append("")
         args = ", ".join(f"{f.name} = {kt_convert(s, f, f.name, False)}" for f in fields)
         if m.get("kotlinRejectNaN"):
-            floats = [f.name for f in fields if kt_scalar(s, f, True) in ("Float", "Double") and not f.elements]
+            floats = [f.name for f in fields if kt_scalar(s, f, True) in ("Float", "Double") and not f.elements and not f.nullable]
             cond = " && ".join(f"!{n}.isNaN()" for n in floats)
             wire += [
                 "/** Throws on a NaN component, so the enclosing packet decodes to `null` as a whole. */",

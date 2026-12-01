@@ -9,6 +9,7 @@
 
 #include "freertos/FreeRTOS.h"
 #include "RouteData.hpp"
+#include "FlightPackets.generated.hpp"
 
 class FlightStorageClass {
 private:
@@ -48,7 +49,9 @@ public:
         /// Battery changes
         BATTERY,
         /// Flight state changes (planning/planned/flying/returning)
-        STATE
+        STATE,
+        /// CNN classifier metadata changes
+        METADATA
     };
 
     void registerEventHandlersInSubComponents();

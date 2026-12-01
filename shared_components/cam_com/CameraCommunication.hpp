@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "FlightTypes.generated.hpp"
+#include "FlightPackets.generated.hpp"
 #include "GyroscopeAngles.hpp"
 
 #ifndef NATIVE_BUILD
@@ -37,12 +37,34 @@ namespace CameraCommunication {
         Coordinate area[4]; // The four corners of the scanned area, in order
     };
 
-    struct CNNClassifierMetadata {
-        std::string name;
-        std::vector<std::string> labels;
+    /**
+     * Classifier metadata (METADATA_BASIC / METADATA_FULL) is CBOR (nlohmann::json::to_cbor) and larger than the
+     * slave's transmit buffer, so it is read in chunks:
+     *   master writes [command][offset:u32 LE]
+     *   master reads  [total:u32 LE][chunkLength:u8][chunkLength bytes of the CBOR starting at offset][zero padding]
+     * repeated with offset += chunkLength until offset == total.
+     * Every read is exactly METADATA_FRAME_SIZE bytes in one transaction: each read makes the slave write one response,
+     * a response the master reads only partially would stay in the slave's transmit buffer and shift all later reads.
+     * When the master writes offset 0 the slave clears its transmit buffer (resetMetadataTransmitBuffer), which drops
+     * leftovers of an aborted transfer. That must happen before the read starts: the reset also resets the
+     * peripheral's state machine and breaks a transaction in progress, so the master waits
+     * METADATA_REQUEST_DELAY_MS between the write and the read.
+     */
+    constexpr size_t METADATA_CHUNK_SIZE = 200;
+    constexpr size_t METADATA_HEADER_SIZE = sizeof(uint32_t) + sizeof(uint8_t);
+    constexpr size_t METADATA_FRAME_SIZE = METADATA_HEADER_SIZE + METADATA_CHUNK_SIZE;
+    constexpr uint32_t METADATA_REQUEST_DELAY_MS = 5;
+    /// Upper bound the master accepts for the total metadata size, guards against garbage headers
+    constexpr uint32_t METADATA_MAX_SIZE = 16 * 1024;
 
-        NLOHMANN_DEFINE_TYPE_INTRUSIVE(CNNClassifierMetadata, name, labels)
-    };
+    /**
+     * Encode classifier metadata (BasicCNNClassifierMetadata or CNNClassifierMetadata) as CBOR, to be handed to
+     * sendCNNClassifierMetadata / sendFullMetadata. Encode once and keep the result, every chunk request reuses it.
+     */
+    template <typename Metadata>
+    std::vector<uint8_t> encodeMetadata(const Metadata& metadata) {
+        return nlohmann::json::to_cbor(nlohmann::json(metadata));
+    }
 
     enum class ScanResultStatus : uint8_t {
         /// Waiting for new scan request, the master can send one via SCAN_REQUEST
@@ -59,12 +81,18 @@ namespace CameraCommunication {
 
 #ifndef NATIVE_BUILD
     /**
-     * Read the classifier metadata from the slave: first the length byte, then the payload, each via PROBE.
-     * The slave must have queued it with sendCNNClassifierMetadata beforehand.
+     * Read the basic classifier metadata from the slave in chunks via METADATA_BASIC (see METADATA_CHUNK_SIZE)
      * @param devHandle i2c_bus device of the slave
-     * @return the metadata, std::nullopt if the transaction failed or the payload is malformed
+     * @return the metadata, std::nullopt if a transaction failed or the payload is malformed
      */
-    std::optional<CNNClassifierMetadata> readClassifierMetadata(i2c_bus_device_handle_t devHandle);
+    std::optional<BasicCNNClassifierMetadata> readClassifierMetadata(i2c_bus_device_handle_t devHandle);
+
+    /**
+     * Read the full classifier metadata from the slave in chunks via METADATA_FULL (see METADATA_CHUNK_SIZE)
+     * @param devHandle i2c_bus device of the slave
+     * @return the metadata, std::nullopt if a transaction failed or the payload is malformed
+     */
+    std::optional<CNNClassifierMetadata> readFullClassifierMetadata(i2c_bus_device_handle_t devHandle);
 
     /**
      * Send a scan request to the slave, written as [SCAN_REQUEST][ScanRequest]
@@ -84,8 +112,6 @@ namespace CameraCommunication {
     ScanResultStatus checkScanResultReady(i2c_bus_device_handle_t devHandle);
 
     bool receiveProbeResponse(i2c_bus_device_handle_t devHandle);
-
-    std::string getFullMetadata(i2c_bus_device_handle_t devHandle);
 
     // Slave side
 
@@ -110,21 +136,44 @@ namespace CameraCommunication {
     bool sendScanResult(const ScanResult& result, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
 
     /**
-     * Write the classifier metadata into the slave's transmit buffer as [length:u8][name\0][label\0]...,
-     * to be read by the master via readClassifierMetadata. The strings must fit in 255 bytes in total.
-     * Must not be called from ISR context.
-     * @param metadata the metadata to send
+     * Decode the chunk offset of a metadata request the master wrote as [command][offset:u32 LE]
+     * @param buffer the received data after the command byte
+     * @param length the length of the data in the buffer
+     * @return the offset, 0 if the master wrote the bare command
+     */
+    uint32_t decodeMetadataOffset(const uint8_t* buffer, size_t length);
+
+    /**
+     * Drop everything in the slave's transmit buffer. Call it when the master starts a metadata transfer (offset 0
+     * written), not from the request handler: it breaks a read that is in progress. Must not be called from ISR context.
+     */
+    void resetMetadataTransmitBuffer(i2c_slave_dev_handle_t slaveHandle);
+
+    /**
+     * Write one chunk of the basic classifier metadata into the slave's transmit buffer, to be read by the master
+     * via readClassifierMetadata. Must not be called from ISR context.
+     * @param cbor the complete metadata, encoded with encodeMetadata(BasicCNNClassifierMetadata)
+     * @param offset start of the chunk within cbor, as requested by the master (see decodeMetadataOffset)
      * @param slaveHandle slave device handle
      * @param timeoutMs time to wait for space in the transmit buffer, -1 waits forever
-     * @return true if the full metadata was written, false otherwise
+     * @return true if the chunk was written, false otherwise
      */
-    bool sendCNNClassifierMetadata(const CNNClassifierMetadata& metadata, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
+    bool sendCNNClassifierMetadata(const std::vector<uint8_t>& cbor, uint32_t offset, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
 
     bool sendScanResultStatus(ScanResultStatus status, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
 
     bool sendProbeResponse(i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
 
-    bool sendFullMetadata(const std::string& metadata, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
+    /**
+     * Write one chunk of the full classifier metadata into the slave's transmit buffer, to be read by the master
+     * via readFullClassifierMetadata. Must not be called from ISR context.
+     * @param cbor the complete metadata, encoded with encodeMetadata(CNNClassifierMetadata)
+     * @param offset start of the chunk within cbor, as requested by the master (see decodeMetadataOffset)
+     * @param slaveHandle slave device handle
+     * @param timeoutMs time to wait for space in the transmit buffer, -1 waits forever
+     * @return true if the chunk was written, false otherwise
+     */
+    bool sendFullMetadata(const std::vector<uint8_t>& cbor, uint32_t offset, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
 
 
 #endif

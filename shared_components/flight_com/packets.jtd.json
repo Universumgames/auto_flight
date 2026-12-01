@@ -36,6 +36,8 @@
       "ROUTE_HISTORY_REQUEST": { "value": "0x33", "description": "requesting the complete history of the planes route since takeoff, use with caution" },
       "PLANNED_ROUTE_CONFIRMATION": { "value": "0x34", "packet": "PlannedRouteConfirmationPacket", "description": "confirmation of the planned route by the base station" },
       "FLIGHT_DATA": { "value": "0x40", "packet": "FlightPacket", "description": "current information about the route the plane is flying" },
+      "CNN_CLASSIFIER_METADATA_BASIC": { "value": "0x50", "packet": "BasicCNNClassifierMetadata", "description": "Metadata for the CNN classifier used in the camera module" },
+      "CNN_CLASSIFIER_METADATA": { "value": "0x51", "packet": "CNNClassifierMetadata", "description": "Full metadata of the CNN classifier used in the camera module (training config, split, history)" },
       "DATA_REQUEST": { "value": "0xFF", "packet": "DataRequest", "description": "requesting a specific type of data from the plane, use with caution to avoid flooding the plane with requests" }
     }
   },
@@ -267,6 +269,129 @@
         "description": "asks the receiver to send a packet of requestedType",
         "kotlinName": "DataRequestPacket",
         "kotlinDecoder": "decodeDataRequest"
+      }
+    },
+    "BasicCNNClassifierMetadata": {
+      "properties": {
+        "modelName": { "type": "string" },
+        "inputWidth": { "type": "int32" },
+        "inputHeight": { "type": "int32" },
+        "numClasses": { "type": "int32" },
+        "labels": { "elements": { "type": "string" } }
+      },
+      "metadata": {
+        "extends": "BasePacket",
+        "description": "Metadata for the CNN classifier used in the camera module",
+        "kotlinDecoder": "decodeBasicCNNClassifierMetadata"
+      }
+    },
+    "CNNClassifierMetadata": {
+      "//": "Mirrors ModelMetadata (embedded_vision_training/model_artifact/metadata.py). Property names are the keys of the model json: embedded_vision_training's C exporter (model_artifact/export/cpp_metadata.py) writes the model json as model::kMetadata of this type, warning about keys missing here.",
+      "properties": {
+        "name": { "type": "string", "metadata": { "description": "model name" } },
+        "labels": { "elements": { "type": "string" }, "metadata": { "description": "class names in output order" } },
+        "image_size": { "type": "int32", "metadata": { "description": "width == height of the input image" } },
+        "channels": { "type": "int32", "metadata": { "description": "color channels of the input image" } },
+        "input_range": { "elements": { "type": "float32" }, "metadata": { "description": "[min, max] value range of the input pixels before quantization" } },
+        "files": { "values": { "type": "string" }, "metadata": { "description": "model files by kind (keras, tflite, history), relative to the model json" } },
+        "architecture": { "type": "string", "nullable": true },
+        "created": { "type": "string", "nullable": true, "metadata": { "description": "ISO timestamp of the training run" } },
+        "config": {
+          "nullable": true,
+          "metadata": { "description": "full experiment config of the training run, null for models trained before it was stored" },
+          "properties": {
+            "data": {
+              "properties": {
+                "slug": { "type": "string" },
+                "split_ratios": { "elements": { "type": "float32" } },
+                "split_seed": { "type": "int32" },
+                "cosine_threshold": { "type": "float32" },
+                "hash_threshold": { "type": "float32" }
+              }
+            },
+            "model": {
+              "properties": {
+                "image_size": { "type": "int32" },
+                "channels": { "type": "int32" },
+                "architecture": { "type": "string" }
+              }
+            },
+            "train": {
+              "properties": {
+                "epochs": { "type": "int32" },
+                "batch_size": { "type": "int32" },
+                "learning_rate": { "type": "float32" },
+                "early_stopping_patience": { "type": "int32" },
+                "reduce_lr_patience": { "type": "int32" },
+                "reduce_lr_factor": { "type": "float32" }
+              }
+            },
+            "quant": {
+              "properties": {
+                "calibration_samples": { "type": "int32" },
+                "seed": { "type": "int32", "nullable": true }
+              }
+            },
+            "paths": {
+              "properties": {
+                "root": { "type": "string" }
+              }
+            },
+            "name": { "type": "string" },
+            "positive_class": { "type": "string", "nullable": true },
+            "tag": { "type": "string", "nullable": true }
+          }
+        },
+        "split": {
+          "nullable": true,
+          "metadata": { "description": "settings and manifest of the dataset split the model was trained on, null for models trained before it was stored" },
+          "properties": {
+            "settings": {
+              "properties": {
+                "ratios": { "elements": { "type": "float32" } },
+                "seed": { "type": "int32" },
+                "stratify": { "type": "boolean" },
+                "source": { "type": "string" },
+                "source_history": {
+                  "elements": {
+                    "metadata": { "name": "CNNDatasetOperation", "description": "one step applied to the dataset, keys that don't apply to the step are null" },
+                    "properties": {
+                      "op": { "type": "string", "metadata": { "description": "dedupe, remove_leakage, filter, relabel or merge" } },
+                      "filter": { "type": "string", "nullable": true, "metadata": { "description": "duplicate filter: exact, hash or cosine" } },
+                      "threshold": { "type": "float32", "nullable": true, "metadata": { "description": "of the duplicate filter" } },
+                      "hash_size": { "type": "int32", "nullable": true, "metadata": { "description": "of the hash duplicate filter" } },
+                      "per_class": { "type": "boolean", "nullable": true, "metadata": { "description": "dedupe: only images of the same class counted as duplicates" } },
+                      "split": { "type": "string", "nullable": true, "metadata": { "description": "remove_leakage: split the images were removed from" } },
+                      "description": { "type": "string", "nullable": true, "metadata": { "description": "filter" } },
+                      "mapping": { "values": { "type": "string" }, "nullable": true, "metadata": { "description": "relabel: old label -> new label" } },
+                      "other": { "type": "string", "nullable": true, "metadata": { "description": "merge: name of the merged dataset" } },
+                      "removed": { "type": "uint32", "nullable": true, "metadata": { "description": "number of images removed" } }
+                    }
+                  }
+                },
+                "history": { "elements": { "ref": "CNNDatasetOperation" } }
+              }
+            },
+            "counts": {
+              "values": { "values": { "type": "uint32" } },
+              "metadata": { "description": "image count per split (train/val/test) and class" }
+            }
+          }
+        },
+        "history": {
+          "values": { "elements": { "type": "float32" } },
+          "metadata": { "description": "per-epoch training metrics, e.g. loss, val_accuracy" }
+        }
+      },
+      "metadata": {
+        "extends": "BasePacket",
+        "description": "Full metadata of the CNN classifier used in the camera module, including the training config, split and history",
+        "kotlinDecoder": "decodeCNNClassifierMetadata",
+        "cppBody": [
+          "bool operator==(const CNNClassifierMetadata& rhs) {",
+          "    return this->name == rhs.name;",
+          "}"
+        ]
       }
     }
   }

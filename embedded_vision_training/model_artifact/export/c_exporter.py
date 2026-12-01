@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from model_artifact.artifact import ModelArtifact
-from model_artifact.export.cpp_metadata import CppMetadata
+from model_artifact.export.cpp_metadata import DEFAULT_PACKET_SCHEMA, CppMetadata
 from model_artifact.export.tflm import OpResolverCatalog
 from model_artifact.metadata import ModelMetadata
 from model_artifact.tflite import TFLiteModel
@@ -13,20 +13,22 @@ class CExporter:
     """
     Writes a .tflite model and its labels as C array (<out>.h / <out>.cc) for the vision_controller,
     together with a tflite::MicroMutableOpResolver registering exactly the ops the model uses
-    metadata: if given, also written to the header as constexpr model::kMetadata (see cpp_metadata.py)
+    metadata: if given, also written as model::kMetadata, a CNNClassifierMetadata packet (see cpp_metadata.py)
+    packet_schema: packets.jtd.json defining CNNClassifierMetadata, only used with metadata
     """
 
     def __init__(self, model: TFLiteModel, labels: list[str], catalog: OpResolverCatalog,
-                 metadata: ModelMetadata | None = None):
+                 metadata: ModelMetadata | None = None, packet_schema: Path = DEFAULT_PACKET_SCHEMA):
         self.model = model
         self.labels = labels
         self.ops = catalog.resolve(model.operator_codes())
-        self.metadata = CppMetadata(metadata) if metadata is not None else None
+        self.metadata = CppMetadata(metadata, packet_schema) if metadata is not None else None
 
     @classmethod
-    def from_artifact(cls, artifact: ModelArtifact, catalog: OpResolverCatalog) -> CExporter:
+    def from_artifact(cls, artifact: ModelArtifact, catalog: OpResolverCatalog,
+                      packet_schema: Path = DEFAULT_PACKET_SCHEMA) -> CExporter:
         metadata = artifact.metadata()
-        return cls(artifact.tflite(), metadata.labels, catalog, metadata)
+        return cls(artifact.tflite(), metadata.labels, catalog, metadata, packet_schema)
 
     def header(self) -> str:
         return (
@@ -61,6 +63,7 @@ class CExporter:
             + "".join(f"    if (TfLiteStatus status = resolver.{method}(); status != kTfLiteOk) return status;\n"
                       for _, method in self.ops)
             + "    return kTfLiteOk;\n}\n"
+            + (self.metadata.source() if self.metadata else "")
         )
 
     def write(self, output_base: Path) -> tuple[Path, Path]:

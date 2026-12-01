@@ -248,14 +248,34 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="fix clion idf imports">
-      <change afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Components/RouteSettingsView.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Localizable.xcstrings" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Localizable.xcstrings" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/AreaView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/AreaView.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/sharedLogic/src/androidHostTest/kotlin/de/universegame/auto_flight/app/PacketParserAndroidHostTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/src/androidHostTest/kotlin/de/universegame/auto_flight/app/PacketParserAndroidHostTest.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/sharedLogic/src/commonMain/kotlin/de/universegame/auto_flight/app/Models.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/src/commonMain/kotlin/de/universegame/auto_flight/app/Models.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/sharedLogic/src/commonTest/kotlin/de/universegame/auto_flight/app/wire/FrontendPacketsTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/src/commonTest/kotlin/de/universegame/auto_flight/app/wire/FrontendPacketsTest.kt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../embedded_vision_training/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../embedded_vision_training/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../embedded_vision_training/model_artifact/export/__main__.py" beforeDir="false" afterPath="$PROJECT_DIR$/../embedded_vision_training/model_artifact/export/__main__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../embedded_vision_training/model_artifact/export/c_exporter.py" beforeDir="false" afterPath="$PROJECT_DIR$/../embedded_vision_training/model_artifact/export/c_exporter.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../embedded_vision_training/model_artifact/export/cpp_metadata.py" beforeDir="false" afterPath="$PROJECT_DIR$/../embedded_vision_training/model_artifact/export/cpp_metadata.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../embedded_vision_training/tests/test_model_artifact.py" beforeDir="false" afterPath="$PROJECT_DIR$/../embedded_vision_training/tests/test_model_artifact.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/camera_com_master/CameraComMaster.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/camera_com_master/CameraComMaster.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/camera_com_master/CameraComMaster_esp.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/camera_com_master/CameraComMaster_esp.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/camera_com_master/CameraComMaster_native.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/camera_com_master/CameraComMaster_native.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sdkconfig" beforeDir="false" afterPath="$PROJECT_DIR$/sdkconfig" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sdkconfig.default" beforeDir="false" afterPath="$PROJECT_DIR$/sdkconfig.default" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sdkconfig.flight_controller" beforeDir="false" afterPath="$PROJECT_DIR$/sdkconfig.flight_controller" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/cam_com/CameraCommunication.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/cam_com/CameraCommunication.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/cam_com/CameraCommunication_esp.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/cam_com/CameraCommunication_esp.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/PacketCodec.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/PacketCodec.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/gen_packets.py" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/gen_packets.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_data/FlightStorage.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_data/FlightStorage.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_data/PlaneVariables.inc" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_data/PlaneVariables.inc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../vision_controller/components/cnn/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/components/cnn/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../vision_controller/components/cnn/CNN.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/components/cnn/CNN.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../vision_controller/components/cnn/CNN.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/components/cnn/CNN.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../vision_controller/components/scanner_controller/ScannerController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/components/scanner_controller/ScannerController.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../vision_controller/components/scanner_controller/ScannerController.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/components/scanner_controller/ScannerController.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../vision_controller/components/scanner_controller/scanner_i2c_manager.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/components/scanner_controller/scanner_i2c_manager.cpp" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -433,61 +453,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0081022668656718" />
-      <entry key="MS500" value="1.605524557913879" />
-      <entry key="S2" value="3.9128070510766304" />
-      <entry key="S5" value="5.765621124843976" />
-      <entry key="S10" value="6.741365920130449" />
-      <entry key="S30" value="7.543637915179244" />
-      <entry key="S60" value="7.766829621987483" />
-      <entry key="M2" value="7.882136298671159" />
-      <entry key="M5" value="7.9525435902369095" />
-      <entry key="M10" value="7.97622320293303" />
-      <entry key="M15" value="7.984531913712564" />
-      <entry key="M30" value="8.082522012703317" />
-      <entry key="H1" value="11.255768526224458" />
-      <entry key="H2" value="39.807129519204885" />
-      <entry key="H4" value="122.71575263830941" />
-      <entry key="D1" value="380.3730207274462" />
-      <entry key="W1" value="1514.6985653160089" />
+      <entry key="MS100" value="3.337085260144359E-31" />
+      <entry key="MS500" value="1.397377124968162E-6" />
+      <entry key="S2" value="0.059888081869453144" />
+      <entry key="S5" value="0.8173525493549252" />
+      <entry key="S10" value="2.805372265879882" />
+      <entry key="S30" value="7.247509841708607" />
+      <entry key="S60" value="9.35555394738431" />
+      <entry key="M2" value="10.788666839524447" />
+      <entry key="M5" value="12.074830840171863" />
+      <entry key="M10" value="13.237365590221554" />
+      <entry key="M15" value="14.308257539530267" />
+      <entry key="M30" value="18.574579479036416" />
+      <entry key="H1" value="27.526552706732307" />
+      <entry key="H2" value="38.05311738911223" />
+      <entry key="H4" value="49.68279805403606" />
+      <entry key="D1" value="260.9153354000093" />
+      <entry key="W1" value="1447.3137832285097" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="0.0" />
-      <entry key="S5" value="0.0" />
-      <entry key="S10" value="0.0" />
-      <entry key="S30" value="3.345404565451831E-176" />
-      <entry key="S60" value="3.1523827926091786E-88" />
-      <entry key="M2" value="3.0715067212682935E-44" />
-      <entry key="M5" value="7.60480698359815E-18" />
-      <entry key="M10" value="4.780132769525877E-9" />
-      <entry key="M15" value="4.133574987181967E-6" />
-      <entry key="M30" value="0.004519970335662758" />
-      <entry key="H1" value="0.33793741383236364" />
-      <entry key="H2" value="4.589518671826108" />
-      <entry key="H4" value="18.58129262557541" />
-      <entry key="D1" value="64.70518405952792" />
-      <entry key="W1" value="300.89084459792616" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0000520474492414" />
+      <entry key="S2" value="1.0983982936806709" />
+      <entry key="S5" value="1.6399581460717876" />
+      <entry key="S10" value="2.3398235629875592" />
+      <entry key="S30" value="3.2764432684616094" />
+      <entry key="S60" value="3.6109755414206326" />
+      <entry key="M2" value="3.7981207575607145" />
+      <entry key="M5" value="3.9174073246564665" />
+      <entry key="M10" value="3.9657234863396895" />
+      <entry key="M15" value="4.065196077390584" />
+      <entry key="M30" value="5.166575932135505" />
+      <entry key="H1" value="8.20066887054676" />
+      <entry key="H2" value="11.955406570895505" />
+      <entry key="H4" value="15.425967987213989" />
+      <entry key="D1" value="53.211925939134694" />
+      <entry key="W1" value="294.922424761563" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9345220925083244" />
-      <entry key="MS500" value="1.5838747257791241" />
-      <entry key="S2" value="3.899777886240247" />
-      <entry key="S5" value="5.758441662094203" />
-      <entry key="S10" value="6.737303070250767" />
-      <entry key="S30" value="7.542159076363646" />
-      <entry key="S60" value="7.766073214676661" />
-      <entry key="M2" value="7.881753732817302" />
-      <entry key="M5" value="7.952389501821362" />
-      <entry key="M10" value="7.976145985174859" />
-      <entry key="M15" value="7.984484512762429" />
-      <entry key="M30" value="8.08700952536776" />
-      <entry key="H1" value="11.593473609890996" />
-      <entry key="H2" value="44.39525157118568" />
-      <entry key="H4" value="141.29429254318237" />
-      <entry key="D1" value="445.07660445016614" />
-      <entry key="W1" value="1815.5881196023272" />
+      <entry key="MS100" value="5.969923230918302E-4" />
+      <entry key="MS500" value="0.22657528391584303" />
+      <entry key="S2" value="0.8011542272234983" />
+      <entry key="S5" value="2.152335277148189" />
+      <entry key="S10" value="4.87258577018355" />
+      <entry key="S30" value="10.370735924508491" />
+      <entry key="S60" value="12.874084629986612" />
+      <entry key="M2" value="14.530241992041894" />
+      <entry key="M5" value="15.963425243074166" />
+      <entry key="M10" value="17.186549464496068" />
+      <entry key="M15" value="18.361429521321366" />
+      <entry key="M30" value="23.732939444378882" />
+      <entry key="H1" value="35.72056179751396" />
+      <entry key="H2" value="50.003658853429215" />
+      <entry key="H4" value="65.10565282443348" />
+      <entry key="D1" value="314.12578060658205" />
+      <entry key="W1" value="1742.23493503589" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -539,6 +559,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "CMake Application.Monitor.executor": "Run",
     "CMake Application.Upload & Monitor.executor": "Run",
     "CMake Application.flash.executor": "Run",
     "CMake Application.monitor.executor": "Run",
@@ -605,6 +626,9 @@
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
       </method>
+    </configuration>
+    <configuration name="Monitor" type="CMakeRunConfiguration" factoryName="Application" PROGRAM_PARAMS="monitor" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="true" WORKING_DIR="file://$ProjectFileDir$" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="flight_controller.elf" CONFIG_NAME="Debug-ESP-IDF" RUN_PATH="$PROJECT_DIR$/scripts/idf.sh">
+      <method v="2" />
     </configuration>
     <configuration name="RadioLib" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="RadioLib" CONFIG_NAME="Debug-Native-Tests">
       <method v="2">
@@ -1722,6 +1746,7 @@
       <item itemvalue="CMake Application.__idf_oled_display" />
       <item itemvalue="CMake Application.__idf_qmc5883p_eil" />
       <item itemvalue="CMake Application.Upload &amp; Monitor" />
+      <item itemvalue="CMake Application.Monitor" />
       <item itemvalue="CMake Application.idf_component_device_id" />
       <item itemvalue="CMake Application.idf_component_flight_com" />
       <item itemvalue="CMake Application.__idf_flight_data" />
@@ -1934,52 +1959,59 @@
       </list>
     </recent_temporary>
   </component>
-  <component name="SelectedDebugProfileService">{
-  &quot;profileIdByStamp&quot;: [
+  <component name="SelectedDebugProfileService"><![CDATA[{
+  "profileIdByStamp": [
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Upload &amp; Monitor&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-ESP-IDF&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "CMake Application.Upload & Monitor",
+        "cmake": "CMakeBuildProfile:Debug-ESP-IDF"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.flight_controller_test&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Google Test.flight_controller_test",
+        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.Visualisation Tests&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "CMake Application.Monitor",
+        "cmake": "CMakeBuildProfile:Debug-ESP-IDF"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.Visualise Corners&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Google Test.Visualisation Tests",
+        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Python.Visualise Corners"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Upload &amp; Monitor&quot;,
-        &quot;cmake&quot;: null
+      "first": {
+        "##RUN_CONFIGURATION##": "Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners",
+        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+    },
+    {
+      "first": {
+        "##RUN_CONFIGURATION##": "CMake Application.Upload & Monitor",
+        "cmake": null
+      },
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     }
   ],
-  &quot;modificationCount&quot;: 65
-}</component>
+  "modificationCount": 67
+}]]></component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
       <changelist id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="" />

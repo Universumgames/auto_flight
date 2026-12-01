@@ -54,6 +54,12 @@ void FlightControllerClass::init() {
 
     GPS_Reader.begin();
     MotorComMaster.init();
+    CameraComMaster.init();
+    if (auto metadata = CameraComMaster.getCNNClassifierMetadata()) {
+        FlightStorage.updateCNNClassifierMetadata(*metadata);
+    } else {
+        ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Could not read the classifier metadata from the camera controller");
+    }
     Magnetometer.begin();
     Gyroscope.begin();
     Barometer.begin();
@@ -358,8 +364,10 @@ std::optional<CoveredQuadrilateral> FlightControllerClass::checkArea(float heigh
         ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Camera scan result is ready");
         auto result = CameraComMaster.getScanResult();
         if (result.has_value()) {
-            ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Received scan result from camera: id=%d confidence=%.2f",
-                     result->resultId, result->confidence);
+            auto hasMetadata = FlightStorage.getCNNClassifierMetadata().name.empty() == false;
+            const auto label = hasMetadata ? FlightStorage.getCNNClassifierMetadata().labels[result->resultId] : "Unknown";
+            ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Received scan result from camera: id=%d label=%s confidence=%.2f",
+                     result->resultId, label.c_str(), result->confidence);
             return CoveredQuadrilateral{
                 std::vector(std::begin(result->area), std::end(result->area))
             };

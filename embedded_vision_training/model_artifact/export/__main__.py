@@ -8,6 +8,7 @@ from pathlib import Path
 
 from model_artifact.artifact import ModelArtifact
 from model_artifact.export.c_exporter import CExporter
+from model_artifact.export.cpp_metadata import DEFAULT_PACKET_SCHEMA
 from model_artifact.export.tflm import OpResolverCatalog
 
 
@@ -19,10 +20,14 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="output base path, writes <out>.h and <out>.cc")
     parser.add_argument("--tflm-dir", type=Path, required=True,
                         help="esp-tflite-micro component dir the firmware is built against")
+    parser.add_argument("--packet-schema", type=Path, default=DEFAULT_PACKET_SCHEMA,
+                        help="flight_com packets.jtd.json defining CNNClassifierMetadata, the type of model::kMetadata "
+                             f"(default: {DEFAULT_PACKET_SCHEMA})")
     args = parser.parse_args()
 
     artifact = ModelArtifact.from_path(args.model)
-    CExporter.from_artifact(artifact, OpResolverCatalog.from_tflm_dir(args.tflm_dir)).write(args.out)
+    catalog = OpResolverCatalog.from_tflm_dir(args.tflm_dir)
+    CExporter.from_artifact(artifact, catalog, args.packet_schema).write(args.out)
 
 
 if __name__ == "__main__":

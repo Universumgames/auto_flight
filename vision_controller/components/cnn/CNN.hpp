@@ -43,7 +43,10 @@ private:
 public:
     esp_err_t init();
 
-    std::string getFullMetadata();
+    /**
+     * The full metadata of the embedded model (model::kMetadata), stamped with the current time
+     */
+    CNNClassifierMetadata getFullMetadata() const;
 
     /**
      * Classify a camera frame: decode it if it is a JPEG, center crop it to a square, resize it to the model input
