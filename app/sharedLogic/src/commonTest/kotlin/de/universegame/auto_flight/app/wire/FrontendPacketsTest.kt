@@ -70,6 +70,7 @@ class FrontendPacketsTest {
             gps = ConnectionState.CONNECTED,
             barometer = ConnectionState.CONNECTING,
             motorControl = ConnectionState.CONNECTED,
+            camera = ConnectionState.CONNECTED,
             magnetometer = ConnectionState.CONNECTED,
             accelerometer = ConnectionState.CONNECTING,
             battery = ConnectionState.CONNECTED,
