@@ -133,7 +133,9 @@ void Flight_Communication::sendFlightData(FlightState state, size_t nextWaypoint
 }
 
 void Flight_Communication::sendCNNClassifierMetadata() {
-    const auto metadata = FlightStorage.getCNNClassifierMetadata();
+    auto metadata = FlightStorage.getCNNClassifierMetadata();
+    metadata.timestamp = GPS_Reader.getGPSLatestTime();
+    metadata.id = DeviceId::get32();
     sendPacket(metadata);
 }
 #endif

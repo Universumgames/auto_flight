@@ -247,15 +247,20 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="update I2C camera communication, add cnn metadata to serializable">
+    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="add camera connection state">
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Models/PlaneInfo.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Models/PlaneInfo.swift" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/BluetoothManager.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/BluetoothManager.swift" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/AreaView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/AreaView.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/FlightView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/FlightView.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/RouteView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/RouteView.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/PacketParsing.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/PacketParsing.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/BaseSelectionView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/BaseSelectionView.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/PlaneSelectionView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/PlaneSelectionView.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../base_station/sdkconfig" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/sdkconfig" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sdkconfig" beforeDir="false" afterPath="$PROJECT_DIR$/sdkconfig" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/gen_packets.py" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/gen_packets.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/lora_com/Kconfig" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/lora_com/Kconfig" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/lora_com/LoRa_Communication.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/lora_com/LoRa_Communication.cpp" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -415,6 +420,7 @@
     <setting file="file://$PROJECT_DIR$/shared_components/magnetometer/Magnetometer.hpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../shared_components/duruofu__qmc5883p/qmc5883p.c" root0="FORCE_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/cam_com/CameraCommunication.hpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/flight_com/Flight_Communication.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/flight_com/Flight_Communication.hpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/flight_data/FlightStorage.hpp" root0="SKIP_HIGHLIGHTING" />
   </component>
@@ -424,61 +430,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="0.00369553768252186" />
-      <entry key="MS500" value="0.32623873692223937" />
-      <entry key="S2" value="0.7557704151543593" />
-      <entry key="S5" value="0.9042110213480934" />
-      <entry key="S10" value="1.0464193339518164" />
-      <entry key="S30" value="1.447030315494089" />
-      <entry key="S60" value="1.6730036307558376" />
-      <entry key="M2" value="1.8213549319147624" />
-      <entry key="M5" value="1.9245259876290675" />
-      <entry key="M10" value="1.961559138843997" />
-      <entry key="M15" value="1.9742136826900207" />
-      <entry key="M30" value="1.9870266553239668" />
-      <entry key="H1" value="1.9949415923691027" />
-      <entry key="H2" value="2.3595334296689376" />
-      <entry key="H4" value="8.246887385110114" />
-      <entry key="D1" value="195.37787787112185" />
-      <entry key="W1" value="1399.8105084425952" />
+      <entry key="MS100" value="1.5742947836273239E-18" />
+      <entry key="MS500" value="2.7505352390472395E-4" />
+      <entry key="S2" value="0.12985410046597323" />
+      <entry key="S5" value="0.5053794529171015" />
+      <entry key="S10" value="0.9184213365249967" />
+      <entry key="S30" value="1.506184792786041" />
+      <entry key="S60" value="1.730140502467781" />
+      <entry key="M2" value="1.8587055133091388" />
+      <entry key="M5" value="1.9418665864201858" />
+      <entry key="M10" value="1.9715994013402864" />
+      <entry key="M15" value="1.9925403495628609" />
+      <entry key="M30" value="2.1657427217530354" />
+      <entry key="H1" value="2.972307921960815" />
+      <entry key="H2" value="5.058436574474042" />
+      <entry key="H4" value="10.318303226487279" />
+      <entry key="D1" value="179.88703046414025" />
+      <entry key="W1" value="1382.9058200717557" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0" />
-      <entry key="S30" value="1.0" />
-      <entry key="S60" value="1.0" />
-      <entry key="M2" value="1.0" />
-      <entry key="M5" value="1.0" />
-      <entry key="M10" value="1.0" />
-      <entry key="M15" value="1.0" />
-      <entry key="M30" value="1.0000000029164366" />
-      <entry key="H1" value="1.0001903295952166" />
-      <entry key="H2" value="1.060384489351379" />
-      <entry key="H4" value="2.1818631641551867" />
-      <entry key="D1" value="36.72587587991882" />
-      <entry key="W1" value="280.40954549587383" />
+      <entry key="MS100" value="1.0000000000325173" />
+      <entry key="MS500" value="1.008003695959927" />
+      <entry key="S2" value="1.3638254193902808" />
+      <entry key="S5" value="2.042113733478006" />
+      <entry key="S10" value="2.8567159368418245" />
+      <entry key="S30" value="4.6504324522211995" />
+      <entry key="S60" value="5.610156828604123" />
+      <entry key="M2" value="6.23945142000539" />
+      <entry key="M5" value="6.678192820862632" />
+      <entry key="M10" value="6.835996342272038" />
+      <entry key="M15" value="6.8899636354672635" />
+      <entry key="M30" value="6.94581927683825" />
+      <entry key="H1" value="7.006763548418475" />
+      <entry key="H2" value="7.183141015698733" />
+      <entry key="H4" value="7.933597064273704" />
+      <entry key="D1" value="38.91900649640962" />
+      <entry key="W1" value="281.84733554297594" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.004101059355179854" />
-      <entry key="MS500" value="0.3901290493069712" />
-      <entry key="S2" value="1.248402356538034" />
-      <entry key="S5" value="1.6570011234625657" />
-      <entry key="S10" value="1.9138472474231352" />
-      <entry key="S30" value="2.4005528729496874" />
-      <entry key="S60" value="2.649440782668428" />
-      <entry key="M2" value="2.809487767289718" />
-      <entry key="M5" value="2.9197578152329533" />
-      <entry key="M10" value="2.9591714345615823" />
-      <entry key="M15" value="2.972621070610261" />
-      <entry key="M30" value="2.986229946259005" />
-      <entry key="H1" value="2.9947333436100014" />
-      <entry key="H2" value="3.419697608622348" />
-      <entry key="H4" value="10.428437186728464" />
-      <entry key="D1" value="232.10276615254313" />
-      <entry key="W1" value="1680.2188516888173" />
+      <entry key="MS100" value="3.9017007217622045E-11" />
+      <entry key="MS500" value="0.010702334816092642" />
+      <entry key="S2" value="0.6464450213483373" />
+      <entry key="S5" value="1.9573205533777605" />
+      <entry key="S10" value="3.366447890282929" />
+      <entry key="S30" value="5.949212136305148" />
+      <entry key="S60" value="7.2183758220484195" />
+      <entry key="M2" value="8.031275335751014" />
+      <entry key="M5" value="8.591661666704898" />
+      <entry key="M10" value="8.793101441026238" />
+      <entry key="M15" value="8.872773367207829" />
+      <entry key="M30" value="9.106658127867" />
+      <entry key="H1" value="9.97658670111798" />
+      <entry key="H2" value="12.240283722600026" />
+      <entry key="H4" value="18.25112802091075" />
+      <entry key="D1" value="218.80506961621458" />
+      <entry key="W1" value="1664.751961549477" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -586,7 +592,7 @@
       <recent name="$PROJECT_DIR$/components" />
     </key>
   </component>
-  <component name="RunManager" selected="CMake Application.Monitor">
+  <component name="RunManager" selected="CMake Application.Upload &amp; Monitor">
     <configuration default="true" type="CLionExternalRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
       <method v="2">
         <option name="CLION.EXTERNAL.BUILD" enabled="true" />
@@ -2160,7 +2166,6 @@
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/spiffs/spiffs" />
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/unity/unity" />
     </ignored-roots>
-    <MESSAGE value="add a data request packet" />
     <MESSAGE value="update lora coms &quot;isDuplicateFragment&quot; to account for device restarts and messageId resets" />
     <MESSAGE value="generate packets for communication from jtd" />
     <MESSAGE value="update route metadata and update android placeholder to use cbor" />
@@ -2185,7 +2190,8 @@
     <MESSAGE value="fix clion project name" />
     <MESSAGE value="fix clion idf imports" />
     <MESSAGE value="update I2C camera communication, add cnn metadata to serializable" />
-    <option name="LAST_COMMIT_MESSAGE" value="update I2C camera communication, add cnn metadata to serializable" />
+    <MESSAGE value="add camera connection state" />
+    <option name="LAST_COMMIT_MESSAGE" value="add camera connection state" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

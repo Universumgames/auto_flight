@@ -64,6 +64,9 @@ struct PlaneSelectionView: View {
         ) {
             pair in
             ConnectionItemList(item: pair.value.connectionItem, collapsable: true) { collapsed in
+                if !collapsed, let classifier = pair.value.cnnClassifierInfo{
+                    Text(classifier.name)
+                }
                 WizardProgressBar(
                     wizardStep: ConfigurationState.Companion.shared
                         .fromFlightState(flightState: pair.value.flightState))
@@ -76,6 +79,11 @@ struct PlaneSelectionView: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(!appState.totalIsConnected)
                     .padding(.top, 8)
+                }
+            }
+            .onAppear {
+                if pair.value.cnnClassifierInfo == nil {
+                    connectionManager.requestCNNMetadata(pair.value.id)
                 }
             }
         }

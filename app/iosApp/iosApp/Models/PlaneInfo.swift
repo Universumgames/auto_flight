@@ -52,6 +52,8 @@ final class PlaneInfo {
     /// center its map on it while waiting for the base station's planned route.
     var area: AreaData?
     var nextRouteWaypoint: Coordinate?
+    
+    var cnnClassifierInfo: wire.CNNClassifierMetadata? = nil
 
     var wizardStep: [ConfigurationState] = []
 

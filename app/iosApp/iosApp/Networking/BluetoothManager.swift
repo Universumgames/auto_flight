@@ -20,25 +20,74 @@ enum BluetoothError: Error {
 /// range simply stops advertising, CoreBluetooth never tells us it's gone.
 private let baseStationStaleTimeout: TimeInterval = 5
 
-extension ConnectionManager: CBCentralManagerDelegate, CBPeripheralDelegate {
+/// BLE transport to the base station: scanning, connecting, GATT discovery and the
+/// application-level fragmentation (`BLEFragmentFraming` / `FragmentReassemblyBuffer`).
+/// Knows nothing about `wire` packets or `AppState` — complete, reassembled messages are
+/// handed to `onMessage`, link changes to `onLinkStateChange`. Owned by `ConnectionManager`.
+///
+/// The central manager's delegate queue is `.main`, so every delegate callback runs on the
+/// main thread and is handled synchronously via `MainActor.assumeIsolated`, which keeps
+/// fragments and write acks in arrival order.
+@MainActor
+@Observable
+final class BluetoothManager: NSObject {
+    enum LinkState {
+        case disconnected
+        case connecting
+        case connected
+    }
+
+    // MARK: Observable state
+
+    private(set) var bluetoothState: CBManagerState = .unknown
+    private(set) var discoveredBaseStations: [DiscoveredBaseStation] = []
+    private(set) var isScanning = false
+    private(set) var linkState: LinkState = .disconnected {
+        didSet {
+            if oldValue != linkState { onLinkStateChange?(linkState) }
+        }
+    }
+
+    // MARK: Callbacks (set by the owner)
+
+    /// Called with every complete (reassembled) message received on a characteristic.
+    @ObservationIgnored var onMessage: ((CharacteristicUUID, Data) -> Void)?
+    /// Called whenever `linkState` changes.
+    @ObservationIgnored var onLinkStateChange: ((LinkState) -> Void)?
+
+    // MARK: Private state
+
+    @ObservationIgnored private var centralManager: CBCentralManager?
+    @ObservationIgnored private var pendingStartScan = false
+    @ObservationIgnored private var staleBaseStationTimer: Timer?
+
+    /// The peripheral we want to be connected to; kept across link loss for auto-reconnect.
+    @ObservationIgnored private var targetPeripheral: CBPeripheral?
+    @ObservationIgnored private var shouldReconnect = false
+    @ObservationIgnored private var connectedPeripheral: CBPeripheral?
+    @ObservationIgnored private var discoveredCharacteristics: [CBUUID: CBCharacteristic] = [:]
+    /// Per-characteristic fragment reassembly state for notified values.
+    @ObservationIgnored private var reassemblyBuffers: [CBUUID: FragmentReassemblyBuffer] = [:]
+
+    /// Everyone waiting for the next complete message on a characteristic.
+    @ObservationIgnored private var readWaiters: [CBUUID: [CheckedContinuation<Data?, Never>]] = [:]
+    /// Pending write-with-response acks, FIFO — CoreBluetooth acknowledges writes in order.
+    @ObservationIgnored private var writeWaiters: [CBUUID: [CheckedContinuation<Void, Error>]] = [:]
+    /// Writers waiting for `peripheralIsReady(toSendWriteWithoutResponse:)`.
+    @ObservationIgnored private var writeReadyWaiters: [CheckedContinuation<Void, Never>] = []
+
     // MARK: - Scanning
 
-    func startBluetoothScan() {
-        if centralManager == nil {
-            centralManager = CBCentralManager(
-                delegate: self,
-                queue: .main,
-                options: [CBCentralManagerOptionShowPowerAlertKey: true]
-            )
-        }
-        guard let cm = centralManager, cm.state == .poweredOn else {
+    func startScan() {
+        let cm = ensureCentralManager()
+        guard cm.state == .poweredOn else {
             pendingStartScan = true
             return
         }
         beginScan()
     }
 
-    func stopBluetoothScan() {
+    func stopScan() {
         pendingStartScan = false
         isScanning = false
         centralManager?.stopScan()
@@ -46,28 +95,50 @@ extension ConnectionManager: CBCentralManagerDelegate, CBPeripheralDelegate {
         staleBaseStationTimer = nil
     }
 
+    // MARK: - Connection
+
+    func connect(_ peripheral: CBPeripheral) {
+        stopScan()
+        targetPeripheral = peripheral
+        shouldReconnect = true
+        linkState = .connecting
+        ensureCentralManager().connect(peripheral, options: nil)
+    }
+
+    func disconnect() {
+        shouldReconnect = false
+        if let peripheral = connectedPeripheral ?? targetPeripheral {
+            centralManager?.cancelPeripheralConnection(peripheral)
+        }
+        targetPeripheral = nil
+        handleLinkLost()
+    }
+
     // MARK: - Characteristic Operations
 
     /// Requests a fresh value for `char` and returns it once it arrives. Issues a plain
     /// GATT read purely as a "refresh now" signal — on this protocol reads carry no
     /// payload of their own anymore (see BluetoothManager::onSVCGattHandler /
-    /// requestOutOfCycleUpdate on the base station) — then waits for the next value
-    /// delivered on this characteristic via `awaitNextUpdate`. The read's own zero-length
-    /// ack response is silently dropped by `FragmentReassemblyBuffer` in
-    /// `didUpdateValueFor` below (too short to be a real fragment), so this resolves with
-    /// the notification the read triggered, not the ack.
-    internal func requestNotify(_ char: CharacteristicUUID) async -> Data? {
-        guard let characteristic = discoveredCharacteristics[char.uuid] else { return nil }
-        connectedPeripheral?.readValue(for: characteristic)
-        return await awaitNextUpdate(char)
+    /// requestOutOfCycleUpdate on the base station) — then waits for the next complete
+    /// message delivered on this characteristic. The read's own zero-length ack response
+    /// is silently dropped by `FragmentReassemblyBuffer` in `didUpdateValueFor` (too short
+    /// to be a real fragment), so this resolves with the notification the read triggered.
+    /// Returns nil if not connected or the link drops while waiting.
+    func requestRefresh(_ char: CharacteristicUUID) async -> Data? {
+        guard let characteristic = discoveredCharacteristics[char.uuid],
+              let peripheral = connectedPeripheral else { return nil }
+        return await withCheckedContinuation { continuation in
+            readWaiters[char.uuid, default: []].append(continuation)
+            peripheral.readValue(for: characteristic)
+        }
     }
 
     /// Write data to a characteristic, split into `BLEFragmentFraming`-framed chunks that
     /// fit the negotiated ATT MTU and reassembled server-side by `handleFragmentedWrite`
     /// (base_station/components/frontend_bluetooth/BluetoothManager.cpp) — mirroring the
-    /// fragmentation already used for notifications. Uses write-with-response when
-    /// available; otherwise write-without-response.
-    func writeCharacteristic(_ char: CharacteristicUUID, data: Data) async throws {
+    /// fragmentation already used for notifications. Uses write-without-response when the
+    /// characteristic supports it, otherwise write-with-response.
+    func write(_ char: CharacteristicUUID, data: Data) async throws {
         guard let characteristic = discoveredCharacteristics[char.uuid],
               let peripheral = connectedPeripheral else {
             throw BluetoothError.notConnected
@@ -93,223 +164,33 @@ extension ConnectionManager: CBCentralManagerDelegate, CBPeripheralDelegate {
     private func writeFragment(_ frame: Data, to characteristic: CBCharacteristic, type: CBCharacteristicWriteType) async throws {
         guard let peripheral = connectedPeripheral else { throw BluetoothError.notConnected }
         if type == .withoutResponse {
+            // Without this, CoreBluetooth silently drops writes once its send buffer is full.
+            while !peripheral.canSendWriteWithoutResponse {
+                await withCheckedContinuation { writeReadyWaiters.append($0) }
+                guard connectedPeripheral === peripheral else { throw BluetoothError.notConnected }
+            }
             peripheral.writeValue(frame, for: characteristic, type: .withoutResponse)
             return
         }
-        let result: Result<Void, Error> = await withCheckedContinuation { cont in
-            writeCompletions[characteristic.uuid] = { error in
-                if let error {
-                    cont.resume(returning: .failure(error))
-                } else {
-                    cont.resume(returning: .success(()))
-                }
-            }
+        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+            writeWaiters[characteristic.uuid, default: []].append(cont)
             peripheral.writeValue(frame, for: characteristic, type: .withResponse)
-        }
-        try result.get()
-    }
-
-    /// Subscribe to characteristic notifications. The handler is called on the main actor for every update.
-    /// If called before the peripheral is connected, the subscription is applied automatically once characteristics are discovered.
-    func subscribe(to char: CharacteristicUUID, handler: @escaping @MainActor (Data) -> Void) {
-        notificationHandlers[char.uuid] = handler
-        guard let characteristic = discoveredCharacteristics[char.uuid],
-              let peripheral = connectedPeripheral,
-              !characteristic.isNotifying else {
-            print("Could not subscribe to \(char.uuid) — characteristic not found or already notifying.")
-            return
-        }
-        peripheral.setNotifyValue(true, for: characteristic)
-        print("Subscribed to \(char.uuid)")
-    }
-
-    func unsubscribe(from char: CharacteristicUUID) {
-        notificationHandlers.removeValue(forKey: char.uuid)
-        guard let characteristic = discoveredCharacteristics[char.uuid],
-              let peripheral = connectedPeripheral,
-              characteristic.isNotifying else { return }
-        peripheral.setNotifyValue(false, for: characteristic)
-    }
-
-    /// Enables notifications for a characteristic with no persistent handler — used for
-    /// characteristics only ever pulled on demand via `awaitNextUpdate(_:)`, which still
-    /// need their CCCD written so the base station's notifications reach us at all.
-    func enableNotifications(for char: CharacteristicUUID) {
-        guard let characteristic = discoveredCharacteristics[char.uuid],
-              let peripheral = connectedPeripheral,
-              !characteristic.isNotifying else { return }
-        peripheral.setNotifyValue(true, for: characteristic)
-    }
-
-    func clearSubscriptions() {
-        notificationHandlers.removeAll()
-        reassemblyBuffers.removeAll()
-    }
-
-    // MARK: - CBCentralManagerDelegate
-
-    /// Called on the main actor when the Bluetooth state changes. Updates the `bluetoothState` property and starts scanning if necessary.
-    public nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            self.bluetoothState = central.state
-            switch central.state {
-            case .poweredOn:
-                if self.pendingStartScan {
-                    self.pendingStartScan = false
-                    self.beginScan()
-                }
-            default:
-                self.isScanning = false
-                self.discoveredBaseStations = []
-                self.staleBaseStationTimer?.invalidate()
-                self.staleBaseStationTimer = nil
-            }
-        }
-    }
-
-    /// Called on the main actor when a peripheral is discovered. Adds it to the `discoveredBaseStations` array if not
-    /// already present, or fills in its build date if a later packet (e.g. the scan response) carries one we didn't
-    /// have yet. With `CBCentralManagerScanOptionAllowDuplicatesKey: true`, the primary advertisement and scan
-    /// response typically arrive as separate `didDiscover` calls rather than merged into one, so the manufacturer
-    /// data (build date) is not guaranteed to be present on the very first call for a peripheral.
-    public nonisolated func centralManager(
-        _ central: CBCentralManager,
-        didDiscover peripheral: CBPeripheral,
-        advertisementData: [String: Any],
-        rssi RSSI: NSNumber
-    ) {
-        let buildDate = parseBaseStationBuildDate(fromAdvertisementData: advertisementData)
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            if let index = self.discoveredBaseStations.firstIndex(where: { $0.peripheral.identifier == peripheral.identifier }) {
-                let resolvedBuildDate = self.discoveredBaseStations[index].buildDate ?? buildDate
-                self.discoveredBaseStations[index] = DiscoveredBaseStation(peripheral: peripheral, buildDate: resolvedBuildDate)
-                return
-            }
-            self.discoveredBaseStations.append(DiscoveredBaseStation(peripheral: peripheral, buildDate: buildDate))
-        }
-    }
-
-    /// Called on the main actor when a peripheral is connected. Sets the `connectedPeripheral` property, assigns the delegate, and starts service discovery.
-    public nonisolated func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            self.connectedPeripheral = peripheral
-            peripheral.delegate = self
-            peripheral.discoverServices([ServiceUUID])
-        }
-    }
-
-    /// Called on the main actor when a peripheral is disconnected. Clears the `connectedPeripheral` property and resets the connection state. If `shouldReconnect` is true, attempts to reconnect to the peripheral.
-    public nonisolated func centralManager(
-        _ central: CBCentralManager,
-        didDisconnectPeripheral peripheral: CBPeripheral,
-        error: Error?
-    ) {
-        Task { @MainActor [weak self] in
-            self?.handleDisconnect(from: peripheral)
-        }
-    }
-
-    /// Called on the main actor when a connection attempt fails
-    public nonisolated func centralManager(
-        _ central: CBCentralManager,
-        didFailToConnect peripheral: CBPeripheral,
-        error: Error?
-    ) {
-        Task { @MainActor [weak self] in
-            self?.state.connectionStateBaseStation = .DISCONNECTED
-        }
-    }
-
-    // MARK: - CBPeripheralDelegate
-
-    /// Called on the main actor when services are discovered. If the expected service is found, starts characteristic discovery for that service.
-    public nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
-        Task { @MainActor in
-            guard error == nil,
-                  let service = peripheral.services?.first(where: { $0.uuid == ServiceUUID }) else { return }
-            peripheral.discoverCharacteristics(CharacteristicUUID.allCases.map(\.uuid), for: service)
-        }
-    }
-
-    /// Called on the main actor when characteristics are discovered for a service. Updates the `discoveredCharacteristics` dictionary and applies any pending subscriptions.
-    public nonisolated func peripheral(
-        _ peripheral: CBPeripheral,
-        didDiscoverCharacteristicsFor service: CBService,
-        error: Error?
-    ) {
-        Task { @MainActor [weak self] in
-            guard let self, error == nil else { return }
-            for char in service.characteristics ?? [] {
-                self.discoveredCharacteristics[char.uuid] = char
-            }
-            self.state.connectionStateBaseStation = .CONNECTED
-            // Apply any subscriptions that were registered before connection
-            for (uuid, _) in self.notificationHandlers {
-                if let char = self.discoveredCharacteristics[uuid], !char.isNotifying {
-                    peripheral.setNotifyValue(true, for: char)
-                }
-            }
-            afterFullyConnected(service: service)
-        }
-    }
-
-    public nonisolated func peripheral(
-        _ peripheral: CBPeripheral,
-        didUpdateValueFor characteristic: CBCharacteristic,
-        error: Error?
-    ) {
-        // Copy the value now: CoreBluetooth overwrites `characteristic.value` with every new
-        // notification, so reading it later (e.g. in a Task) can pick up a later fragment,
-        // duplicating it while losing others. The delegate queue is .main (see
-        // startBluetoothScan), so we can stay on the main actor synchronously, which also
-        // keeps fragments in arrival order.
-        let uuid = characteristic.uuid
-        let value = characteristic.value
-        MainActor.assumeIsolated {
-            guard error == nil, let raw = value else {
-                if let completion = self.readCompletions.removeValue(forKey: uuid) {
-                    completion(nil)
-                }
-                return
-            }
-
-            // Plain GATT reads carry no data of their own on this protocol anymore (see
-            // BluetoothManager::onSVCGattHandler on the base station) - every delivery
-            // through this method, read response or notification, is a fragment.
-            var buffer = self.reassemblyBuffers[uuid] ?? FragmentReassemblyBuffer()
-            let complete = buffer.ingest(raw)
-            self.reassemblyBuffers[uuid] = buffer
-            guard let complete else { return }
-
-            //print("Received notification from \(uuid)")
-            // Satisfy a pending awaitNextUpdate(_:), if any.
-            if let completion = self.readCompletions.removeValue(forKey: uuid) {
-                completion(complete)
-            }
-            // Forward to notification subscriber
-            if let handler = self.notificationHandlers[uuid] {
-                handler(complete)
-            }
-        }
-    }
-
-    public nonisolated func peripheral(
-        _ peripheral: CBPeripheral,
-        didWriteValueFor characteristic: CBCharacteristic,
-        error: Error?
-    ) {
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            if let completion = self.writeCompletions.removeValue(forKey: characteristic.uuid) {
-                completion(error)
-            }
         }
     }
 
     // MARK: - Private
+
+    @discardableResult
+    private func ensureCentralManager() -> CBCentralManager {
+        if let centralManager { return centralManager }
+        let cm = CBCentralManager(
+            delegate: self,
+            queue: .main,
+            options: [CBCentralManagerOptionShowPowerAlertKey: true]
+        )
+        centralManager = cm
+        return cm
+    }
 
     private func beginScan() {
         discoveredBaseStations = []
@@ -332,5 +213,197 @@ extension ConnectionManager: CBCentralManagerDelegate, CBPeripheralDelegate {
     private func pruneStaleBaseStations() {
         let cutoff = Date().addingTimeInterval(-baseStationStaleTimeout)
         discoveredBaseStations.removeAll { $0.lastSeen < cutoff }
+    }
+
+    /// Resets all per-connection state and resumes every pending waiter so no caller hangs.
+    private func handleLinkLost() {
+        connectedPeripheral = nil
+        discoveredCharacteristics = [:]
+        reassemblyBuffers = [:]
+
+        let reads = readWaiters
+        let writes = writeWaiters
+        let ready = writeReadyWaiters
+        readWaiters = [:]
+        writeWaiters = [:]
+        writeReadyWaiters = []
+        reads.values.joined().forEach { $0.resume(returning: nil) }
+        writes.values.joined().forEach { $0.resume(throwing: BluetoothError.notConnected) }
+        ready.forEach { $0.resume() }
+
+        linkState = .disconnected
+    }
+
+    private func reconnectIfWanted() {
+        guard shouldReconnect, let peripheral = targetPeripheral,
+              let cm = centralManager, cm.state == .poweredOn else { return }
+        // CoreBluetooth retries in the background until cancelPeripheralConnection is called.
+        cm.connect(peripheral, options: nil)
+    }
+}
+
+// MARK: - CBCentralManagerDelegate
+
+extension BluetoothManager: CBCentralManagerDelegate {
+    nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        let newState = central.state
+        MainActor.assumeIsolated {
+            self.bluetoothState = newState
+            switch newState {
+            case .poweredOn:
+                if self.pendingStartScan {
+                    self.pendingStartScan = false
+                    self.beginScan()
+                }
+                self.reconnectIfWanted()
+            default:
+                self.isScanning = false
+                self.discoveredBaseStations = []
+                self.staleBaseStationTimer?.invalidate()
+                self.staleBaseStationTimer = nil
+                // Connections are torn down without a didDisconnect callback when the radio goes off.
+                if self.connectedPeripheral != nil || self.linkState != .disconnected {
+                    self.handleLinkLost()
+                }
+            }
+        }
+    }
+
+    /// Adds the peripheral to `discoveredBaseStations` if not already present, or refreshes it
+    /// (and fills in its build date if a later packet, e.g. the scan response, carries one we
+    /// didn't have yet). With `CBCentralManagerScanOptionAllowDuplicatesKey: true`, the primary
+    /// advertisement and scan response typically arrive as separate `didDiscover` calls, so the
+    /// manufacturer data (build date) is not guaranteed to be present on the very first call.
+    nonisolated func centralManager(
+        _ central: CBCentralManager,
+        didDiscover peripheral: CBPeripheral,
+        advertisementData: [String: Any],
+        rssi RSSI: NSNumber
+    ) {
+        let buildDate = parseBaseStationBuildDate(fromAdvertisementData: advertisementData)
+        MainActor.assumeIsolated {
+            if let index = self.discoveredBaseStations.firstIndex(where: { $0.peripheral.identifier == peripheral.identifier }) {
+                let resolvedBuildDate = self.discoveredBaseStations[index].buildDate ?? buildDate
+                self.discoveredBaseStations[index] = DiscoveredBaseStation(peripheral: peripheral, buildDate: resolvedBuildDate)
+                return
+            }
+            self.discoveredBaseStations.append(DiscoveredBaseStation(peripheral: peripheral, buildDate: buildDate))
+        }
+    }
+
+    nonisolated func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        MainActor.assumeIsolated {
+            self.connectedPeripheral = peripheral
+            peripheral.delegate = self
+            peripheral.discoverServices([ServiceUUID])
+        }
+    }
+
+    nonisolated func centralManager(
+        _ central: CBCentralManager,
+        didDisconnectPeripheral peripheral: CBPeripheral,
+        error: Error?
+    ) {
+        MainActor.assumeIsolated {
+            self.handleLinkLost()
+            self.reconnectIfWanted()
+        }
+    }
+
+    nonisolated func centralManager(
+        _ central: CBCentralManager,
+        didFailToConnect peripheral: CBPeripheral,
+        error: Error?
+    ) {
+        MainActor.assumeIsolated {
+            self.handleLinkLost()
+        }
+    }
+}
+
+// MARK: - CBPeripheralDelegate
+
+extension BluetoothManager: CBPeripheralDelegate {
+    nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
+        MainActor.assumeIsolated {
+            guard error == nil,
+                  let service = peripheral.services?.first(where: { $0.uuid == ServiceUUID }) else { return }
+            peripheral.discoverCharacteristics(CharacteristicUUID.allCases.map(\.uuid), for: service)
+        }
+    }
+
+    /// Records the discovered characteristics, enables notifications on all of them (every
+    /// topic is delivered over the fragmented notify path) and marks the link as connected.
+    nonisolated func peripheral(
+        _ peripheral: CBPeripheral,
+        didDiscoverCharacteristicsFor service: CBService,
+        error: Error?
+    ) {
+        MainActor.assumeIsolated {
+            guard error == nil else { return }
+            for char in service.characteristics ?? [] {
+                self.discoveredCharacteristics[char.uuid] = char
+                if char.properties.contains(.notify) || char.properties.contains(.indicate), !char.isNotifying {
+                    peripheral.setNotifyValue(true, for: char)
+                }
+            }
+            self.linkState = .connected
+        }
+    }
+
+    nonisolated func peripheral(
+        _ peripheral: CBPeripheral,
+        didUpdateValueFor characteristic: CBCharacteristic,
+        error: Error?
+    ) {
+        // Copy the value now: CoreBluetooth overwrites `characteristic.value` with every new
+        // notification, so reading it later can pick up a later fragment.
+        let uuid = characteristic.uuid
+        let value = characteristic.value
+        MainActor.assumeIsolated {
+            guard error == nil, let raw = value else {
+                self.readWaiters.removeValue(forKey: uuid)?.forEach { $0.resume(returning: nil) }
+                return
+            }
+
+            // Plain GATT reads carry no data of their own on this protocol anymore (see
+            // BluetoothManager::onSVCGattHandler on the base station) - every delivery
+            // through this method, read response or notification, is a fragment.
+            var buffer = self.reassemblyBuffers[uuid] ?? FragmentReassemblyBuffer()
+            let complete = buffer.ingest(raw)
+            self.reassemblyBuffers[uuid] = buffer
+            guard let complete else { return }
+
+            self.readWaiters.removeValue(forKey: uuid)?.forEach { $0.resume(returning: complete) }
+            if let char = CharacteristicUUID.allCases.first(where: { $0.uuid == uuid }) {
+                self.onMessage?(char, complete)
+            }
+        }
+    }
+
+    nonisolated func peripheral(
+        _ peripheral: CBPeripheral,
+        didWriteValueFor characteristic: CBCharacteristic,
+        error: Error?
+    ) {
+        let uuid = characteristic.uuid
+        MainActor.assumeIsolated {
+            guard var queue = self.writeWaiters[uuid], !queue.isEmpty else { return }
+            let cont = queue.removeFirst()
+            self.writeWaiters[uuid] = queue.isEmpty ? nil : queue
+            if let error {
+                cont.resume(throwing: error)
+            } else {
+                cont.resume()
+            }
+        }
+    }
+
+    nonisolated func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral) {
+        MainActor.assumeIsolated {
+            let waiters = self.writeReadyWaiters
+            self.writeReadyWaiters = []
+            waiters.forEach { $0.resume() }
+        }
     }
 }

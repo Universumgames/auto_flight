@@ -761,6 +761,7 @@ def gen_kotlin(s: Schema) -> dict[str, str]:
 
     pub = kt_header(km, list(km.get("imports", [])) + [
         "kotlinx.serialization.ExperimentalSerializationApi",
+        "kotlinx.serialization.MissingFieldException",
         "kotlinx.serialization.cbor.Cbor",
         "kotlinx.serialization.decodeFromByteArray",
         "kotlinx.serialization.encodeToByteArray",

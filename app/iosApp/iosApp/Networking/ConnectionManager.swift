@@ -3,74 +3,64 @@ import Foundation
 @preconcurrency import SharedLogic
 import SwiftUI
 
-/// Native Swift counterpart to `sharedLogic`'s (Android-only) `KtorFlightRepository`.
-/// Talks to the base station with `URLSession` directly - see the module-level
-/// comment in `sharedLogic/build.gradle.kts` for why the Ktor implementation can't
-/// be shared with iOS. Mirrors the same websocket + heartbeat + REST behavior.
+/// Base-station protocol layer: decodes the packets `BluetoothManager` delivers, applies
+/// them to `AppState`, and offers request/response helpers (area submission, route
+/// confirmation, cached reads). All BLE transport concerns live in `BluetoothManager`.
 @MainActor
 @Observable
-final class ConnectionManager: NSObject {
+final class ConnectionManager {
     let state = AppState.shared
-    
-    private var shouldReconnect = false
-    private var reconnectTask: Task<Void, Never>?
-    internal var centralManager: CBCentralManager?
-    
-    // Bluetooth scanning state — updated by BluetoothManager extension
-    var bluetoothState: CBManagerState = .unknown
-    var discoveredBaseStations: [DiscoveredBaseStation] = []
-    var isScanning = false
-    internal var pendingStartScan = false
-    internal var staleBaseStationTimer: Timer?
-    
-    // Bluetooth connection state — updated by BluetoothManager extension
-    var connectedPeripheral: CBPeripheral?
-    internal var discoveredCharacteristics: [CBUUID: CBCharacteristic] = [:]
-    internal var readCompletions: [CBUUID: (Data?) -> Void] = [:]
-    internal var writeCompletions: [CBUUID: (Error?) -> Void] = [:]
-    internal var notificationHandlers: [CBUUID: (Data) -> Void] = [:]
-    /// Per-characteristic fragment reassembly state for notified values.
-    internal var reassemblyBuffers: [CBUUID: FragmentReassemblyBuffer] = [:]
-    
+    let bluetooth = BluetoothManager()
+
     internal struct WaitRequestKey: Hashable {
         let characteristic: CharacteristicUUID
         let sourceId: PlaneID
-        
-        static func == (lhs: WaitRequestKey, rhs: WaitRequestKey) -> Bool {
-            return lhs.characteristic == rhs.characteristic && lhs.sourceId == rhs.sourceId
+    }
+
+    /// Callers waiting for the next message on a characteristic from a specific plane.
+    @ObservationIgnored internal var waitingRequests: [WaitRequestKey: [(Data?) -> Void]] = [:]
+
+    init() {
+        bluetooth.onMessage = { [weak self] topic, data in
+            self?.onNotify(topic, data)
         }
-        
-        func hash(into hasher: inout Hasher) {
-            hasher.combine(characteristic)
-            hasher.combine(sourceId)
+        bluetooth.onLinkStateChange = { [weak self] linkState in
+            self?.onLinkStateChange(linkState)
         }
     }
-    
-    internal var waitingRequests: [WaitRequestKey: [(Data?) -> Void]] = [:]
-    
-    override init() {
-        super.init()
-    }
-    
+
     func tryConnectToPeripheral(_ peripheral: CBPeripheral) {
-        stopBluetoothScan()
-        shouldReconnect = true
-        state.connectionStateBaseStation = .CONNECTING
-        centralManager?.connect(peripheral, options: nil)
+        bluetooth.connect(peripheral)
     }
-    
-    func afterFullyConnected(service: CBService) {
-        for topic in CharacteristicUUID.allCases {
-            subscribe(to: topic, handler: { data in self.onNotify(topic, data) })
-        }
-        
-        CharacteristicUUID.allCases.forEach { uuid in
-            Task {
-                await requestNotify(uuid)
+
+    func disconnect() {
+        bluetooth.disconnect()
+    }
+
+    private func onLinkStateChange(_ linkState: BluetoothManager.LinkState) {
+        switch linkState {
+        case .connecting:
+            state.connectionStateBaseStation = .CONNECTING
+        case .connected:
+            state.connectionStateBaseStation = .CONNECTED
+            // Pull a fresh value for every topic so the UI fills in right away.
+            for char in CharacteristicUUID.allCases {
+                Task { _ = await bluetooth.requestRefresh(char) }
             }
+        case .disconnected:
+            state.connectionStateBaseStation = .DISCONNECTED
+            state.planes.values.forEach { $0.connectionState = .CONNECTING }
+            failAllWaitingRequests()
         }
     }
-    
+
+    /// Resumes every pending `waitingRequests` callback with nil so awaiting callers don't hang.
+    private func failAllWaitingRequests() {
+        let pending = waitingRequests
+        waitingRequests = [:]
+        pending.values.joined().forEach { $0(nil) }
+    }
+
     func onNotify(_ topic: CharacteristicUUID, _ data: Data) {
         switch topic {
             case .position:
@@ -94,7 +84,7 @@ final class ConnectionManager: NSObject {
             case .dataRequest:
                 print("data request unhandled")
             case .cnnClassifierMetadataBasic:
-                print("basic classifier metadata")
+                onBasicCNNClassifierMetadataData(data: data)
             case .cnnClassifierMetadata:
                 onCNNClassifierMetadataData(data: data)
         }
@@ -104,38 +94,12 @@ final class ConnectionManager: NSObject {
         print(
             "Received notification for topic \(topic) from source \(base.id) with timestamp \(base.timestamp)"
         )
-        // print(data.hexEncoded)
         let key = WaitRequestKey(characteristic: topic, sourceId: base.id)
-        let callbacks = waitingRequests[key]
-        waitingRequests[key] = []
-        print("Calling \(callbacks?.count ?? 0) waiting callbacks for \(key)")
-        callbacks?.forEach { callback in
-            callback(data)
-        }
+        guard let callbacks = waitingRequests.removeValue(forKey: key) else { return }
+        print("Calling \(callbacks.count) waiting callbacks for \(key)")
+        callbacks.forEach { $0(data) }
     }
-    
-    func disconnect() {
-        shouldReconnect = false
-        reconnectTask?.cancel()
-        if let peripheral = connectedPeripheral {
-            centralManager?.cancelPeripheralConnection(peripheral)
-        }
-        clearSubscriptions()
-        state.connectionStateBaseStation = .DISCONNECTED
-    }
-    
-    func handleDisconnect(from peripheral: CBPeripheral) {
-        connectedPeripheral = nil
-        discoveredCharacteristics = [:]
-        state.connectionStateBaseStation = .DISCONNECTED
-        state.planes.values.forEach { $0.connectionState = .CONNECTING }
-        
-        guard shouldReconnect else { return }
-        // CoreBluetooth retries in the background until cancelPeripheralConnection is called
-        clearSubscriptions()
-        centralManager?.connect(peripheral, options: nil)
-    }
-    
+
     // MARK: - Notifications
     
     private func onFrameConnectionUpdate(data: Data) {
@@ -190,21 +154,19 @@ final class ConnectionManager: NSObject {
         guard let packet = wire.FrontendPackets.shared.decodeCNNClassifierMetadata(
             hex: data.hexEncoded
         ) else { return }
-        // TODO: Handle the CNN classifier metadata packet appropriately
+        PacketParsing.applyCNNMetadataPacket(state, packet)
         print("CNN Metadata received: \(packet)")
     }
     
-    // MARK: - Manual fetching
-    
-    /// Waits for the next already-subscribed notification on `char` — every topic is
-    /// only ever served over the fragmented notify path now (see BluetoothManager.swift's
-    /// `didUpdateValueFor`), so this is the one way to pull a value on demand.
-    func awaitNextUpdate(_ char: CharacteristicUUID) async -> Data? {
-        guard discoveredCharacteristics[char.uuid] != nil else { return nil }
-        return await withCheckedContinuation { continuation in
-            readCompletions[char.uuid] = { continuation.resume(returning: $0) }
-        }
+    private func onBasicCNNClassifierMetadataData(data: Data) {
+        guard let packet = wire.FrontendPackets.shared.decodeBasicCNNClassifierMetadata(
+            hex: data.hexEncoded
+        ) else { return }
+        PacketParsing.applyBasicCNNMetadataPacket(state, packet)
+        print("Basic CNN Metadata received: \(packet)")
     }
+    
+    // MARK: - Manual fetching
     
     func submitArea(planeId: PlaneID, polygon: [Coordinate], routeSettings: wire.RouteSettings, onResult: @escaping (AreaSubmitResult) -> Void) {
         Task {
@@ -212,7 +174,7 @@ final class ConnectionManager: NSObject {
                 onResult(.FAILED); return
             }
             do {
-                try await writeCharacteristic(.plannedArea, data: data)
+                try await bluetooth.write(.plannedArea, data: data)
                 Task { @MainActor in onResult(.ACCEPTED) }
             } catch {
                 onResult(.FAILED)
@@ -226,7 +188,7 @@ final class ConnectionManager: NSObject {
         }
         do {
             let con1 = await cache.readConnection(planeId)
-            try await writeCharacteristic(.plannedRouteConfirmation, data: data)
+            try await bluetooth.write(.plannedRouteConfirmation, data: data)
             var con2 = await cache.readConnection(planeId)
             for _ in 0 ..< 10 {
                 try await Task.sleep(nanoseconds: 500000000)
@@ -250,7 +212,7 @@ final class ConnectionManager: NSObject {
                 return
             }
             do {
-                try await writeCharacteristic(.dataRequest, data: data)
+                try await bluetooth.write(.dataRequest, data: data)
             } catch {
                 print("Failed to request update for \(type): \(error)")
             }
@@ -258,19 +220,12 @@ final class ConnectionManager: NSObject {
     }
     
     private func requestAndReadUpdate(_ sourceId: PlaneID, _ type: wire.PacketType) async -> Data? {
-        guard let existingData = await cache.readCache(sourceId, type) else{
-            return nil
-        }
-        let messageId = wire.FrontendPackets.shared.decodeBase(
-            hex: existingData.hexEncoded)?.id
         requestUpdate(sourceId, type)
         
         let key = WaitRequestKey(
             characteristic: type.characteristic,
             sourceId: sourceId
         )
-        
-        
         return await withCheckedContinuation { continuation in
             waitingRequests[key, default: []].append { data in
                 continuation.resume(returning: data)
@@ -286,6 +241,20 @@ final class ConnectionManager: NSObject {
         ) else { return nil }
         return wire.FrontendPackets.shared
             .decodePlannedArea(hex: data.hexEncoded)
+    }
+    
+    func requestCNNMetadata(_ sourceId: PlaneID) {
+        Task{
+            await cache.readCNNMetadata(sourceId)
+        }
+        requestUpdate(sourceId, wire.PacketType.CNN_CLASSIFIER_METADATA)
+    }
+    
+    func requestBasicCNNMetadata(_ sourceId: PlaneID) {
+        Task{
+            await cache.readCNNMetadata(sourceId)
+        }
+        requestUpdate(sourceId, wire.PacketType.CNN_CLASSIFIER_METADATA_BASIC)
     }
     
     @ObservationIgnored
@@ -309,7 +278,7 @@ final class ConnectionManager: NSObject {
                     continuation.resume(returning: data)
                 }
                 Task {
-                    let _ = await connectionManager.requestNotify(type.characteristic)
+                    let _ = await connectionManager.bluetooth.requestRefresh(type.characteristic)
                 }
             }
         }
@@ -339,6 +308,24 @@ final class ConnectionManager: NSObject {
             ) else { return nil }
             return wire.FrontendPackets.shared
                 .decodePlannedArea(hex: data.hexEncoded)
+        }
+        
+        func readCNNMetadata(_ sourceId: PlaneID) async -> wire.CNNClassifierMetadata? {
+            guard let data = await readCache(
+                sourceId,
+                wire.PacketType.CNN_CLASSIFIER_METADATA
+            ) else { return nil }
+            return wire.FrontendPackets.shared
+                .decodeCNNClassifierMetadata(hex: data.hexEncoded)
+        }
+        
+        func readBasicCNNMetadata(_ sourceId: PlaneID) async -> wire.CNNClassifierMetadata? {
+            guard let data = await readCache(
+                sourceId,
+                wire.PacketType.CNN_CLASSIFIER_METADATA_BASIC
+            ) else { return nil }
+            return wire.FrontendPackets.shared
+                .decodeCNNClassifierMetadata(hex: data.hexEncoded)
         }
     }
 }

@@ -118,4 +118,26 @@ enum PacketParsing {
         let plane = self.plane(current, id: packet.sourceId)
         plane.nextRouteWaypoint = toCoordinate(packet.nextWaypoint)
     }
+    
+    static func applyCNNMetadataPacket(
+        _ current: AppState,
+        _ packet: wire.CNNClassifierMetadata
+    ){
+        if packet.sourceId == SharedLogic.BASE_ID {
+            return
+        }
+        let plane = self.plane(current, id: packet.sourceId)
+        plane.cnnClassifierInfo = packet
+    }
+    
+    static func applyBasicCNNMetadataPacket(
+        _ current: AppState,
+        _ packet: wire.BasicCNNClassifierMetadata
+    ){
+        if packet.sourceId == SharedLogic.BASE_ID {
+            return
+        }
+        let plane = self.plane(current, id: packet.sourceId)
+        print("NOT IMPLEMENTED: Apply basic CNN metadata packet: \(packet) ")
+    }
 }
