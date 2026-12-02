@@ -247,35 +247,16 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="fix clion idf imports">
-      <change beforePath="$PROJECT_DIR$/../embedded_vision_training/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../embedded_vision_training/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../embedded_vision_training/model_artifact/export/__main__.py" beforeDir="false" afterPath="$PROJECT_DIR$/../embedded_vision_training/model_artifact/export/__main__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../embedded_vision_training/model_artifact/export/c_exporter.py" beforeDir="false" afterPath="$PROJECT_DIR$/../embedded_vision_training/model_artifact/export/c_exporter.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../embedded_vision_training/model_artifact/export/cpp_metadata.py" beforeDir="false" afterPath="$PROJECT_DIR$/../embedded_vision_training/model_artifact/export/cpp_metadata.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../embedded_vision_training/tests/test_model_artifact.py" beforeDir="false" afterPath="$PROJECT_DIR$/../embedded_vision_training/tests/test_model_artifact.py" afterDir="false" />
+    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="update I2C camera communication, add cnn metadata to serializable">
+      <change afterPath="$PROJECT_DIR$/.idea/runConfigurations/Monitor.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Models/BluetoothUUIDs.generated.swift" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/camera_com_master/CameraComMaster.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/camera_com_master/CameraComMaster.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/camera_com_master/CameraComMaster_esp.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/camera_com_master/CameraComMaster_esp.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/camera_com_master/CameraComMaster_native.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/camera_com_master/CameraComMaster_native.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sdkconfig" beforeDir="false" afterPath="$PROJECT_DIR$/sdkconfig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sdkconfig.default" beforeDir="false" afterPath="$PROJECT_DIR$/sdkconfig.default" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sdkconfig.flight_controller" beforeDir="false" afterPath="$PROJECT_DIR$/sdkconfig.flight_controller" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/cam_com/CameraCommunication.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/cam_com/CameraCommunication.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/cam_com/CameraCommunication_esp.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/cam_com/CameraCommunication_esp.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/PacketCodec.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/PacketCodec.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/gen_packets.py" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/gen_packets.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_data/FlightStorage.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_data/FlightStorage.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_data/PlaneVariables.inc" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_data/PlaneVariables.inc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../vision_controller/components/cnn/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/components/cnn/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../vision_controller/components/cnn/CNN.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/components/cnn/CNN.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../vision_controller/components/cnn/CNN.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/components/cnn/CNN.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../vision_controller/components/scanner_controller/ScannerController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/components/scanner_controller/ScannerController.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../vision_controller/components/scanner_controller/ScannerController.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/components/scanner_controller/ScannerController.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../vision_controller/components/scanner_controller/scanner_i2c_manager.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/components/scanner_controller/scanner_i2c_manager.cpp" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -434,18 +415,9 @@
     <setting file="file://$PROJECT_DIR$/shared_components/magnetometer/Magnetometer.cpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/shared_components/magnetometer/Magnetometer.hpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../shared_components/duruofu__qmc5883p/qmc5883p.c" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/camera_com_master/CameraComMaster_native.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/flight_controller/FlightController.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/route_planner/IRoutePlanner.hpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/route_planner/route_planner.hpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/route_planner/iroute_planner_test.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/route_planner/route_planner_test.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/route_planner/route_planner_visualization_test.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/cam_com/CameraCommunication.hpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/gyroscope/Gyroscope.hpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/vision_controller/components/camera/Camera.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/vision_controller/components/camera/Camera.hpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/vision_controller/components/scanner_controller/ScannerController.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/flight_com/Flight_Communication.hpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/flight_data/FlightStorage.hpp" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="McpProjectServerCommands">
     <commands />
@@ -453,61 +425,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="3.337085260144359E-31" />
-      <entry key="MS500" value="1.397377124968162E-6" />
-      <entry key="S2" value="0.059888081869453144" />
-      <entry key="S5" value="0.8173525493549252" />
-      <entry key="S10" value="2.805372265879882" />
-      <entry key="S30" value="7.247509841708607" />
-      <entry key="S60" value="9.35555394738431" />
-      <entry key="M2" value="10.788666839524447" />
-      <entry key="M5" value="12.074830840171863" />
-      <entry key="M10" value="13.237365590221554" />
-      <entry key="M15" value="14.308257539530267" />
-      <entry key="M30" value="18.574579479036416" />
-      <entry key="H1" value="27.526552706732307" />
-      <entry key="H2" value="38.05311738911223" />
-      <entry key="H4" value="49.68279805403606" />
-      <entry key="D1" value="260.9153354000093" />
-      <entry key="W1" value="1447.3137832285097" />
+      <entry key="MS100" value="1.025382891572405" />
+      <entry key="MS500" value="1.5199273038146943" />
+      <entry key="S2" value="2.8606663923513853" />
+      <entry key="S5" value="4.559706141755906" />
+      <entry key="S10" value="7.271542618887687" />
+      <entry key="S30" value="14.585061164284582" />
+      <entry key="S60" value="19.01282504384844" />
+      <entry key="M2" value="23.150849034333557" />
+      <entry key="M5" value="30.660260676160668" />
+      <entry key="M10" value="37.02820953550289" />
+      <entry key="M15" value="40.61290417985335" />
+      <entry key="M30" value="47.76166821063786" />
+      <entry key="H1" value="58.79608039487697" />
+      <entry key="H2" value="73.09344289631686" />
+      <entry key="H4" value="88.69260717797422" />
+      <entry key="D1" value="300.9025035932973" />
+      <entry key="W1" value="1488.947940028501" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000520474492414" />
-      <entry key="S2" value="1.0983982936806709" />
-      <entry key="S5" value="1.6399581460717876" />
-      <entry key="S10" value="2.3398235629875592" />
-      <entry key="S30" value="3.2764432684616094" />
-      <entry key="S60" value="3.6109755414206326" />
-      <entry key="M2" value="3.7981207575607145" />
-      <entry key="M5" value="3.9174073246564665" />
-      <entry key="M10" value="3.9657234863396895" />
-      <entry key="M15" value="4.065196077390584" />
-      <entry key="M30" value="5.166575932135505" />
-      <entry key="H1" value="8.20066887054676" />
-      <entry key="H2" value="11.955406570895505" />
-      <entry key="H4" value="15.425967987213989" />
-      <entry key="D1" value="53.211925939134694" />
-      <entry key="W1" value="294.922424761563" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="5.4141101537775595E-129" />
+      <entry key="S2" value="8.577920104984281E-33" />
+      <entry key="S5" value="1.4972800066092868E-13" />
+      <entry key="S10" value="4.2414763438634024E-7" />
+      <entry key="S30" value="0.013735523901037792" />
+      <entry key="S60" value="0.22248265686097995" />
+      <entry key="M2" value="0.9310365628750508" />
+      <entry key="M5" value="2.226252673086491" />
+      <entry key="M10" value="3.0293232997873045" />
+      <entry key="M15" value="3.5001233690143425" />
+      <entry key="M30" value="4.80546882712581" />
+      <entry key="H1" value="7.725879613901752" />
+      <entry key="H2" value="12.16595495983664" />
+      <entry key="H4" value="16.775582150516545" />
+      <entry key="D1" value="55.59059028363222" />
+      <entry key="W1" value="297.62707685658626" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="5.969923230918302E-4" />
-      <entry key="MS500" value="0.22657528391584303" />
-      <entry key="S2" value="0.8011542272234983" />
-      <entry key="S5" value="2.152335277148189" />
-      <entry key="S10" value="4.87258577018355" />
-      <entry key="S30" value="10.370735924508491" />
-      <entry key="S60" value="12.874084629986612" />
-      <entry key="M2" value="14.530241992041894" />
-      <entry key="M5" value="15.963425243074166" />
-      <entry key="M10" value="17.186549464496068" />
-      <entry key="M15" value="18.361429521321366" />
-      <entry key="M30" value="23.732939444378882" />
-      <entry key="H1" value="35.72056179751396" />
-      <entry key="H2" value="50.003658853429215" />
-      <entry key="H4" value="65.10565282443348" />
-      <entry key="D1" value="314.12578060658205" />
-      <entry key="W1" value="1742.23493503589" />
+      <entry key="MS100" value="0.9837823764314807" />
+      <entry key="MS500" value="1.5080797833453026" />
+      <entry key="S2" value="2.8555781313293243" />
+      <entry key="S5" value="4.556523084379146" />
+      <entry key="S10" value="7.268897007201834" />
+      <entry key="S30" value="14.596220024776002" />
+      <entry key="S60" value="19.22850678152434" />
+      <entry key="M2" value="24.06930467848444" />
+      <entry key="M5" value="32.87461797755459" />
+      <entry key="M10" value="40.04933549273493" />
+      <entry key="M15" value="44.10650532423838" />
+      <entry key="M30" value="52.56200124765251" />
+      <entry key="H1" value="66.51706339822834" />
+      <entry key="H2" value="85.25515558791766" />
+      <entry key="H4" value="105.46515561989415" />
+      <entry key="D1" value="356.49158298269913" />
+      <entry key="W1" value="1786.5737387756878" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -615,7 +587,7 @@
       <recent name="$PROJECT_DIR$/components" />
     </key>
   </component>
-  <component name="RunManager" selected="CMake Application.Upload &amp; Monitor">
+  <component name="RunManager" selected="CMake Application.Monitor">
     <configuration default="true" type="CLionExternalRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
       <method v="2">
         <option name="CLION.EXTERNAL.BUILD" enabled="true" />
@@ -626,9 +598,6 @@
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
       </method>
-    </configuration>
-    <configuration name="Monitor" type="CMakeRunConfiguration" factoryName="Application" PROGRAM_PARAMS="monitor" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="true" WORKING_DIR="file://$ProjectFileDir$" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="flight_controller.elf" CONFIG_NAME="Debug-ESP-IDF" RUN_PATH="$PROJECT_DIR$/scripts/idf.sh">
-      <method v="2" />
     </configuration>
     <configuration name="RadioLib" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="RadioLib" CONFIG_NAME="Debug-Native-Tests">
       <method v="2">
@@ -2192,7 +2161,6 @@
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/spiffs/spiffs" />
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/unity/unity" />
     </ignored-roots>
-    <MESSAGE value="fix battery percentage measurement" />
     <MESSAGE value="add a data request packet" />
     <MESSAGE value="update lora coms &quot;isDuplicateFragment&quot; to account for device restarts and messageId resets" />
     <MESSAGE value="generate packets for communication from jtd" />
@@ -2217,7 +2185,8 @@
     <MESSAGE value="fix ci/cd" />
     <MESSAGE value="fix clion project name" />
     <MESSAGE value="fix clion idf imports" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix clion idf imports" />
+    <MESSAGE value="update I2C camera communication, add cnn metadata to serializable" />
+    <option name="LAST_COMMIT_MESSAGE" value="update I2C camera communication, add cnn metadata to serializable" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

@@ -27,7 +27,7 @@ public:
                                float targetAltitude,
                                const CoveredQuadrilateral& lastCheckedArea);
 
-    static void sendCNNClassifierMetadata(const CNNClassifierMetadata& metadata);
+    static void sendCNNClassifierMetadata();
 #endif
 
 #ifdef FLIGHT_DEVICE_TYPE_BASE_STATION

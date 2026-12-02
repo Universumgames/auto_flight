@@ -286,7 +286,7 @@
       }
     },
     "CNNClassifierMetadata": {
-      "//": "Mirrors ModelMetadata (embedded_vision_training/model_artifact/metadata.py). Property names are the keys of the model json: embedded_vision_training's C exporter (model_artifact/export/cpp_metadata.py) writes the model json as model::kMetadata of this type, warning about keys missing here.",
+      "//": "Mirrors ModelMetadata (embedded_vision_training/model_artifact/metadata.py). Property names are the keys of the model json: embedded_vision_training's C exporter (model_artifact/export/cpp_metadata.py) writes the model json as model::kMetadata of this type, warning about keys missing here. Data is sent to the base station (and therefore the app) only on request, no automatic push due to the sheer size of the data.",
       "properties": {
         "name": { "type": "string", "metadata": { "description": "model name" } },
         "labels": { "elements": { "type": "string" }, "metadata": { "description": "class names in output order" } },

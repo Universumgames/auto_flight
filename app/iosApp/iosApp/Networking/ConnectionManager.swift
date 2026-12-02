@@ -93,6 +93,10 @@ final class ConnectionManager: NSObject {
             print("route confirm unhandled")
         case .dataRequest:
             print("data request unhandled")
+        case .cnnClassifierMetadataBasic:
+            print("basic classifier metadata")
+        case .cnnClassifierMetadata:
+            onCNNClassifierMetadataData(data: data)
         }
         guard let base = wire.FrontendPackets.shared.decodeBase(
             hex: data.hexEncoded
@@ -100,7 +104,7 @@ final class ConnectionManager: NSObject {
         print(
             "Received notification for topic \(topic) from source \(base.id) with timestamp \(base.timestamp)"
         )
-        //print(data.hexEncoded)
+        // print(data.hexEncoded)
         let key = WaitRequestKey(characteristic: topic, sourceId: base.id)
         let callbacks = waitingRequests[key]
         waitingRequests[key] = []
@@ -180,6 +184,14 @@ final class ConnectionManager: NSObject {
         ) else { return }
         PacketParsing.applyFlightDataPacket(state, packet)
         print("Flight data received: \(packet)")
+    }
+    
+    private func onCNNClassifierMetadataData(data: Data) {
+        guard let packet = wire.FrontendPackets.shared.decodeCNNClassifierMetadata(
+            hex: data.hexEncoded
+        ) else { return }
+        // TODO: Handle the CNN classifier metadata packet appropriately
+        print("CNN Metadata received: \(packet)")
     }
 
     // MARK: - Manual fetching
@@ -261,6 +273,12 @@ final class ConnectionManager: NSObject {
             await requestUpdate(CharacteristicUUID.plannedRoute)
         }
     }
+    
+    func queryCNNClassifierMetadata(){
+        Task{
+            await requestUpdate(CharacteristicUUID.cnnClassifierMetadata)
+        }
+    }
 
     private func querySingle(_ sourceId: PlaneID, _ characteristic: CharacteristicUUID) async -> Data? {
         let key = WaitRequestKey(
@@ -276,7 +294,7 @@ final class ConnectionManager: NSObject {
             }
         }
     }
-    
+
     private func querySingleDeep(_ sourceId: PlaneID, _ data: wire.PacketType) async -> Data? {
         let key = WaitRequestKey(
             characteristic: data.characteristic,

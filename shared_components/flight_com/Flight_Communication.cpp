@@ -130,4 +130,9 @@ void Flight_Communication::sendFlightData(FlightState state, size_t nextWaypoint
     };
     sendPacket(packet);
 }
+
+void Flight_Communication::sendCNNClassifierMetadata() {
+    const auto metadata = FlightStorage.getCNNClassifierMetadata();
+    sendPacket(metadata);
+}
 #endif

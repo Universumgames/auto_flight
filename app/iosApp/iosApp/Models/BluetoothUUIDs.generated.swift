@@ -33,6 +33,10 @@ enum NotifyByte: UInt8, CaseIterable, Identifiable {
     case BLE_PLANNED_ROUTE_CONFIRMATION = 0x34
     /// current information about the route the plane is flying
     case BLE_FLIGHT_DATA = 0x40
+    /// Metadata for the CNN classifier used in the camera module
+    case BLE_CNN_CLASSIFIER_METADATA_BASIC = 0x50
+    /// Full metadata of the CNN classifier used in the camera module (training config, split, history)
+    case BLE_CNN_CLASSIFIER_METADATA = 0x51
     /// requesting a specific type of data from the plane, use with caution to avoid flooding the plane with requests
     case BLE_DATA_REQUEST = 0xFF
 
@@ -49,6 +53,8 @@ enum NotifyByte: UInt8, CaseIterable, Identifiable {
             case .BLE_ROUTE_HISTORY_REQUEST: return .routeHistoryRequest
             case .BLE_PLANNED_ROUTE_CONFIRMATION: return .plannedRouteConfirmation
             case .BLE_FLIGHT_DATA: return .flightData
+            case .BLE_CNN_CLASSIFIER_METADATA_BASIC: return .cnnClassifierMetadataBasic
+            case .BLE_CNN_CLASSIFIER_METADATA: return .cnnClassifierMetadata
             case .BLE_DATA_REQUEST: return .dataRequest
         }
     }
@@ -70,6 +76,10 @@ enum CharacteristicUUID: String, CaseIterable, Identifiable {
     case plannedRouteConfirmation = "AB34"
     /// current information about the route the plane is flying
     case flightData = "AB40"
+    /// Metadata for the CNN classifier used in the camera module
+    case cnnClassifierMetadataBasic = "AB50"
+    /// Full metadata of the CNN classifier used in the camera module (training config, split, history)
+    case cnnClassifierMetadata = "AB51"
     /// requesting a specific type of data from the plane, use with caution to avoid flooding the plane with requests
     case dataRequest = "ABFF"
 }
@@ -100,6 +110,8 @@ extension CharacteristicUUID {
             case .routeHistoryRequest: return .BLE_ROUTE_HISTORY_REQUEST
             case .plannedRouteConfirmation: return .BLE_PLANNED_ROUTE_CONFIRMATION
             case .flightData: return .BLE_FLIGHT_DATA
+            case .cnnClassifierMetadataBasic: return .BLE_CNN_CLASSIFIER_METADATA_BASIC
+            case .cnnClassifierMetadata: return .BLE_CNN_CLASSIFIER_METADATA
             case .dataRequest: return .BLE_DATA_REQUEST
         }
     }
@@ -118,6 +130,8 @@ extension NotifyByte {
             case .BLE_ROUTE_HISTORY_REQUEST: return .ROUTE_HISTORY_REQUEST
             case .BLE_PLANNED_ROUTE_CONFIRMATION: return .PLANNED_ROUTE_CONFIRMATION
             case .BLE_FLIGHT_DATA: return .FLIGHT_DATA
+            case .BLE_CNN_CLASSIFIER_METADATA_BASIC: return .CNN_CLASSIFIER_METADATA_BASIC
+            case .BLE_CNN_CLASSIFIER_METADATA: return .CNN_CLASSIFIER_METADATA
             case .BLE_DATA_REQUEST: return .DATA_REQUEST
         }
     }
@@ -138,6 +152,8 @@ extension wire.PacketType {
             case .ROUTE_HISTORY_REQUEST: return .BLE_ROUTE_HISTORY_REQUEST
             case .PLANNED_ROUTE_CONFIRMATION: return .BLE_PLANNED_ROUTE_CONFIRMATION
             case .FLIGHT_DATA: return .BLE_FLIGHT_DATA
+            case .CNN_CLASSIFIER_METADATA_BASIC: return .BLE_CNN_CLASSIFIER_METADATA_BASIC
+            case .CNN_CLASSIFIER_METADATA: return .BLE_CNN_CLASSIFIER_METADATA
             case .DATA_REQUEST: return .BLE_DATA_REQUEST
         }
     }

@@ -247,6 +247,9 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
         case PacketType::ROUTE_HISTORY:
             Flight_Communication::sendRouteHistory();
             break;
+        case PacketType::CNN_CLASSIFIER_METADATA:
+            Flight_Communication::sendCNNClassifierMetadata();
+            break;
         default:
             ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Unhandled requested type: 0x%02x", request->requestedType);
             break;
