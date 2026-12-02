@@ -252,7 +252,7 @@ final class ConnectionManager {
     
     func requestBasicCNNMetadata(_ sourceId: PlaneID) {
         Task{
-            await cache.readCNNMetadata(sourceId)
+            await cache.readBasicCNNMetadata(sourceId)
         }
         requestUpdate(sourceId, wire.PacketType.CNN_CLASSIFIER_METADATA_BASIC)
     }
@@ -319,13 +319,13 @@ final class ConnectionManager {
                 .decodeCNNClassifierMetadata(hex: data.hexEncoded)
         }
         
-        func readBasicCNNMetadata(_ sourceId: PlaneID) async -> wire.CNNClassifierMetadata? {
+        func readBasicCNNMetadata(_ sourceId: PlaneID) async -> wire.BasicCNNClassifierMetadata? {
             guard let data = await readCache(
                 sourceId,
                 wire.PacketType.CNN_CLASSIFIER_METADATA_BASIC
             ) else { return nil }
             return wire.FrontendPackets.shared
-                .decodeCNNClassifierMetadata(hex: data.hexEncoded)
+                .decodeBasicCNNClassifierMetadata(hex: data.hexEncoded)
         }
     }
 }

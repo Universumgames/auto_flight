@@ -64,20 +64,26 @@ struct PlaneSelectionView: View {
         ) {
             pair in
             ConnectionItemList(item: pair.value.connectionItem, collapsable: true) { collapsed in
-                if !collapsed, let classifier = pair.value.cnnClassifierInfo{
-                    Text(classifier.name)
-                }
                 WizardProgressBar(
                     wizardStep: ConfigurationState.Companion.shared
                         .fromFlightState(flightState: pair.value.flightState))
                 if !collapsed {
-                    Button(String(localized: "connection.btn.nextStep")) {
-                        pair.value.wizardStep = [ConfigurationState.Companion.shared
-                            .fromFlightState(flightState: pair.value.flightState)]
-                        appState.navigationPath.append(pair.key)
+                    HStack {
+                        Button(String(localized: "connection.btn.nextStep")) {
+                            pair.value.wizardStep = [ConfigurationState.Companion.shared
+                                .fromFlightState(flightState: pair.value.flightState)]
+                            appState.navigationPath.append(pair.key)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!appState.totalIsConnected)
+
+                        Button {
+                            appState.infoSheetPlane = pair.key
+                        } label: {
+                            Label(String(localized: "planeInfo.navTitle"), systemImage: "info.circle")
+                        }
+                        .buttonStyle(.bordered)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(!appState.totalIsConnected)
                     .padding(.top, 8)
                 }
             }
@@ -127,6 +133,7 @@ struct PlaneSelectionView: View {
                 }
             }
         }
+        .planeInfoSheet(appState)
     }
 }
 

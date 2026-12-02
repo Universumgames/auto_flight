@@ -24,6 +24,9 @@ final class AppState {
 
     func resetNavigation() { navigationPath = [] }
 
+    /// Plane whose `PlaneInfoView` sheet is shown; set from anywhere to open it.
+    var infoSheetPlane: PlaneID?
+
     var connectionStateBaseStation: ConnectionState = .DISCONNECTED
     var basePosition: Coordinate?
     var basePositionUpdateTime: Int64?
