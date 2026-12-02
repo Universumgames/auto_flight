@@ -37,6 +37,7 @@ final class PlaneInfo {
     var magnetometerConnection: ConnectionState = .CONNECTING
     var accelerometerConnection: ConnectionState = .CONNECTING
     var batteryConnection: ConnectionState = .CONNECTING
+    var cameraComConnection: ConnectionState = .CONNECTING
     var manualOverride: Bool = false
     var flightState: FlightState = .PLANNING
     var pressure: Double = 0
@@ -111,6 +112,10 @@ final class PlaneInfo {
                     label: String(localized: "connection.item.subtask.battery"),
                     state: stateOf(batteryConnection == .CONNECTED)
                 ),
+                SubTask(
+                    label: String(localized: "connection.item.subtask.camera"),
+                    state: stateOf(cameraComConnection == .CONNECTED)
+                )
             ]
         )
     }

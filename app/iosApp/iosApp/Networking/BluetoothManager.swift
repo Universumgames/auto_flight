@@ -56,7 +56,7 @@ extension ConnectionManager: CBCentralManagerDelegate, CBPeripheralDelegate {
     /// ack response is silently dropped by `FragmentReassemblyBuffer` in
     /// `didUpdateValueFor` below (too short to be a real fragment), so this resolves with
     /// the notification the read triggered, not the ack.
-    func requestUpdate(_ char: CharacteristicUUID) async -> Data? {
+    internal func requestNotify(_ char: CharacteristicUUID) async -> Data? {
         guard let characteristic = discoveredCharacteristics[char.uuid] else { return nil }
         connectedPeripheral?.readValue(for: characteristic)
         return await awaitNextUpdate(char)

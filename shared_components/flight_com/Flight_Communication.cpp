@@ -110,6 +110,7 @@ void Flight_Communication::sendComponentStatus() {
     status.gps = FlightStorage.getPlaneGPSConnectionState();
     status.barometer = FlightStorage.getPlaneBarometerConnectionState();
     status.motorControl = FlightStorage.getPlaneMotorControlConnectionState();
+    status.camera = FlightStorage.getPlaneCameraControlConnectionState();
     status.magnetometer = FlightStorage.getPlaneMagnetometerConnectionState();
     status.accelerometer = FlightStorage.getPlaneAccelerometerConnectionState();
     status.battery = FlightStorage.getPlaneBatteryConnectionState();

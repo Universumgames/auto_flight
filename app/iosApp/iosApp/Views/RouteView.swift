@@ -64,7 +64,7 @@ struct RouteView: View {
         pollTask = Task {
             var tries = 0
             while !Task.isCancelled && plannedRoute.isEmpty && tries < 50 {
-                let route = await connectionManager.queryRoute(planeId)
+                let route = await connectionManager.cache.readRoute(planeId)
                 if let route, !route.route.isEmpty {
                     plannedRoute = route.route
                     hash = route.routeHash

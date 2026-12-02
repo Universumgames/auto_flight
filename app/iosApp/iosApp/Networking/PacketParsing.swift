@@ -56,6 +56,7 @@ enum PacketParsing {
             plane.gpsConnection = packet.gps
             plane.barometerConnection = packet.barometer
             plane.motorComConnection = packet.motorControl
+            plane.cameraComConnection = packet.camera
             plane.magnetometerConnection = packet.magnetometer
             plane.accelerometerConnection = packet.accelerometer
             plane.batteryConnection = packet.battery

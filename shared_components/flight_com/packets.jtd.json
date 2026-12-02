@@ -211,6 +211,7 @@
         "gps": { "ref": "ConnectionState" },
         "barometer": { "ref": "ConnectionState" },
         "motorControl": { "ref": "ConnectionState" },
+        "camera": { "ref": "ConnectionState" },
         "magnetometer": { "ref": "ConnectionState" },
         "accelerometer": { "ref": "ConnectionState" },
         "battery": { "ref": "ConnectionState" },

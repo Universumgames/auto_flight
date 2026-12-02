@@ -248,14 +248,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="update I2C camera communication, add cnn metadata to serializable">
-      <change afterPath="$PROJECT_DIR$/.idea/runConfigurations/Monitor.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Models/BluetoothUUIDs.generated.swift" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/BluetoothManager.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/BluetoothManager.swift" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/AreaView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/AreaView.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/FlightView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/FlightView.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/RouteView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/RouteView.swift" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.hpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -425,61 +424,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.025382891572405" />
-      <entry key="MS500" value="1.5199273038146943" />
-      <entry key="S2" value="2.8606663923513853" />
-      <entry key="S5" value="4.559706141755906" />
-      <entry key="S10" value="7.271542618887687" />
-      <entry key="S30" value="14.585061164284582" />
-      <entry key="S60" value="19.01282504384844" />
-      <entry key="M2" value="23.150849034333557" />
-      <entry key="M5" value="30.660260676160668" />
-      <entry key="M10" value="37.02820953550289" />
-      <entry key="M15" value="40.61290417985335" />
-      <entry key="M30" value="47.76166821063786" />
-      <entry key="H1" value="58.79608039487697" />
-      <entry key="H2" value="73.09344289631686" />
-      <entry key="H4" value="88.69260717797422" />
-      <entry key="D1" value="300.9025035932973" />
-      <entry key="W1" value="1488.947940028501" />
+      <entry key="MS100" value="0.00369553768252186" />
+      <entry key="MS500" value="0.32623873692223937" />
+      <entry key="S2" value="0.7557704151543593" />
+      <entry key="S5" value="0.9042110213480934" />
+      <entry key="S10" value="1.0464193339518164" />
+      <entry key="S30" value="1.447030315494089" />
+      <entry key="S60" value="1.6730036307558376" />
+      <entry key="M2" value="1.8213549319147624" />
+      <entry key="M5" value="1.9245259876290675" />
+      <entry key="M10" value="1.961559138843997" />
+      <entry key="M15" value="1.9742136826900207" />
+      <entry key="M30" value="1.9870266553239668" />
+      <entry key="H1" value="1.9949415923691027" />
+      <entry key="H2" value="2.3595334296689376" />
+      <entry key="H4" value="8.246887385110114" />
+      <entry key="D1" value="195.37787787112185" />
+      <entry key="W1" value="1399.8105084425952" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="5.4141101537775595E-129" />
-      <entry key="S2" value="8.577920104984281E-33" />
-      <entry key="S5" value="1.4972800066092868E-13" />
-      <entry key="S10" value="4.2414763438634024E-7" />
-      <entry key="S30" value="0.013735523901037792" />
-      <entry key="S60" value="0.22248265686097995" />
-      <entry key="M2" value="0.9310365628750508" />
-      <entry key="M5" value="2.226252673086491" />
-      <entry key="M10" value="3.0293232997873045" />
-      <entry key="M15" value="3.5001233690143425" />
-      <entry key="M30" value="4.80546882712581" />
-      <entry key="H1" value="7.725879613901752" />
-      <entry key="H2" value="12.16595495983664" />
-      <entry key="H4" value="16.775582150516545" />
-      <entry key="D1" value="55.59059028363222" />
-      <entry key="W1" value="297.62707685658626" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0" />
+      <entry key="S60" value="1.0" />
+      <entry key="M2" value="1.0" />
+      <entry key="M5" value="1.0" />
+      <entry key="M10" value="1.0" />
+      <entry key="M15" value="1.0" />
+      <entry key="M30" value="1.0000000029164366" />
+      <entry key="H1" value="1.0001903295952166" />
+      <entry key="H2" value="1.060384489351379" />
+      <entry key="H4" value="2.1818631641551867" />
+      <entry key="D1" value="36.72587587991882" />
+      <entry key="W1" value="280.40954549587383" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9837823764314807" />
-      <entry key="MS500" value="1.5080797833453026" />
-      <entry key="S2" value="2.8555781313293243" />
-      <entry key="S5" value="4.556523084379146" />
-      <entry key="S10" value="7.268897007201834" />
-      <entry key="S30" value="14.596220024776002" />
-      <entry key="S60" value="19.22850678152434" />
-      <entry key="M2" value="24.06930467848444" />
-      <entry key="M5" value="32.87461797755459" />
-      <entry key="M10" value="40.04933549273493" />
-      <entry key="M15" value="44.10650532423838" />
-      <entry key="M30" value="52.56200124765251" />
-      <entry key="H1" value="66.51706339822834" />
-      <entry key="H2" value="85.25515558791766" />
-      <entry key="H4" value="105.46515561989415" />
-      <entry key="D1" value="356.49158298269913" />
-      <entry key="W1" value="1786.5737387756878" />
+      <entry key="MS100" value="0.004101059355179854" />
+      <entry key="MS500" value="0.3901290493069712" />
+      <entry key="S2" value="1.248402356538034" />
+      <entry key="S5" value="1.6570011234625657" />
+      <entry key="S10" value="1.9138472474231352" />
+      <entry key="S30" value="2.4005528729496874" />
+      <entry key="S60" value="2.649440782668428" />
+      <entry key="M2" value="2.809487767289718" />
+      <entry key="M5" value="2.9197578152329533" />
+      <entry key="M10" value="2.9591714345615823" />
+      <entry key="M15" value="2.972621070610261" />
+      <entry key="M30" value="2.986229946259005" />
+      <entry key="H1" value="2.9947333436100014" />
+      <entry key="H2" value="3.419697608622348" />
+      <entry key="H4" value="10.428437186728464" />
+      <entry key="D1" value="232.10276615254313" />
+      <entry key="W1" value="1680.2188516888173" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">

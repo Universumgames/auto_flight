@@ -181,7 +181,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\n# Swift Export builds its Swift wrapper package with `xcodebuild -destination id=$TARGET_DEVICE_IDENTIFIER`.\n# For \"My Mac (Designed for iPad)\" that id is the Mac itself, which yields macOS objects that fail to link\n# into the iOS app. Without it the Kotlin plugin uses the generic iOS / iOS Simulator destination instead.\nunset TARGET_DEVICE_IDENTIFIER\ncd \"$SRCROOT/..\"\n./gradlew :sharedLogic:embedSwiftExportForXcode";
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\n# Swift Export builds its Swift wrapper package with `xcodebuild -destination id=$TARGET_DEVICE_IDENTIFIER`.\n# For \"My Mac (Designed for iPad)\" that id is the Mac itself, which yields macOS objects that fail to link\n# into the iOS app. Without it the Kotlin plugin uses the generic iOS / iOS Simulator destination instead.\nunset TARGET_DEVICE_IDENTIFIER\ncd \"$SRCROOT/..\"\n./gradlew :sharedLogic:embedSwiftExportForXcode\n";
 		};
 		E72A2BF2FAAAB6F366DCE034 /* Compile Kotlin Framework */ = {
 			isa = PBXShellScriptBuildPhase;

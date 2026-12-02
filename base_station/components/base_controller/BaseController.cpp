@@ -74,6 +74,7 @@ void BaseControllerClass::loopTaskEntry(void* param) {
             Barometer.available() ? ConnectionState::CONNECTED : ConnectionState::CONNECTING,
             ConnectionState::CONNECTING,
             ConnectionState::CONNECTING,
+            ConnectionState::CONNECTED,
             ConnectionState::CONNECTING,
             Battery.isAvailable() ? ConnectionState::CONNECTED : ConnectionState::CONNECTING,
             false,
