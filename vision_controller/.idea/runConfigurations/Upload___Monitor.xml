@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Upload &amp; Monitor" type="CMakeRunConfiguration" factoryName="Application" folderName="ExternalProjectTargets/bootloader" PROGRAM_PARAMS="flash monitor" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="true" WORKING_DIR="file://$ProjectFileDir$" PASS_PARENT_ENVS_2="true" PROJECT_NAME="vision_controller" TARGET_NAME="vision_controller.elf" CONFIG_NAME="Debug-ESP-IDF" RUN_PATH="$PROJECT_DIR$/scripts/idf.sh">
+    <method v="2" />
+  </configuration>
+</component>
