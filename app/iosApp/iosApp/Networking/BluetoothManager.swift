@@ -44,7 +44,9 @@ final class BluetoothManager: NSObject {
     private(set) var isScanning = false
     private(set) var linkState: LinkState = .disconnected {
         didSet {
-            if oldValue != linkState { onLinkStateChange?(linkState) }
+            guard oldValue != linkState else { return }
+            Log.bluetooth.notice("Link state: \(String(describing: oldValue), privacy: .public) → \(String(describing: self.linkState), privacy: .public)")
+            onLinkStateChange?(linkState)
         }
     }
 
@@ -81,6 +83,7 @@ final class BluetoothManager: NSObject {
     func startScan() {
         let cm = ensureCentralManager()
         guard cm.state == .poweredOn else {
+            Log.bluetooth.info("Scan requested while Bluetooth is \(cm.state.logName, privacy: .public), deferring until powered on")
             pendingStartScan = true
             return
         }
@@ -98,6 +101,7 @@ final class BluetoothManager: NSObject {
     // MARK: - Connection
 
     func connect(_ peripheral: CBPeripheral) {
+        Log.bluetooth.notice("Connecting to \(peripheral.logName, privacy: .public)")
         stopScan()
         targetPeripheral = peripheral
         shouldReconnect = true
@@ -106,6 +110,7 @@ final class BluetoothManager: NSObject {
     }
 
     func disconnect() {
+        Log.bluetooth.notice("Disconnect requested by user")
         shouldReconnect = false
         if let peripheral = connectedPeripheral ?? targetPeripheral {
             centralManager?.cancelPeripheralConnection(peripheral)
@@ -126,7 +131,11 @@ final class BluetoothManager: NSObject {
     /// Returns nil if not connected or the link drops while waiting.
     func requestRefresh(_ char: CharacteristicUUID) async -> Data? {
         guard let characteristic = discoveredCharacteristics[char.uuid],
-              let peripheral = connectedPeripheral else { return nil }
+              let peripheral = connectedPeripheral else {
+            Log.bluetooth.debug("[\(char.logName, privacy: .public)] refresh skipped, not connected")
+            return nil
+        }
+        Log.bluetooth.debug("[\(char.logName, privacy: .public)] requesting refresh")
         return await withCheckedContinuation { continuation in
             readWaiters[char.uuid, default: []].append(continuation)
             peripheral.readValue(for: characteristic)
@@ -141,14 +150,20 @@ final class BluetoothManager: NSObject {
     func write(_ char: CharacteristicUUID, data: Data) async throws {
         guard let characteristic = discoveredCharacteristics[char.uuid],
               let peripheral = connectedPeripheral else {
+            Log.bluetooth.error("[\(char.logName, privacy: .public)] write failed, not connected")
             throw BluetoothError.notConnected
         }
         guard data.count <= Int(UInt16.max) else {
+            Log.bluetooth.error("[\(char.logName, privacy: .public)] write failed, payload too large (\(data.count) bytes)")
             throw BluetoothError.payloadTooLarge
         }
         let type: CBCharacteristicWriteType = characteristic.properties.contains(.writeWithoutResponse) ? .withoutResponse : .withResponse
         let chunkSize = peripheral.maximumWriteValueLength(for: type) - BLEFragmentFraming.headerSize
-        guard chunkSize > 0 else { throw BluetoothError.mtuTooSmall }
+        guard chunkSize > 0 else {
+            Log.bluetooth.error("[\(char.logName, privacy: .public)] write failed, MTU too small")
+            throw BluetoothError.mtuTooSmall
+        }
+        Log.bluetooth.debug("[\(char.logName, privacy: .public)] writing \(data.count) bytes in \((data.count + chunkSize - 1) / max(chunkSize, 1)) fragment(s) (\(type == .withResponse ? "with" : "without", privacy: .public) response)")
 
         let bytes = [UInt8](data)
         var offset = 0
@@ -248,6 +263,7 @@ extension BluetoothManager: CBCentralManagerDelegate {
     nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
         let newState = central.state
         MainActor.assumeIsolated {
+            Log.bluetooth.notice("Bluetooth state: \(newState.logName, privacy: .public)")
             self.bluetoothState = newState
             switch newState {
             case .poweredOn:
@@ -287,12 +303,14 @@ extension BluetoothManager: CBCentralManagerDelegate {
                 self.discoveredBaseStations[index] = DiscoveredBaseStation(peripheral: peripheral, buildDate: resolvedBuildDate)
                 return
             }
+            Log.bluetooth.info("Discovered base station \(peripheral.logName, privacy: .public), RSSI \(RSSI.intValue)")
             self.discoveredBaseStations.append(DiscoveredBaseStation(peripheral: peripheral, buildDate: buildDate))
         }
     }
 
     nonisolated func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
         MainActor.assumeIsolated {
+            Log.bluetooth.info("Connected to \(peripheral.logName, privacy: .public), discovering services")
             self.connectedPeripheral = peripheral
             peripheral.delegate = self
             peripheral.discoverServices([ServiceUUID])
@@ -305,6 +323,11 @@ extension BluetoothManager: CBCentralManagerDelegate {
         error: Error?
     ) {
         MainActor.assumeIsolated {
+            if let error {
+                Log.bluetooth.warning("Disconnected from \(peripheral.logName, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            } else {
+                Log.bluetooth.notice("Disconnected from \(peripheral.logName, privacy: .public)")
+            }
             self.handleLinkLost()
             self.reconnectIfWanted()
         }
@@ -316,6 +339,7 @@ extension BluetoothManager: CBCentralManagerDelegate {
         error: Error?
     ) {
         MainActor.assumeIsolated {
+            Log.bluetooth.error("Failed to connect to \(peripheral.logName, privacy: .public): \(error?.localizedDescription ?? "unknown error", privacy: .public)")
             self.handleLinkLost()
         }
     }
@@ -326,8 +350,14 @@ extension BluetoothManager: CBCentralManagerDelegate {
 extension BluetoothManager: CBPeripheralDelegate {
     nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
         MainActor.assumeIsolated {
-            guard error == nil,
-                  let service = peripheral.services?.first(where: { $0.uuid == ServiceUUID }) else { return }
+            if let error {
+                Log.bluetooth.error("Service discovery failed: \(error.localizedDescription, privacy: .public)")
+                return
+            }
+            guard let service = peripheral.services?.first(where: { $0.uuid == ServiceUUID }) else {
+                Log.bluetooth.error("Base station service \(ServiceUUID.uuidString, privacy: .public) not found on \(peripheral.logName, privacy: .public)")
+                return
+            }
             peripheral.discoverCharacteristics(CharacteristicUUID.allCases.map(\.uuid), for: service)
         }
     }
@@ -340,8 +370,13 @@ extension BluetoothManager: CBPeripheralDelegate {
         error: Error?
     ) {
         MainActor.assumeIsolated {
-            guard error == nil else { return }
-            for char in service.characteristics ?? [] {
+            if let error {
+                Log.bluetooth.error("Characteristic discovery failed: \(error.localizedDescription, privacy: .public)")
+                return
+            }
+            let found = service.characteristics ?? []
+            Log.bluetooth.info("Discovered \(found.count)/\(CharacteristicUUID.allCases.count) characteristics")
+            for char in found {
                 self.discoveredCharacteristics[char.uuid] = char
                 if char.properties.contains(.notify) || char.properties.contains(.indicate), !char.isNotifying {
                     peripheral.setNotifyValue(true, for: char)
@@ -362,6 +397,9 @@ extension BluetoothManager: CBPeripheralDelegate {
         let value = characteristic.value
         MainActor.assumeIsolated {
             guard error == nil, let raw = value else {
+                if let error {
+                    Log.bluetooth.error("[\(uuid.uuidString, privacy: .public)] value update failed: \(error.localizedDescription, privacy: .public)")
+                }
                 self.readWaiters.removeValue(forKey: uuid)?.forEach { $0.resume(returning: nil) }
                 return
             }
@@ -392,6 +430,7 @@ extension BluetoothManager: CBPeripheralDelegate {
             let cont = queue.removeFirst()
             self.writeWaiters[uuid] = queue.isEmpty ? nil : queue
             if let error {
+                Log.bluetooth.error("[\(uuid.uuidString, privacy: .public)] write not acknowledged: \(error.localizedDescription, privacy: .public)")
                 cont.resume(throwing: error)
             } else {
                 cont.resume()
@@ -404,6 +443,29 @@ extension BluetoothManager: CBPeripheralDelegate {
             let waiters = self.writeReadyWaiters
             self.writeReadyWaiters = []
             waiters.forEach { $0.resume() }
+        }
+    }
+}
+
+// MARK: - Logging helpers
+
+private extension CBPeripheral {
+    /// `name (first 8 chars of identifier)`, e.g. `AutoFlight-Base (1A2B3C4D)`.
+    var logName: String {
+        "\(name ?? "unnamed") (\(identifier.uuidString.prefix(8)))"
+    }
+}
+
+private extension CBManagerState {
+    var logName: String {
+        switch self {
+        case .unknown: "unknown"
+        case .resetting: "resetting"
+        case .unsupported: "unsupported"
+        case .unauthorized: "unauthorized"
+        case .poweredOff: "poweredOff"
+        case .poweredOn: "poweredOn"
+        @unknown default: "unknown(\(rawValue))"
         }
     }
 }

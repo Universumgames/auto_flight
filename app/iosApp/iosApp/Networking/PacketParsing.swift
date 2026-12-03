@@ -34,11 +34,11 @@ enum PacketParsing {
         _ packet: wire.PositionUpdate
     ) {
         if packet.sourceId == SharedLogic.BASE_ID {
-            AppState.shared.basePosition = packet.position
+            AppState.shared.basePosition = packet.position.validOrNull()
             AppState.shared.basePositionUpdateTime = packet.timestamp
         } else {
             let plane = self.plane(AppState.shared, id: packet.sourceId)
-            plane.position = packet.position
+            plane.position = packet.position.validOrNull()
             plane.positionUpdateTime = packet.timestamp
         }
     }
@@ -138,6 +138,6 @@ enum PacketParsing {
             return
         }
         let plane = self.plane(current, id: packet.sourceId)
-        print("NOT IMPLEMENTED: Apply basic CNN metadata packet: \(packet) ")
+        Log.state.fault("NOT IMPLEMENTED: apply basic CNN metadata packet for plane \(packet.sourceId, privacy: .public)")
     }
 }

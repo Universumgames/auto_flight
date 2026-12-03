@@ -85,7 +85,7 @@ void BaseControllerClass::loopTaskEntry(void* param) {
 
         auto position = PositionUpdate{
             time,
-            GPS_Reader.getCurrentPosition()
+            GPS_Reader.getCurrentPosition().value_or(Coordinate::invalid())
         };
         Cache.savePacket(DeviceId::BASE_STATION, PacketType::POSITION, position.serialize());
 

@@ -39,6 +39,8 @@ Metadata keys understood (all optional, "//"-prefixed keys are comments):
                packet, description, group}}, cpp.packetIncludes[], kotlin.package,
                kotlin.imports[], kotlin.prelude[]
   definition:  description, basePacket, extends, cppBody[] (raw lines inside the struct),
+               kotlinBody[] (raw lines inside the public Kotlin class / enum, e.g. custom methods;
+               not with kotlinExternal),
                values{wire: int} + descriptions{wire: text} + kotlinExtraValues[] (enums, Kotlin-only values placed first),
                kotlinName, kotlinExternal (use an existing Kotlin class, only generate the
                wire twin), kotlinRejectNaN, kotlinDecoder, kotlinAliases{alias: field or field.path}
@@ -723,6 +725,11 @@ def kt_doc(text, indent="") -> list[str]:
     return [f"{indent}/**"] + [f"{indent} * {line}" for line in lines] + [f"{indent} */"]
 
 
+def kt_body(m: dict) -> list[str]:
+    """metadata.kotlinBody: raw lines placed inside the public Kotlin type's body, indented one level."""
+    return [f"    {line}" if line else "" for line in m.get("kotlinBody", [])]
+
+
 def kt_param(s: Schema, f: Field, override: bool = False) -> list[str]:
     out = kt_doc(f.meta.get("description"), "    ")
     default = f" = {kt_literal(s, f, f.meta['default'])}" if "default" in f.meta and not f.elements else ""
@@ -838,9 +845,13 @@ def gen_kotlin(s: Schema) -> dict[str, str]:
         pname, wname = kt_name(s, name), kt_wire_name(name)
         pub += kt_doc(m.get("description") or f"Mirrors `{name}`; wire values are the NLOHMANN_JSON_SERIALIZE_ENUM strings.")
         pub.append(f"enum class {pname} {{")
-        for w in wires:
+        body = kt_body(m)
+        for i, w in enumerate(wires):
             pub += kt_doc(descs.get(w), "    ")
-            pub.append(f"    {upper(w)},")
+            # members after the entries need the entry list closed with `;`
+            pub.append(f"    {upper(w)}{';' if body and i == len(wires) - 1 else ','}")
+        if body:
+            pub += [""] + body
         pub += ["}", ""]
 
         wire += ["@Serializable", f"internal enum class {wname} {{"]
@@ -858,12 +869,16 @@ def gen_kotlin(s: Schema) -> dict[str, str]:
         d, fields = s.structs[name]
         m = d.get("metadata", {})
         pname, wname = kt_name(s, name), kt_wire_name(name)
+        if m.get("kotlinExternal") and m.get("kotlinBody"):
+            raise SystemExit(f"error: {name}: kotlinBody needs a generated class, not kotlinExternal "
+                             f"(add the members to {m['kotlinExternal']} directly)")
         if not m.get("kotlinExternal"):
             pub += kt_doc(m.get("description") or f"Mirrors `{name}`.")
             pub.append(f"data class {pname}(")
             for f in fields:
                 pub += kt_param(s, f)
-            pub += [")", ""]
+            body = kt_body(m)
+            pub += [") {"] + body + ["}", ""] if body else [")", ""]
         wire += kt_wire_class(s, name, fields)
         wire.append("")
         args = ", ".join(f"{f.name} = {kt_convert(s, f, f.name, True)}" for f in fields)
@@ -905,9 +920,9 @@ def gen_kotlin(s: Schema) -> dict[str, str]:
         f"    override val {ty.name}: PacketType,",
         f"    override val {did.name}: {kt_type(s, did, False)},",
         f"    override val {ts.name}: {kt_type(s, ts, False)} = currentTimestamp(),",
-        ") : FrontendPacket",
-        "",
     ]
+    body = kt_body(base_def.get("metadata", {}))
+    pub += [") : FrontendPacket {"] + body + ["}", ""] if body else [") : FrontendPacket", ""]
     wire += kt_wire_class(s, base_name, base_fields)
     wire += [
         "",
@@ -940,6 +955,8 @@ def gen_kotlin(s: Schema) -> dict[str, str]:
                 if target_field.ref:
                     candidates = [Field(n, p, s.defs) for n, p in s.defs[target_field.ref].get("properties", {}).items()]
             pub.append(f"    val {alias}: {kt_type(s, target_field, False)} get() = {target}")
+        if m.get("kotlinBody"):
+            pub += [""] + kt_body(m)
         pub += ["}", ""]
 
         wire += kt_wire_class(s, name, fields)

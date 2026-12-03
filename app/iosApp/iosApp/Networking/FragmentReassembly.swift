@@ -38,7 +38,7 @@ struct FragmentReassemblyBuffer {
     mutating func ingest(_ fragment: Data) -> Data? {
         let bytes = [UInt8](fragment)
         guard bytes.count >= BLEFragmentFraming.headerSize else {
-            print("BLE fragment too small (\(bytes.count) bytes); dropping")
+            Log.fragments.debug("Fragment too small (\(bytes.count) bytes), dropping")
             return nil
         }
 
@@ -51,7 +51,8 @@ struct FragmentReassemblyBuffer {
             totalLength = fragTotal
             received = 0
         } else if totalLength != fragTotal || offset > data.count {
-            print("BLE fragment doesn't match in-progress message; dropping")
+            let expected = totalLength, have = data.count
+            Log.fragments.warning("Fragment (total \(fragTotal), offset \(offset)) doesn't match in-progress message (total \(expected), have \(have)), dropping")
             reset()
             return nil
         }

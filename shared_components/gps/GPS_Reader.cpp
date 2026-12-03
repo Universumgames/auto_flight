@@ -262,21 +262,28 @@ void GPS_ReaderClass::handleReceive(const std::string& line) {
 }
 
 
-void GPS_ReaderClass::getCurrentCoordinates(float& x, float& y, float& z) {
+void GPS_ReaderClass::getCurrentCoordinates(float& x, float& y, float& z) const {
     x = minmea_tocoord(&lastGGA.latitude);
     y = minmea_tocoord(&lastGGA.longitude);
     z = minmea_tofloat(&lastGGA.altitude);
 }
 
-float GPS_ReaderClass::getCurrentSpeed() {
+float GPS_ReaderClass::getCurrentSpeed() const {
     return minmea_tofloat(&lastRMC.speed);
 }
 
-Coordinate GPS_ReaderClass::getCurrentPosition() {
-    return Coordinate{
+std::optional<Coordinate> GPS_ReaderClass::getCurrentPosition() const {
+    if (!lastRMC.valid) {
+        return std::nullopt;
+    }
+    const auto coordinate = Coordinate{
         .longitude = minmea_tocoord(&lastRMC.longitude),
         .latitude = minmea_tocoord(&lastRMC.latitude)
     };
+    if (Coordinate::isInvalid(coordinate)) {
+        return std::nullopt;
+    }
+    return coordinate;
 }
 
 tm GPS_ReaderClass::getLatestTimeStruct() const {
@@ -306,7 +313,9 @@ void GPS_ReaderClass::addPositionUpdateCallback(const PositionUpdateCallbackFn& 
 void GPS_ReaderClass::callPositionUpdateCallbacks() {
     auto coord = getCurrentPosition();
     auto timestamp = getGPSLatestTime();
-    for (const auto& callback_fn : positionUpdateCallbacks) {
-        callback_fn(coord, timestamp);
+    if (coord.has_value()) {
+        for (const auto& callback_fn : positionUpdateCallbacks) {
+            callback_fn(coord.value(), timestamp);
+        }
     }
 }

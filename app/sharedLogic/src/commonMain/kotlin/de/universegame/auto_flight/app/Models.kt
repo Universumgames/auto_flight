@@ -69,6 +69,15 @@ data class Coordinate(
         val defaultLocation: Coordinate
             get() = Coordinate(51.316310347903176, 6.569530261539499)
     }
+
+    fun isInvalid(): Boolean{
+        return latitude.isNaN() || longitude.isNaN() || latitude < -91 || latitude > 91 || longitude < -181 || longitude > 181;
+    }
+
+    fun validOrNull(): Coordinate? {
+        if (isInvalid()) return null
+        return Coordinate(latitude, longitude)
+    }
 }
 
 // PlaneInfo and AppState live in androidMain (sharedLogic/src/androidMain/.../AppState.kt),

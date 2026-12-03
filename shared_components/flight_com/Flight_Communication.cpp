@@ -18,7 +18,7 @@ bool Flight_Communication::sendPacket(const BasePacket& packet) {
 }
 
 void Flight_Communication::sendPosition() {
-    const Coordinate position = GPS_Reader.getCurrentPosition();
+    const Coordinate position = GPS_Reader.getCurrentPosition().value_or(Coordinate::invalid());
     const PositionUpdate packet = {
         GPS_Reader.getGPSLatestTime(),
         position

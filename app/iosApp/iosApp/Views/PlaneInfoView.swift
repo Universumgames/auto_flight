@@ -81,6 +81,11 @@ struct PlaneInfoView: View {
                     "planeInfo.position",
                     value: String(format: "%.6f, %.6f", position.latitude, position.longitude)
                 )
+            } else {
+                LabeledContent(
+                    "planeInfo.position",
+                    value: "INVALID"
+                )
             }
             LabeledContent("planeInfo.altitude", value: String(format: "%.1f m", plane.calculatedAltitude))
             LabeledContent("planeInfo.heading", value: String(format: "%.0f°", plane.heading))

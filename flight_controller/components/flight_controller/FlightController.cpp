@@ -101,7 +101,7 @@ void FlightControllerClass::flightTaskEntry(void* param) {
         ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Battery percentage: %d%%", batteryPercentage);
         FlightStorage.updatePlaneBatteryPercentage(batteryPercentage, currentTime);
         //auto planeAngle = Gyroscope.getAngle();
-        auto position = FlightStorage.updatePlanePosition(GPS_Reader.getCurrentPosition(), currentTime);
+        auto position = FlightStorage.updatePlanePosition(GPS_Reader.getCurrentPosition().value_or(Coordinate::invalid()), currentTime);
         auto pressure = FlightStorage.updatePlanePressure(Barometer.getPressure(), currentTime);
         vTaskDelay(1);
         auto groundPressure = FlightStorage.getBasePressure();
@@ -314,7 +314,7 @@ void FlightControllerClass::steerToWaypoint(Coordinate waypoint, float height, G
     // --- Rudder: steer toward waypoint ---
     int8_t rudder = 0;
     if (FlightStorage.getFlightState() == FlightState::FLYING && !Coordinate::isInvalid(waypoint)) {
-        auto currentPosition = GPS_Reader.getCurrentPosition();
+        auto currentPosition = GPS_Reader.getCurrentPosition().value_or(Coordinate::invalid());
         if (!Coordinate::isInvalid(currentPosition)) {
             const float bearing = SteeringLaw::computeBearing(currentPosition, waypoint);
             const float headingErrorDeg = SteeringLaw::headingError(bearing, compassHeading);

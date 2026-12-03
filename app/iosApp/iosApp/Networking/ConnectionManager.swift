@@ -58,114 +58,59 @@ final class ConnectionManager {
     private func failAllWaitingRequests() {
         let pending = waitingRequests
         waitingRequests = [:]
+        let count = pending.values.reduce(0) { $0 + $1.count }
+        if count > 0 {
+            Log.requests.warning("Link lost, failing \(count) pending request(s)")
+        }
         pending.values.joined().forEach { $0(nil) }
     }
 
     func onNotify(_ topic: CharacteristicUUID, _ data: Data) {
+        let packets = wire.FrontendPackets.shared
         switch topic {
             case .position:
-                onFramePositionData(data: data)
+                handle(topic, data, packets.decodePositionUpdate) { PacketParsing.applyPositionPacket($0) }
             case .componentStatus:
-                onFrameConnectionUpdate(data: data)
+                handle(topic, data, packets.decodeComponentStatus) { PacketParsing.applyConnectionPacket(state, $0) }
             case .sensorUpdate:
-                onFrameSensorUpdate(data: data)
+                handle(topic, data, packets.decodeSensorUpdate) { PacketParsing.applySensorPacket(state, $0) }
             case .plannedArea:
-                onFrameAreaDefine(data: data)
+                handle(topic, data, packets.decodePlannedArea) { PacketParsing.applyAreaDefinePacket(state, $0) }
             case .plannedRoute:
-                onFrameRoutePlanned(data: data)
+                handle(topic, data, packets.decodePlannedRoute) { PacketParsing.applyRoutePlannedPacket(state, $0) }
             case .flightData:
-                onFrameFlightData(data: data)
-            case .routeHistory:
-                print("route history unhandles")
-            case .routeHistoryRequest:
-                print("route request unhandled")
-            case .plannedRouteConfirmation:
-                print("route confirm unhandled")
-            case .dataRequest:
-                print("data request unhandled")
+                handle(topic, data, packets.decodeFlightPacket) { PacketParsing.applyFlightDataPacket(state, $0) }
             case .cnnClassifierMetadataBasic:
-                onBasicCNNClassifierMetadataData(data: data)
+                handle(topic, data, packets.decodeBasicCNNClassifierMetadata) { PacketParsing.applyBasicCNNMetadataPacket(state, $0) }
             case .cnnClassifierMetadata:
-                onCNNClassifierMetadataData(data: data)
+                handle(topic, data, packets.decodeCNNClassifierMetadata) { PacketParsing.applyCNNMetadataPacket(state, $0) }
+            case .routeHistory, .routeHistoryRequest, .plannedRouteConfirmation, .dataRequest:
+                Log.packets.debug("[\(topic.logName, privacy: .public)] no handler, ignoring \(data.count) bytes")
         }
-        guard let base = wire.FrontendPackets.shared.decodeBase(
-            hex: data.hexEncoded
-        ) else { return }
-        print(
-            "Received notification for topic \(topic) from source \(base.id) with timestamp \(base.timestamp)"
-        )
+        guard let base = packets.decodeBase(hex: data.hexEncoded) else { return }
         let key = WaitRequestKey(characteristic: topic, sourceId: base.id)
         guard let callbacks = waitingRequests.removeValue(forKey: key) else { return }
-        print("Calling \(callbacks.count) waiting callbacks for \(key)")
+        Log.requests.info("[\(topic.logName, privacy: .public)] plane \(base.id, privacy: .public): resuming \(callbacks.count) waiter(s)")
         callbacks.forEach { $0(data) }
     }
 
     // MARK: - Notifications
-    
-    private func onFrameConnectionUpdate(data: Data) {
-        guard let packet = wire.FrontendPackets.shared.decodeComponentStatus(hex: data.hexEncoded) else {
+
+    /// Decodes one notification, applies it and logs the result under `Log.packets`.
+    private func handle<Packet>(
+        _ topic: CharacteristicUUID,
+        _ data: Data,
+        _ decode: (String) -> Packet?,
+        apply: (Packet) -> Void
+    ) {
+        guard let packet = decode(data.hexEncoded) else {
+            Log.packets.error("[\(topic.logName, privacy: .public)] failed to decode \(data.count) bytes: \(data.hexEncoded, privacy: .public)")
             return
         }
-        PacketParsing.applyConnectionPacket(state, packet)
-        print("Connection update received: \(packet)")
+        apply(packet)
+        Log.packets.debug("[\(topic.logName, privacy: .public)] \(String(describing: packet), privacy: .public)")
     }
-    
-    private func onFrameSensorUpdate(data: Data) {
-        guard let packet = wire.FrontendPackets.shared.decodeSensorUpdate(hex: data.hexEncoded) else {
-            return
-        }
-        PacketParsing.applySensorPacket(state, packet)
-        print("Sensor update received: \(packet)")
-    }
-    
-    private func onFramePositionData(data: Data) {
-        guard let packet = wire.FrontendPackets.shared.decodePositionUpdate(hex: data.hexEncoded) else {
-            return
-        }
-        PacketParsing.applyPositionPacket(packet)
-        print("Flight update received: \(packet)")
-    }
-    
-    private func onFrameRoutePlanned(data: Data) {
-        guard let packet = wire.FrontendPackets.shared.decodePlannedRoute(
-            hex: data.hexEncoded
-        ) else { return }
-        PacketParsing.applyRoutePlannedPacket(state, packet)
-        print("Route plan update received: \(packet)")
-    }
-    
-    private func onFrameAreaDefine(data: Data) {
-        guard let packet = wire.FrontendPackets.shared.decodePlannedArea(
-            hex: data.hexEncoded
-        ) else { return }
-        PacketParsing.applyAreaDefinePacket(state, packet)
-        print("Area define update received: \(packet)")
-    }
-    
-    private func onFrameFlightData(data: Data) {
-        guard let packet = wire.FrontendPackets.shared.decodeFlightPacket(
-            hex: data.hexEncoded
-        ) else { return }
-        PacketParsing.applyFlightDataPacket(state, packet)
-        print("Flight data received: \(packet)")
-    }
-    
-    private func onCNNClassifierMetadataData(data: Data) {
-        guard let packet = wire.FrontendPackets.shared.decodeCNNClassifierMetadata(
-            hex: data.hexEncoded
-        ) else { return }
-        PacketParsing.applyCNNMetadataPacket(state, packet)
-        print("CNN Metadata received: \(packet)")
-    }
-    
-    private func onBasicCNNClassifierMetadataData(data: Data) {
-        guard let packet = wire.FrontendPackets.shared.decodeBasicCNNClassifierMetadata(
-            hex: data.hexEncoded
-        ) else { return }
-        PacketParsing.applyBasicCNNMetadataPacket(state, packet)
-        print("Basic CNN Metadata received: \(packet)")
-    }
-    
+
     // MARK: - Manual fetching
     
     func submitArea(planeId: PlaneID, polygon: [Coordinate], routeSettings: wire.RouteSettings, onResult: @escaping (AreaSubmitResult) -> Void) {
@@ -175,8 +120,10 @@ final class ConnectionManager {
             }
             do {
                 try await bluetooth.write(.plannedArea, data: data)
+                Log.requests.info("Submitted area for plane \(planeId, privacy: .public) (\(polygon.count) points)")
                 Task { @MainActor in onResult(.ACCEPTED) }
             } catch {
+                Log.requests.error("Submitting area for plane \(planeId, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
                 onResult(.FAILED)
             }
         }
@@ -198,10 +145,12 @@ final class ConnectionManager {
                 }
             }
             if con2?.flightState == .FLYING {
+                Log.requests.notice("Route confirmed for plane \(planeId, privacy: .public), plane is flying")
                 return .ACCEPTED
             }
+            Log.requests.warning("Route confirmation for plane \(planeId, privacy: .public) not accepted, flight state: \(String(describing: con2?.flightState), privacy: .public)")
         } catch {
-            print("Failed to confirm route: \(error)")
+            Log.requests.error("Failed to confirm route for plane \(planeId, privacy: .public): \(error.localizedDescription, privacy: .public)")
         }
         return .FAILED
     }
@@ -213,8 +162,9 @@ final class ConnectionManager {
             }
             do {
                 try await bluetooth.write(.dataRequest, data: data)
+                Log.requests.info("Requested \(String(describing: type), privacy: .public) from plane \(sourceId, privacy: .public)")
             } catch {
-                print("Failed to request update for \(type): \(error)")
+                Log.requests.error("Failed to request \(String(describing: type), privacy: .public) from plane \(sourceId, privacy: .public): \(error.localizedDescription, privacy: .public)")
             }
         }
     }

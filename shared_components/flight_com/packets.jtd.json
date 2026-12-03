@@ -110,10 +110,11 @@
         "kotlinRejectNaN": true,
         "cppBody": [
           "static bool isInvalid(Coordinate coord) {",
-          "    return coord.latitude < -91 || coord.latitude > 91 || coord.longitude < -181 || coord.longitude > 181;",
+          "    return std::isnan(coord.latitude) || std::isnan(coord.longitude) || coord.latitude < -91 || coord.latitude > 91 || coord.longitude < -181 || coord.longitude > 181;",
           "}",
           "[[nodiscard]] glm::vec2 toVec2() const { return glm::vec2(longitude, latitude); }",
-          "static Coordinate fromVec2(const glm::vec2& v) { return Coordinate{v.x, v.y}; }"
+          "static Coordinate fromVec2(const glm::vec2& v) { return Coordinate{v.x, v.y}; }",
+          "static Coordinate invalid() { return Coordinate{COORDINATE_INVALID_VALUE, COORDINATE_INVALID_VALUE}; }"
         ]
       }
     },
