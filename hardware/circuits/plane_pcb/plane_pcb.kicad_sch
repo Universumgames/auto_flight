@@ -861,7 +861,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Transistor_BJT:Q_NPN_BEC"
+		(symbol "Transistor_BJT:Q_NPN_EBC"
 			(pin_names
 				(offset 0)
 				(hide yes)
@@ -882,7 +882,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "Q_NPN_BEC"
+			(property "Value" "Q_NPN_EBC"
 				(at 5.08 -1.27 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -915,7 +915,7 @@
 					)
 				)
 			)
-			(property "Description" "NPN transistor, base/emitter/collector"
+			(property "Description" "NPN transistor, emitter/base/collector"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -937,7 +937,7 @@
 					)
 				)
 			)
-			(property "Sim.Pins" "1=B 2=E 3=C"
+			(property "Sim.Pins" "1=E 2=B 3=C"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -959,7 +959,7 @@
 					)
 				)
 			)
-			(symbol "Q_NPN_BEC_0_1"
+			(symbol "Q_NPN_EBC_0_1"
 				(polyline
 					(pts
 						(xy -2.54 0) (xy 0.635 0)
@@ -996,7 +996,7 @@
 					)
 				)
 			)
-			(symbol "Q_NPN_BEC_1_1"
+			(symbol "Q_NPN_EBC_1_1"
 				(polyline
 					(pts
 						(xy 0.635 0.635) (xy 2.54 2.54)
@@ -1033,10 +1033,10 @@
 						(type outline)
 					)
 				)
-				(pin input line
-					(at -5.08 0 0)
+				(pin passive line
+					(at 2.54 -5.08 90)
 					(length 2.54)
-					(name "B"
+					(name "E"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1051,10 +1051,10 @@
 						)
 					)
 				)
-				(pin passive line
-					(at 2.54 -5.08 90)
+				(pin input line
+					(at -5.08 0 0)
 					(length 2.54)
-					(name "E"
+					(name "B"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -6692,8 +6692,9 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_BJT:Q_NPN_BEC")
+		(lib_id "Transistor_BJT:Q_NPN_EBC")
 		(at 129.54 50.8 0)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6712,7 +6713,7 @@
 				)
 			)
 		)
-		(property "Value" "U1"
+		(property "Value" "2N2222A"
 			(at 129.54 46.8 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8304,7 +8305,7 @@
 				)
 			)
 		)
-		(property "Value" "220R"
+		(property "Value" "4k7"
 			(at 128.524 67.056 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8633,7 +8634,7 @@
 				)
 			)
 		)
-		(property "Value" "220R"
+		(property "Value" "4k7"
 			(at 115.57 45.434 0)
 			(show_name no)
 			(do_not_autoplace no)
