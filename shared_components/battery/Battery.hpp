@@ -22,10 +22,11 @@ public:
     /// other getters if the sense board may not be connected.
     [[nodiscard]] bool isAvailable() const;
 
-    // The 4S pack is sensed through its balance leads: AIN0 taps B- to cell1+,
-    // AIN1 taps to cell2+, AIN2 to cell3+, AIN3 to cell4+/pack+. Each channel
-    // therefore reads the *cumulative* voltage from pack negative, so the
-    // per-cell voltage is the difference between successive channels.
+    // The 3S pack is sensed through its balance leads. On the plane PCB the taps
+    // are wired in reverse order: AIN2 reads B- to cell1+, AIN1 to cell2+ and
+    // AIN0 to cell3+/pack+ (AIN3 is unused). Each channel therefore reads the
+    // *cumulative* voltage from pack negative, so the per-cell voltage is the
+    // difference between successive taps. See channelMux in Battery.cpp.
     /// Voltage of each individual cell in millivolts, index 0 = cell nearest B-.
     std::array<int, MAX_BATTERY_CELL_COUNT> getCellVoltagesMillivolts();
 
