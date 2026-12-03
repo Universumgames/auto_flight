@@ -121,6 +121,17 @@ final class PlaneInfo {
             ]
         )
     }
+    
+    func jumpToConfigurationState(_ state: ConfigurationState){
+        var stack: [ConfigurationState] = []
+        repeat {
+            stack
+                .append(
+                    stack.last?.next ?? .AREA_SELECTION
+                )
+        } while stack.last != state && stack.count < 10
+        wizardStep = stack
+    }
 
     static var defaultPlaneID: PlaneID { SharedLogic.DEFAULT_PLANE_ID }
     static var defaultPlane: PlaneInfo {

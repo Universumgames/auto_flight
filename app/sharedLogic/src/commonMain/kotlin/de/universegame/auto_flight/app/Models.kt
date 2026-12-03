@@ -22,7 +22,7 @@ enum class ConfigurationState {
     ROUTE_APPROVAL("configurationState.route.approval", 2),
     STARTING("configurationState.starting", 3),
     FLYING("configurationState.flying", 4),
-    FINISHING("configurationState.finishing", 5),;
+    FINISHING("configurationState.finishing", 5), ;
 
     val translationKey: String
     val index: Int
@@ -32,21 +32,19 @@ enum class ConfigurationState {
         this.index = index
     }
 
+    val previous: ConfigurationState
+        get() = fromIndex(index - 1)
     val next: ConfigurationState
-    get() = fromIndex(index + 1)
+        get() = fromIndex(index + 1)
 
     companion object {
         fun fromIndex(index: Int): ConfigurationState {
-            return when (index) {
-                -1 -> CONNECTION
-                0 -> AREA_SELECTION
-                1 -> ROUTE_APPROVAL
-                2 -> STARTING
-                3 -> FLYING
-                4 -> FINISHING
-                5 -> CONNECTION
-                else -> CONNECTION
+            for(state in entries) {
+                if (state.index == index) {
+                    return state
+                }
             }
+            return CONNECTING
         }
 
         fun fromFlightState(flightState: FlightState): ConfigurationState {
@@ -64,13 +62,13 @@ enum class ConfigurationState {
 data class Coordinate(
     val latitude: Double,
     val longitude: Double,
-){
-    companion object{
+) {
+    companion object {
         val defaultLocation: Coordinate
             get() = Coordinate(51.316310347903176, 6.569530261539499)
     }
 
-    fun isInvalid(): Boolean{
+    fun isInvalid(): Boolean {
         return latitude.isNaN() || longitude.isNaN() || latitude < -91 || latitude > 91 || longitude < -181 || longitude > 181;
     }
 

@@ -15,6 +15,13 @@ struct RouteView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack{
+                Button(String(localized: "area.btn.back"), role: .cancel) {
+                    withAnimation{
+                        appState
+                            .planes[planeId]?.wizardStep = [.AREA_SELECTION]
+                    }
+                }
+                .buttonStyle(.borderedProminent)
                 WizardProgressBar(wizardStep: .ROUTE_APPROVAL)
                 Spacer()
                 Button(String(localized: "area.btn.nextStep")) {

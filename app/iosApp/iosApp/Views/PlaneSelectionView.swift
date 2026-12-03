@@ -67,8 +67,9 @@ struct PlaneSelectionView: View {
                 if !collapsed {
                     HStack {
                         Button(String(localized: "connection.btn.nextStep")) {
-                            pair.value.wizardStep = [ConfigurationState.Companion.shared
-                                .fromFlightState(flightState: pair.value.flightState)]
+                            pair.value
+                                .wizardStep = [ConfigurationState.Companion.shared
+                                    .fromFlightState(flightState: pair.value.flightState)]
                             appState.navigationPath = [pair.key]
                         }
                         .buttonStyle(.borderedProminent)
