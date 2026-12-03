@@ -73,14 +73,11 @@ struct AreaView: View {
         .connectedToolbar(planeId: planeId)
         .task {
             loading = true
-            var areaDefinition = await connectionManager.cache.readArea(planeId)
+            let areaDefinition = await connectionManager.cache.readArea(planeId)
             if let areaDefinition {
                 polygon = areaDefinition.shape
             }
-            areaDefinition = await connectionManager.queryArea(planeId)
-            if let areaDefinition {
-                polygon = areaDefinition.shape
-            }
+            connectionManager.requestArea(planeId)
             loading = false
         }
     }

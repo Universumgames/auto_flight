@@ -243,6 +243,10 @@ final class ConnectionManager {
             .decodePlannedArea(hex: data.hexEncoded)
     }
     
+    func requestArea(_ sourceId: PlaneID) {
+        requestUpdate(sourceId, wire.PacketType.PLANNED_AREA)
+    }
+    
     func requestCNNMetadata(_ sourceId: PlaneID) {
         Task{
             await cache.readCNNMetadata(sourceId)
