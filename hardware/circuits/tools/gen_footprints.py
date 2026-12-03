@@ -4,10 +4,8 @@ with no standard-library equivalent.
 
 - Heltec_WiFi_LoRa_32_V3.2: the dev board's 2x18 THT header. Board outline
   and pin pitch are confirmed (50.2 x 25.5mm, 18 pins/row @ 2.54mm, per
-  Heltec's own published specs). Row-to-row spacing is NOT confirmed from a
-  datasheet drawing (estimated at 20.32mm, a common spacing for this style
-  of ESP32 dev board) -- flagged for verification, see tools/README.md,
-  before this board is fabricated. Also attaches a user-supplied STEP model
+  Heltec's own published specs). Row-to-row spacing is 22.86mm (corrected
+  from an earlier 20.32mm estimate, see tools/README.md). Also attaches a user-supplied STEP model
   -- see the comment at its `(model ...)` block below for the rotation
   reasoning, and tools/README.md for how it compares to the other STEP file
   that was considered and not used.
@@ -113,9 +111,9 @@ def main():
         '\t)\n'
     )
     heltec = dual_row_header(
-        "Heltec_WiFi_LoRa_32_V3.2", pins_per_row=18, row_spacing=20.32,
+        "Heltec_WiFi_LoRa_32_V3.2", pins_per_row=18, row_spacing=22.86,
         descr="Heltec WiFi LoRa 32 V3.2 dev board, 2x18 THT header, "
-              "row spacing ESTIMATED at 20.32mm -- verify before fab, see tools/README.md",
+              "row spacing 22.86mm",
         tags="heltec esp32 lora devboard",
         board_w=50.2, board_h=25.5, model_block=heltec_model,
         # Default left-to-right numbering: pin 1 (GND, then the two 3V3 pins)

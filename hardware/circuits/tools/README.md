@@ -82,8 +82,8 @@ kicad-cli pcb drc <project>.kicad_pcb --output drc_report.txt --severity-all
 - **`gen_footprints.py`**: the footprints with no standard-library
   equivalent — the Heltec module's 2×18 THT header, and the I2C level
   converter's 2×6 THT header (2.54mm pitch, 11.5mm row spacing, given
-  directly by the user, not estimated). The Heltec's row spacing is an
-  **estimated** dimension — see below. It also attaches a 3D model at
+  directly by the user, not estimated). The Heltec's row spacing is 22.86mm
+  (corrected from an earlier estimate — see below). It also attaches a 3D model at
   `../kicad_libs/auto_flight.3dshapes/Heltec_WiFi_LoRa_32_V3.2.step` — a
   user-supplied STEP export from GrabCAD ("Heltec V3 (ESP32 LoRa) —
   Simplified 3D Model for Mechanical Integration"), rotated 90° about Z to
@@ -147,8 +147,9 @@ kicad-cli pcb drc <project>.kicad_pcb --output drc_report.txt --severity-all
 - **`#DIMENSIONS-UNVERIFIED` — footprints needing a caliper/datasheet check
   before ordering boards:**
   - Heltec module footprint: pin pitch (2.54mm) and pins-per-row (18) are
-    confirmed from Heltec's published specs; **row-to-row spacing (20.32mm)
-    is an estimate**, not confirmed from a dimensioned drawing.
+    confirmed from Heltec's published specs; row-to-row spacing was
+    corrected from the original 20.32mm estimate to **22.86mm** (one 2.54mm
+    step wider) after checking against the real board.
   - All the generic `Connector_PinHeader_2.54mm:PinHeader_1x0N` footprints
     used for breakout boards (GT-U8 GPS, BMP280, MPU6050, ADS1115, battery
     fuel gauge) assume a single 0.1"-pitch THT row, which is true for most
