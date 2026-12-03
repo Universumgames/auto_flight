@@ -10,8 +10,10 @@ import SwiftUI
 /// `[ConfigurationState]` inner) and crashes reconciling them
 /// (`AnyNavigationPath.Error.comparisonTypeMismatch`). Flattening both into one
 /// path of one type avoids that entirely.
+///
+/// The selected plane (`appState.navigationPath`) is not a screen of its own: each
+/// route carries its plane ID, so the stack holds exactly one screen per wizard step.
 private enum ConnectedRoute: Hashable {
-    case plane(PlaneID)
     case configuration(PlaneID, ConfigurationState)
 }
 
@@ -26,26 +28,21 @@ struct PlaneSelectionView: View {
     private var routePath: Binding<[ConnectedRoute]> {
         Binding(
             get: {
-                var path = appState.navigationPath.map { ConnectedRoute.plane($0) }
-                if let planeID = appState.navigationPath.last, let plane = appState.planes[planeID] {
-                    path += plane.wizardStep.map { ConnectedRoute.configuration(planeID, $0) }
-                }
-                return path
+                guard let planeID = appState.navigationPath.last,
+                      let plane = appState.planes[planeID] else { return [] }
+                return plane.wizardStep.map { ConnectedRoute.configuration(planeID, $0) }
             },
             set: { newPath in
-                var planeIDs: [PlaneID] = []
-                var wizardSteps: [ConfigurationState] = []
-                for route in newPath {
-                    switch route {
-                    case let .plane(id):
-                        planeIDs.append(id)
-                    case let .configuration(_, state):
-                        wizardSteps.append(state)
-                    }
+                // Popping past the first step returns to the plane list: deselect the
+                // plane but keep its wizard progress for the card's progress bar.
+                guard let planeID = appState.navigationPath.last, !newPath.isEmpty else {
+                    appState.navigationPath = []
+                    return
                 }
-                appState.navigationPath = planeIDs
-                if let planeID = planeIDs.last {
-                    appState.planes[planeID]?.wizardStep = wizardSteps
+                appState.planes[planeID]?.wizardStep = newPath.map {
+                    switch $0 {
+                    case let .configuration(_, state): state
+                    }
                 }
             }
         )
@@ -72,7 +69,7 @@ struct PlaneSelectionView: View {
                         Button(String(localized: "connection.btn.nextStep")) {
                             pair.value.wizardStep = [ConfigurationState.Companion.shared
                                 .fromFlightState(flightState: pair.value.flightState)]
-                            appState.navigationPath.append(pair.key)
+                            appState.navigationPath = [pair.key]
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(!appState.totalIsConnected)
@@ -115,8 +112,6 @@ struct PlaneSelectionView: View {
             .navigationTitle(Text(String(localized: "connection.navTitle")))
             .navigationDestination(for: ConnectedRoute.self) { route in
                 switch route {
-                case let .plane(planeID):
-                    AreaView(planeId: planeID)
                 case let .configuration(planeID, state):
                     switch state {
                     case .AREA_SELECTION:
