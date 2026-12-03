@@ -250,6 +250,10 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
         case PacketType::CNN_CLASSIFIER_METADATA:
             Flight_Communication::sendCNNClassifierMetadata();
             break;
+        case PacketType::FLIGHT_DATA:
+            Flight_Communication::sendFlightData(FlightStorage.getFlightState(), nextWaypointIndex, getNextWaypoint(),
+                                                 targetAltitude, lastCheckedArea);
+            break;
         default:
             ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Unhandled requested type: 0x%02x", request->requestedType);
             break;
@@ -341,7 +345,7 @@ void FlightControllerClass::steerToWaypoint(Coordinate waypoint, float height, G
     MotorComMaster.sendFullControlPacket(aileron, pitch, thrust, rudder);
 }
 
-std::optional<CoveredQuadrilateral> FlightControllerClass::checkArea(float height, Coordinate currentPosition) {
+std::optional<ScanResult> FlightControllerClass::checkArea(float height, Coordinate currentPosition) {
     auto status = CameraComMaster.getScanResultStatus();
     switch (status) {
     case CameraCommunication::ScanResultStatus::WORKING: {
@@ -367,13 +371,13 @@ std::optional<CoveredQuadrilateral> FlightControllerClass::checkArea(float heigh
         ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Camera scan result is ready");
         auto result = CameraComMaster.getScanResult();
         if (result.has_value()) {
-            auto hasMetadata = FlightStorage.getCNNClassifierMetadata().name.empty() == false;
-            const auto label = hasMetadata ? FlightStorage.getCNNClassifierMetadata().labels[result->resultId] : "Unknown";
+            const auto& labels = FlightStorage.getCNNClassifierMetadata().labels;
+            const int top = result->topClass();
+            const std::string label = top >= 0 && static_cast<size_t>(top) < labels.size() ? labels[top] : "Unknown";
+            const float confidence = top >= 0 ? result->classProbabilities[top] : 0.0f;
             ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Received scan result from camera: id=%d label=%s confidence=%.2f",
-                     result->resultId, label.c_str(), result->confidence);
-            return CoveredQuadrilateral{
-                std::vector(std::begin(result->area), std::end(result->area))
-            };
+                     top, label.c_str(), confidence);
+            return result;
         }
         ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Failed to create CoveredQuadrilateral from camera scan result");
         return std::nullopt;

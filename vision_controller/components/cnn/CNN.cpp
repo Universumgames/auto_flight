@@ -174,18 +174,17 @@ std::optional<CameraCommunication::ScanResult> CNN::classify(const Camera::Frame
 
     Prediction top{};
     // inference_run writes kNumLabels scores, also for a single sigmoid output
-    std::vector<float> allScores(scores ? kNumLabels : 0);
-    if (!inference_run(&top, scores ? allScores.data() : nullptr)) {
+    std::vector<float> allScores(kNumLabels);
+    if (!inference_run(&top, allScores.data())) {
         return std::nullopt;
     }
     if (scores) {
-        *scores = std::move(allScores);
+        *scores = allScores;
     }
     ESP_LOGI(TAG, "Classified as %s (%d) with confidence %.3f", top.label, top.index, top.confidence);
 
     CameraCommunication::ScanResult result;
-    result.resultId = static_cast<uint8_t>(top.index);
-    result.confidence = top.confidence;
+    result.classProbabilities = std::move(allScores);
     return result;
 }
 

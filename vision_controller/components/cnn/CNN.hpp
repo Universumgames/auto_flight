@@ -53,7 +53,7 @@ public:
      * (like the training preprocessing) and run inference.
      * Not thread safe, the model input and the decode buffer are shared between calls.
      * @param frame frame from Camera::captureFrame, JPEG or a raw format supported by FrameData
-     * @return result with resultId = class index into kLabels and its confidence, area is left default
+     * @return result with the probability of every class (indexed like kLabels), area is left default
      *         (it depends on the scan request, not the image). std::nullopt if decoding or inference failed.
      * @param scores if not null, set to the score of every label (indexed like kLabels) on success
      */

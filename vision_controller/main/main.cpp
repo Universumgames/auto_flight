@@ -57,8 +57,12 @@ static void printClassification(const std::optional<CameraCommunication::ScanRes
         printf("Inference failed\n");
         return;
     }
-    printf("Result: %s (%u) with confidence %.3f\n", kLabels[result->resultId], result->resultId,
-           result->confidence);
+    const int top = result->topClass();
+    if (top < 0) {
+        printf("Result: no class probabilities\n");
+    } else {
+        printf("Result: %s (%d) with confidence %.3f\n", kLabels[top], top, result->classProbabilities[top]);
+    }
     for (size_t i = 0; i < scores.size(); ++i) {
         printf("\t%s: %.3f\n", kLabels[i], scores[i]);
     }

@@ -35,7 +35,7 @@ private:
     AltitudeHoldController altitudeHold;
     AttitudeController attitude;
 
-    CoveredQuadrilateral lastCheckedArea;
+    ScanResult lastCheckedArea;
 
     void communicationCallback(LoRaPacket packet);
 
@@ -53,7 +53,7 @@ private:
 
     void steerToWaypoint(Coordinate waypoint, float height, GyroscopeClass::GroundAngle angle, float compassHeading);
 
-    std::optional<CoveredQuadrilateral> checkArea(float height, Coordinate currentPosition);
+    std::optional<ScanResult> checkArea(float height, Coordinate currentPosition);
 
     void updateConnectionStates();
 

@@ -90,11 +90,12 @@ private:
     // Guarded by stateMutex
     CameraCommunication::ScanResultStatus status = CameraCommunication::ScanResultStatus::WAITING;
     std::optional<CameraCommunication::ScanResult> scanResult;
-    // CBOR encoded once (CameraCommunication::encodeMetadata), the master reads them in chunks
+    // CBOR encoded once (CameraCommunication::encodeCbor), the master reads them in chunks
     std::vector<uint8_t> basicMetadataCbor;
     std::vector<uint8_t> fullMetadataCbor;
-    // Chunk offset of the last METADATA_BASIC / METADATA_FULL write, used by the following read
-    uint32_t metadataOffset = 0;
+    std::vector<uint8_t> scanResultCbor;
+    // Chunk offset of the last METADATA_BASIC / METADATA_FULL / SCAN_RESULT_DATA write, used by the following read
+    uint32_t chunkOffset = 0;
 
     Camera* camera = nullptr;
     CNN* classifier = nullptr;

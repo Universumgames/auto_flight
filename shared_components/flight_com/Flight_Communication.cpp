@@ -120,7 +120,7 @@ void Flight_Communication::sendComponentStatus() {
     sendPacket(status);
 }
 
-void Flight_Communication::sendFlightData(FlightState state, size_t nextWaypointIndex, Coordinate nextWaypoint, float targetAltitude, const CoveredQuadrilateral& lastCheckedArea) {
+void Flight_Communication::sendFlightData(FlightState state, size_t nextWaypointIndex, Coordinate nextWaypoint, float targetAltitude, const ScanResult& lastCheckedArea) {
     const FlightPacket packet = {
         GPS_Reader.getGPSLatestTime(),
         state,

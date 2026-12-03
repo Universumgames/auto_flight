@@ -176,6 +176,25 @@
         "description": "The area the plane covered on a single check"
       }
     },
+    "ScanResult": {
+      "properties": {
+        "classProbabilities": { "elements": { "type": "float32" }, "metadata": { "description": "Probability per class, indexed by class id (same order as the classifier labels)" } },
+        "area": { "ref": "CoveredQuadrilateral", "metadata": { "description": "The ground area the camera saw when the picture was taken" } }
+      },
+      "metadata": {
+        "description": "Result of a camera scan, sent from the camera controller to the flight controller over I2C as CBOR",
+        "cppBody": [
+          "/// Index of the most probable class, -1 if there are no probabilities",
+          "int topClass() const {",
+          "    int best = -1;",
+          "    for (size_t i = 0; i < classProbabilities.size(); ++i) {",
+          "        if (best < 0 || classProbabilities[i] > classProbabilities[best]) best = static_cast<int>(i);",
+          "    }",
+          "    return best;",
+          "}"
+        ]
+      }
+    },
 
     "BasePacket": {
       "properties": {
@@ -258,7 +277,7 @@
         "nextWaypointIndex": { "ref": "Size", "metadata": { "description": "Index of nextWaypoint within the planned route" } },
         "nextWaypoint": { "ref": "Coordinate" },
         "targetAltitude": { "type": "float32" },
-        "lastCheckedArea": { "ref": "CoveredQuadrilateral" }
+        "lastCheckedArea": { "ref": "ScanResult" }
       },
       "metadata": { "extends": "BasePacket", "kotlinDecoder": "decodeFlightPacket" }
     },

@@ -86,21 +86,25 @@ std::optional<ScanRequest> ScannerControllerClass::waitForScanRequest(int timeou
 }
 
 void ScannerControllerClass::setScanResult(const std::optional<ScanResult>& result) {
+    // Encoded once, every chunk the master requests is cut from it
+    auto cbor = result ? encodeCbor(*result) : std::vector<uint8_t>{};
     xSemaphoreTake(stateMutex, portMAX_DELAY);
     scanResult = result;
-    status = ScanResultStatus::READY;
+    scanResultCbor = std::move(cbor);
+    // No result (classification failed): back to WAITING so the master requests a new scan
+    status = result ? ScanResultStatus::READY : ScanResultStatus::WAITING;
     xSemaphoreGive(stateMutex);
 }
 
 void ScannerControllerClass::setClassifierMetadata(const BasicCNNClassifierMetadata& metadata) {
-    auto cbor = encodeMetadata(metadata);
+    auto cbor = encodeCbor(metadata);
     xSemaphoreTake(stateMutex, portMAX_DELAY);
     basicMetadataCbor = std::move(cbor);
     xSemaphoreGive(stateMutex);
 }
 
 void ScannerControllerClass::setFullClassifierMetadata(const CNNClassifierMetadata& metadata) {
-    auto cbor = encodeMetadata(metadata);
+    auto cbor = encodeCbor(metadata);
     ESP_LOGI(TAG_SCANNER_CONTROLLER, "Full classifier metadata: %u bytes CBOR", static_cast<unsigned>(cbor.size()));
     xSemaphoreTake(stateMutex, portMAX_DELAY);
     fullMetadataCbor = std::move(cbor);
@@ -115,16 +119,19 @@ void ScannerControllerClass::handleReceive(const uint8_t* data, size_t length) {
             return;
         }
         auto request = decodeScanRequest(data + 1, length - 1);
-        xQueueOverwrite(scanRequestQueue, &request);
+        if (request) {
+            xQueueOverwrite(scanRequestQueue, &*request);
+        }
     }
-    else if (data[0] == METADATA_BASIC || data[0] == METADATA_FULL) {
-        // Selects the chunk the following read returns, see CameraCommunication::METADATA_CHUNK_SIZE
+    else if (data[0] == METADATA_BASIC || data[0] == METADATA_FULL || data[0] == SCAN_RESULT_DATA) {
+        // Selects the chunk the following read returns, see CameraCommunication::CHUNK_SIZE
+        const uint32_t offset = decodeChunkOffset(data + 1, length - 1);
         xSemaphoreTake(stateMutex, portMAX_DELAY);
-        metadataOffset = decodeMetadataOffset(data + 1, length - 1);
+        chunkOffset = offset;
         xSemaphoreGive(stateMutex);
-        if (metadataOffset == 0) {
+        if (offset == 0) {
             // A new transfer, drop what an aborted one left in the tx buffer before the master reads
-            resetMetadataTransmitBuffer(slaveHandle);
+            resetTransmitBuffer(slaveHandle);
         }
     }
 }
@@ -140,7 +147,7 @@ void ScannerControllerClass::handleRequest(uint8_t command) {
         break;
     }
     case METADATA_BASIC: {
-        auto res = sendCNNClassifierMetadata(basicMetadataCbor, metadataOffset, slaveHandle);
+        auto res = sendCNNClassifierMetadata(basicMetadataCbor, chunkOffset, slaveHandle);
         if (!res) {
             ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send classifier metadata");
         }
@@ -154,15 +161,18 @@ void ScannerControllerClass::handleRequest(uint8_t command) {
         break;
     }
     case SCAN_RESULT_DATA: {
-        auto res = sendScanResult(scanResult.value_or(ScanResult{}), slaveHandle);
-        status = ScanResultStatus::WAITING;
+        auto res = sendScanResult(scanResultCbor, chunkOffset, slaveHandle);
+        // Only after the last chunk was handed out, so the master can restart a failed transfer at offset 0
+        if (res && isLastChunk(scanResultCbor.size(), chunkOffset)) {
+            status = ScanResultStatus::WAITING;
+        }
         if (!res) {
             ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send scan result");
         }
         break;
     }
     case METADATA_FULL: {
-        auto res = sendFullMetadata(fullMetadataCbor, metadataOffset, slaveHandle);
+        auto res = sendFullMetadata(fullMetadataCbor, chunkOffset, slaveHandle);
         if (!res) {
             ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send full metadata");
         }
@@ -237,7 +247,7 @@ void ScannerControllerClass::processImage(Camera::FrameData* frameData, const Sc
     if (result) {
         // the ground quad the camera saw when the picture was taken
         const auto corners = camera->getFrustumCorners(request);
-        std::copy(corners.begin(), corners.end(), result->area);
+        result->area.areaPoints.assign(corners.begin(), corners.end());
     }
     setScanResult(result);
 }
