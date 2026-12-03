@@ -530,7 +530,7 @@
       "netlist": "",
       "plot": "",
       "specctra_dsn": "",
-      "step": "../plane_pcb.step",
+      "step": "../plane_pcb.stl",
       "vrml": ""
     },
     "page_layout_descr_file": ""

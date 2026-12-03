@@ -67,6 +67,7 @@ void BaseControllerClass::loopTaskEntry(void* param) {
             -1// Battery.getVoltagePercentage()
         };
         Cache.savePacket(DeviceId::BASE_STATION, PacketType::SENSOR_UPDATE, sensor.serialize());
+        Flight_Communication::sendSensorUpdate();
 
         auto connection = ComponentStatus{
             time,

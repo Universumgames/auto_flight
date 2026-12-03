@@ -33,7 +33,7 @@ void Flight_Communication::sendSensorUpdate() {
     float altitude = BarometerClass::calculateAltitude(FlightStorage.getBasePressure(), pressure);
     int batteryPercent = FlightStorage.getPlaneBatteryPercentage();
 #else
-    float altitude = 0.0;
+    float altitude = Barometer.getEstimatedAltitude();
     int heading = 0;
     int batteryPercent = -1;
 #endif
