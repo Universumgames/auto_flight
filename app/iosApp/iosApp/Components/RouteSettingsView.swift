@@ -11,6 +11,8 @@ import SharedLogic
 /// Editor for all fields of `RouteSettings` as defined in packets.jtd.json.
 struct RouteSettingsView: View {
     @Binding var routeSettings: SwiftRouteSettings
+    
+    let readOnly: Bool
 
     var body: some View {
         VStack {
@@ -74,6 +76,7 @@ struct RouteSettingsView: View {
                 isOn: $routeSettings.considerPointDistance
             )
         }
+        .disabled(readOnly)
     }
 
     /// Turns a Kotlin enum name like `FOUR_POINT_INTERPOLATION` into `Four Point Interpolation`.
@@ -82,6 +85,38 @@ struct RouteSettingsView: View {
     }
 }
 
+struct CollapsableRouteSettingsView: View{
+    @Binding var routeSettings: SwiftRouteSettings
+    
+    let readOnly: Bool
+    
+    @State private var settingsOpen = false
+    
+    var body: some View{
+        Section(isExpanded: $settingsOpen) {
+            RouteSettingsView(routeSettings: $routeSettings, readOnly: readOnly)
+        } header: {
+            Button {
+                withAnimation {
+                    settingsOpen.toggle()
+                }
+            } label: {
+                HStack{
+                    Text("area.settings")
+                    Spacer()
+                    Image(systemName: settingsOpen ? "chevron.up" : "chevron.down")
+                        .foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
 #Preview {
-    RouteSettingsView(routeSettings: .constant(SwiftRouteSettings.standard))
+    RouteSettingsView(
+        routeSettings: .constant(SwiftRouteSettings.standard),
+        readOnly: false
+    )
 }

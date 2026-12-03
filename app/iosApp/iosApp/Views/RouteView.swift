@@ -11,6 +11,7 @@ struct RouteView: View {
     @State private var plannedRoute: [Coordinate] = []
     @State private var hash: UInt64 = 0
     @State private var pollTask: Task<Void, Never>?
+    @State private var routeSettings: SwiftRouteSettings = .standard
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -32,6 +33,18 @@ struct RouteView: View {
                 .buttonStyle(.borderedProminent)
             }
             .padding(.horizontal)
+            
+            VStack(alignment: .leading, spacing: 12) {
+                CollapsableRouteSettingsView(
+                    routeSettings: .constant(routeSettings),
+                    readOnly: true
+                )
+            }
+            .padding()
+            .background(Color(.secondarySystemBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .padding(.horizontal)
+            
             ZStack {
                 RouteMapView(
                     plannedRoute: plannedRoute,
@@ -75,6 +88,7 @@ struct RouteView: View {
                 if let route, !route.route.isEmpty {
                     plannedRoute = route.route
                     hash = route.routeHash
+                    routeSettings = SwiftRouteSettings(settings: route.settings)
                     return
                 }
                 tries += 1

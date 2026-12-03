@@ -10,7 +10,6 @@ struct AreaView: View {
     @State private var polygon: [Coordinate] = []
     @State private var routeSettings: SwiftRouteSettings = .standard
     @State private var loading = false
-    @State private var settingsOpen = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -27,25 +26,10 @@ struct AreaView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 Text(String(localized: "area.instructions")).font(.subheadline).foregroundStyle(.secondary)
-                Section(isExpanded: $settingsOpen) {
-                    RouteSettingsView(routeSettings: $routeSettings)
-                } header: {
-                    Button {
-                        withAnimation {
-                            settingsOpen.toggle()
-                        }
-                    } label: {
-                        HStack{
-                            Text("area.settings")
-                            Spacer()
-                            Image(systemName: settingsOpen ? "chevron.up" : "chevron.down")
-                                .foregroundStyle(.secondary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    
-                }
+                CollapsableRouteSettingsView(
+                    routeSettings: $routeSettings,
+                    readOnly: false
+                )
             }
             .padding()
             .background(Color(.secondarySystemBackground))
