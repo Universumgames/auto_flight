@@ -78,7 +78,7 @@ enum PacketParsing {
         } else {
             let plane = self.plane(current, id: packet.sourceId)
             plane.pressure = Double(packet.pressure)
-            // plane.calculatedAltitude = Double(packet.altitude)
+            plane.calculatedAltitude = Double(packet.altitude)
             plane.heading = Double(packet.heading)
             plane.batteryPercentage = Int(packet.batteryPercent)
         }
