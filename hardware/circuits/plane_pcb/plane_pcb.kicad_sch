@@ -4389,7 +4389,7 @@
 		)
 		(uuid "a80714ec-49d9-4727-9f0d-c31e0f8d2f55")
 	)
-	(label "5V"
+	(label "5V_SERVO"
 		(at 139.7 123.19 0)
 		(effects
 			(font
@@ -5739,7 +5739,7 @@
 		)
 		(uuid "096230f5-a5f3-42c6-86c4-f9fb83075892")
 	)
-	(label "UART_RX"
+	(label "SBUS_RX"
 		(at 137.16 55.88 0)
 		(effects
 			(font
@@ -5909,7 +5909,7 @@
 		)
 		(uuid "48473c45-eff0-4feb-bbef-e15b167a33ee")
 	)
-	(label "5V"
+	(label "5V_SERVO"
 		(at 167.64 39.37 0)
 		(effects
 			(font
@@ -10044,6 +10044,250 @@
 				)
 			)
 		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 165.1 127 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a790442f-e53b-4d15-af8d-702d5d223770")
+		(property "Reference" "JP1"
+			(at 167.64 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "Servo 5V Jumper"
+			(at 167.64 129.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+			(at 165.1 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "2-pin header, closed with a jumper cap"
+			(at 165.1 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "52797a67-a727-4d9d-841b-8708bf6793d8")
+		)
+		(pin "2"
+			(uuid "11e46b13-c2c9-436b-af5d-e1b36b07224e")
+		)
+		(instances
+			(project "plane_pcb"
+				(path "/29bba210-234b-4ec4-8132-8ca35576c137"
+					(reference "JP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "5V"
+		(at 154.94 127 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "97c63edc-3423-4b52-a359-1e6d2b818144")
+	)
+	(wire
+		(pts
+			(xy 154.94 127) (xy 160.02 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "109d6bbe-47d9-4515-acc4-bc3d5748745d")
+	)
+	(label "5V_SERVO"
+		(at 154.94 129.54 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "efce5455-d286-4105-903a-8a94c4b8eed9")
+	)
+	(wire
+		(pts
+			(xy 154.94 129.54) (xy 160.02 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "88e54a87-b3cf-4e76-8613-ba6c96f805cd")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 165.1 60.96 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "f60a212e-9b0c-4cbe-91a6-5d8976442e5b")
+		(property "Reference" "JP2"
+			(at 167.64 60.96 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SBUS Jumper"
+			(at 167.64 63.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+			(at 165.1 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "2-pin header, closed with a jumper cap"
+			(at 165.1 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "98ebb02c-70cb-4919-a615-1f05a0844bd8")
+		)
+		(pin "2"
+			(uuid "a65e15cb-cf2c-4903-83c2-1528d379dd27")
+		)
+		(instances
+			(project "plane_pcb"
+				(path "/29bba210-234b-4ec4-8132-8ca35576c137"
+					(reference "JP2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "SBUS_RX"
+		(at 149.86 60.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5b2d71bf-28af-43f8-98cf-d40e47581e1d")
+	)
+	(wire
+		(pts
+			(xy 149.86 60.96) (xy 160.02 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7b6b3b41-8c05-4a33-b899-80c904e2252c")
+	)
+	(label "UART_RX"
+		(at 149.86 63.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7faeedb6-7a95-4e09-818e-c23cba43c25e")
+	)
+	(wire
+		(pts
+			(xy 149.86 63.5) (xy 160.02 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1db51eaa-50e2-4021-8c03-f7171845d0f0")
 	)
 	(sheet_instances
 		(path "/"
