@@ -12120,91 +12120,14 @@
 		(layer "Edge.Cuts")
 		(uuid "9cb0b5ca-92a3-4b7d-ad31-2f5e6341223c")
 	)
-	(gr_text "Cell_1"
-		(at 219 103 0)
-		(layer "F.SilkS")
-		(uuid "07089fc7-6c52-4b7c-94f7-e87db73ef903")
-		(effects
-			(font
-				(size 0.3 0.3)
-				(thickness 0.05)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "Cell_2"
-		(at 219 107.5 0)
-		(layer "F.SilkS")
-		(uuid "065a05a8-2b30-4d8f-9a5f-d8fb6eb83fa4")
-		(effects
-			(font
-				(size 0.3 0.3)
-				(thickness 0.05)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "Cell_3"
-		(at 219 113.5 0)
-		(layer "F.SilkS")
-		(uuid "287db5c8-52d7-4c7d-ab84-808f0e7a40fc")
-		(effects
-			(font
-				(size 0.3 0.3)
-				(thickness 0.05)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-	)
 	(gr_text "5V"
 		(at 166 82 0)
 		(layer "F.SilkS")
 		(uuid "4dd8e9c2-3e1f-4866-9816-91860dea0c0d")
 		(effects
 			(font
-				(size 0.5 0.5)
-				(thickness 0.075)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "GND"
-		(at 236.5 93 0)
-		(layer "F.SilkS")
-		(uuid "bfb85751-4abb-43cd-ac58-deb7545751ed")
-		(effects
-			(font
-				(size 0.5 0.5)
-				(thickness 0.075)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "Created by Universegame\nhttps://github.com/Universumgames/auto_flight"
-		(at 218.5 152.75 0)
-		(layer "F.SilkS")
-		(uuid "f48ed352-615b-41f5-9d34-2a5802d08741")
-		(effects
-			(font
-				(size 0.5 0.5)
-				(thickness 0.125)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-	)
-	(gr_text "Rev1.3\n(03.12.26)"
-		(at 218.5 149.75 0)
-		(layer "F.SilkS")
-		(uuid "0fb38ced-8f83-4a3a-80aa-0da4b3e70d4a")
-		(effects
-			(font
-				(size 0.7 0.7)
-				(thickness 0.125)
-				(bold yes)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 			(justify left bottom)
 		)
@@ -12215,8 +12138,8 @@
 		(uuid "819306cf-3390-4f1d-a426-7bd854a043a9")
 		(effects
 			(font
-				(size 0.75 0.75)
-				(thickness 0.1)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 			(justify left bottom)
 		)
@@ -12227,7 +12150,7 @@
 		(uuid "7c978a40-dc5d-407a-82ed-13324610520d")
 		(effects
 			(font
-				(size 0.75 0.75)
+				(size 0.8 0.8)
 				(thickness 0.15)
 			)
 			(justify left bottom)
@@ -12239,7 +12162,7 @@
 		(uuid "0f0712b4-3ade-4002-a05f-3ad29786fe6f")
 		(effects
 			(font
-				(size 0.75 0.75)
+				(size 0.8 0.8)
 				(thickness 0.15)
 			)
 			(justify left bottom)
@@ -12251,14 +12174,88 @@
 		(uuid "a3cb4a1d-fb1a-465f-9c95-625f880a99ba")
 		(effects
 			(font
-				(size 0.75 0.75)
+				(size 0.8 0.8)
 				(thickness 0.15)
 			)
 			(justify left bottom)
 		)
 	)
+	(gr_text "GND"
+		(at 234 89 0)
+		(layer "F.SilkS")
+		(uuid "bfb85751-4abb-43cd-ac58-deb7545751ed")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "Rev1.3\n(03.12.26)"
+		(at 216.6 147 0)
+		(layer "F.SilkS")
+		(uuid "0fb38ced-8f83-4a3a-80aa-0da4b3e70d4a")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "Created by\nUniversegame\nhttps://github.com/\nUniversumgames/auto_flight"
+		(at 216.6 152.3 0)
+		(layer "F.SilkS")
+		(uuid "f48ed352-615b-41f5-9d34-2a5802d08741")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+	)
+	(gr_text "1S"
+		(at 219.5 102.8 0)
+		(layer "F.SilkS")
+		(uuid "07089fc7-6c52-4b7c-94f7-e87db73ef903")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "2S"
+		(at 219.5 107.3 0)
+		(layer "F.SilkS")
+		(uuid "065a05a8-2b30-4d8f-9a5f-d8fb6eb83fa4")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+				(bold yes)
+			)
+		)
+	)
+	(gr_text "3S"
+		(at 219.5 113.3 0)
+		(layer "F.SilkS")
+		(uuid "287db5c8-52d7-4c7d-ab84-808f0e7a40fc")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+				(bold yes)
+			)
+		)
+	)
 	(gr_text "Power"
-		(at 239.5 96.6 90)
+		(at 239 96.6 90)
 		(layer "F.SilkS")
 		(uuid "ae194bcd-f089-4696-ac18-205a04f0c426")
 		(effects
@@ -12270,7 +12267,7 @@
 		)
 	)
 	(gr_text "Battery Balancer"
-		(at 239.5 121.5 90)
+		(at 239 117.5 90)
 		(layer "F.SilkS")
 		(uuid "f000bc8a-d986-4443-9703-01f26beaf88b")
 		(effects
@@ -12318,7 +12315,7 @@
 		)
 	)
 	(gr_text "+"
-		(at 239.1 98.5 0)
+		(at 238.5 98.5 0)
 		(layer "F.SilkS")
 		(uuid "fe75c210-7490-443a-bafa-02d6b83f53b2")
 		(effects
@@ -12329,7 +12326,7 @@
 		)
 	)
 	(gr_text "-"
-		(at 239.1 101 0)
+		(at 238.5 101 0)
 		(layer "F.SilkS")
 		(uuid "b9c6266f-eb49-4a45-a6e3-005a3b5bf3fa")
 		(effects
@@ -12398,27 +12395,27 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "Created by Universegame\nhttps://github.com/\n  Universumgames/auto_flight"
-		(at 218 81.5 0)
-		(layer "B.SilkS")
-		(uuid "015ad357-1651-4e38-b05c-ba3e788a19bd")
-		(effects
-			(font
-				(size 0.5 0.5)
-				(thickness 0.125)
-				(bold yes)
-			)
-			(justify left bottom mirror)
-		)
-	)
-	(gr_text "Rev1.0_2\n(04.10.26)"
+	(gr_text "Rev1.3\n(03.12.26)"
 		(at 218 79 0)
 		(layer "B.SilkS")
 		(uuid "c68d6c58-664a-433a-bbd1-b4a31a3b95fd")
 		(effects
 			(font
-				(size 0.7 0.7)
-				(thickness 0.125)
+				(size 0.8 0.8)
+				(thickness 0.15)
+				(bold yes)
+			)
+			(justify left bottom mirror)
+		)
+	)
+	(gr_text "Created by Universegame\nhttps://github.com/\nUniversumgames/auto_flight"
+		(at 218 84 0)
+		(layer "B.SilkS")
+		(uuid "015ad357-1651-4e38-b05c-ba3e788a19bd")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
 				(bold yes)
 			)
 			(justify left bottom mirror)
