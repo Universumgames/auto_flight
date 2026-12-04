@@ -6279,7 +6279,7 @@
 		)
 		(uuid "ecffdfc9-112c-46b4-bd5d-6b12cdf8eb58")
 	)
-	(label "GPS_TX"
+	(label "GPS_RX"
 		(at 38.1 148.59 0)
 		(effects
 			(font
@@ -10288,6 +10288,46 @@
 			(type default)
 		)
 		(uuid "1db51eaa-50e2-4021-8c03-f7171845d0f0")
+	)
+	(label "GPS_TX"
+		(at 38.1 130.81 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ce5998c6-85f9-4751-89d9-504e0d4a2cea")
+	)
+	(wire
+		(pts
+			(xy 38.1 130.81) (xy 45.72 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d395175c-5b61-4b0e-94d7-937347a9c7f1")
+	)
+	(label "GPS_RX"
+		(at 72.39 191.77 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ea39de94-8925-49d8-b136-880c019faf67")
+	)
+	(wire
+		(pts
+			(xy 69.85 191.77) (xy 72.39 191.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "21569c0a-007c-4fb0-9437-2b3c61e18862")
 	)
 	(sheet_instances
 		(path "/"
