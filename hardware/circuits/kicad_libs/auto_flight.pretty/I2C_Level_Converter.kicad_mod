@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "4-channel bidirectional logic-level converter breakout, 2x6 THT header, 2.54mm pitch, 11.5mm row spacing, 15x13.2mm board outline (all given directly, not estimated)")
+	(descr "4-channel bidirectional logic-level converter breakout, 2x6 THT header, 2.54mm pitch, 11.5mm row spacing, 15x13.2mm board (all given directly, not estimated); silkscreen outline 15x13.8mm to clear the pads")
 	(tags "level shifter logic converter i2c")
 	(property "Reference" "REF**"
 		(at 0 -8.75 0)
@@ -53,8 +53,8 @@
 	(attr through_hole)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_rect
-		(start -7.5 -6.6)
-		(end 7.5 6.6)
+		(start -7.5 -6.9)
+		(end 7.5 6.9)
 		(stroke
 			(width 0.15)
 			(type solid)

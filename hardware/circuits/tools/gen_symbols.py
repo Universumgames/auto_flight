@@ -154,7 +154,7 @@ def main():
 
     descriptions = {
         "GT-U8-GPS-module_1": "GT-U8 GPS module breakout (5-pin: VCC/GND/TX/RX/PPS)",
-        "Heltec_WiFi_LoRa_32_V3.2": "Heltec WiFi LoRa 32 V3.2 dev board (ESP32-S3 + SX1262), 36-pin dual header",
+        "Heltec_WiFi_LoRa_32_V3.2": "Heltec WiFi LoRa 32 V3.2 dev board (ESP32-S3 + SX1262), 36-pin dual header. Pins 1-18 = Heltec header J3 (GND/3V3/3V3/GPIO37...), pins 19-36 = Heltec header J2 (GND/5V/Ve/Ve...)",
         "I2C_level_converter_444e27d4b4b231371fe2ccfc428902c1_1":
             "Generic 4-channel bidirectional logic-level converter breakout, 12 pins "
             "(HV/GND/HV1-4, LV/GND/LV1-4); only 2 of 4 channels used, for I2C SDA/SCL. "
@@ -165,7 +165,7 @@ def main():
         "ADS1115_0c5b9a9f966b84ee9b687c538575febb_1":
             "ADS1115 4-channel ADC breakout, 10 pins (VDD/GND/SCL/SDA/ADDR/ALRT/A0-A3); "
             "ALRT and A3 are on the real part but weren't wired in the Fritzing source",
-        "Arduino Nano3(fix)": "Arduino Nano (generic pinout box; footprint is the real Module:Arduino_Nano)",
+        "Arduino Nano3(fix)": "Arduino Nano (generic pinout box). Use footprint auto_flight:Arduino_Nano: its pads 16-30 run VIN...D13, reversed vs. the stock Module:Arduino_Nano, so do not swap to the stock footprint",
     }
 
     chunks = []

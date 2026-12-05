@@ -1945,7 +1945,7 @@
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R6"
-			(at 3.5 0 0)
+			(at 0 -1.75 0)
 			(layer "F.SilkS")
 			(uuid "8d3e997f-261e-4e2b-83e3-fa49bec07e57")
 			(effects
@@ -4688,8 +4688,8 @@
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
-			(start -7.5 -6.6)
-			(end 7.5 6.6)
+			(start -7.5 -6.9)
+			(end 7.5 6.9)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -5522,7 +5522,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
+	(footprint "auto_flight:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical_Pin4Marked"
 		(layer "F.Cu")
 		(uuid "7f34b4d4-a87c-4a28-bc6a-01f0a79c9413")
 		(at 235 108.5 -90)
@@ -8837,7 +8837,7 @@
 				)
 			)
 		)
-		(property "Description" "Heltec WiFi LoRa 32 V3.2 dev board (ESP32-S3 + SX1262), 36-pin dual header"
+		(property "Description" "Heltec WiFi LoRa 32 V3.2 dev board (ESP32-S3 + SX1262), 36-pin dual header. Pins 1-18 = Heltec header J3 (GND/3V3/3V3/GPIO37...), pins 19-36 = Heltec header J2 (GND/5V/Ve/Ve...)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -8863,8 +8863,8 @@
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
-			(start -25.1 -12.75)
-			(end 25.1 12.75)
+			(start -24.49 -12.75)
+			(end 25.71 12.75)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -11694,7 +11694,7 @@
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor handsolder")
 		(property "Reference" "R5"
-			(at 3.5 0 0)
+			(at -3.5 0 0)
 			(layer "F.SilkS")
 			(uuid "2a25406f-dd02-4555-b425-fbafa0d1a46f")
 			(effects
@@ -13276,7 +13276,7 @@
 		)
 	)
 	(gr_text "Battery Balancer"
-		(at 239 117.5 90)
+		(at 239 113 90)
 		(layer "F.SilkS")
 		(uuid "f000bc8a-d986-4443-9703-01f26beaf88b")
 		(effects
@@ -13357,7 +13357,7 @@
 		)
 	)
 	(gr_text "-"
-		(at 239.1 108.5 0)
+		(at 239.1 116 0)
 		(layer "F.SilkS")
 		(uuid "1ea76e7d-ba83-4a31-8ead-ca449fd26a8a")
 		(effects

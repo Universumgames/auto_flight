@@ -382,7 +382,7 @@
 					)
 				)
 			)
-			(property "Description" "Heltec WiFi LoRa 32 V3.2 dev board (ESP32-S3 + SX1262), 36-pin dual header"
+			(property "Description" "Heltec WiFi LoRa 32 V3.2 dev board (ESP32-S3 + SX1262), 36-pin dual header. Pins 1-18 = Heltec header J3 (GND/3V3/3V3/GPIO37...), pins 19-36 = Heltec header J2 (GND/5V/Ve/Ve...)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
