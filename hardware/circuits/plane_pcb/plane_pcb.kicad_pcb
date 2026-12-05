@@ -6496,7 +6496,7 @@
 				)
 			)
 		)
-		(property "Value" "1S"
+		(property "Value" "3S"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "54229ee5-dfdf-4dcc-a320-f54d893ff924")
@@ -11860,7 +11860,7 @@
 				)
 			)
 		)
-		(property "Value" "3S"
+		(property "Value" "1S"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "1d354c48-020e-41a2-b913-c79c6ce32597")
@@ -13201,7 +13201,7 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "Rev1.3\n(03.12.26)"
+	(gr_text "Rev1.4\n(05.12.26)"
 		(at 221.5 153 0)
 		(layer "F.SilkS")
 		(uuid "0fb38ced-8f83-4a3a-80aa-0da4b3e70d4a")
@@ -13227,7 +13227,7 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "1S"
+	(gr_text "3S"
 		(at 219.5 102.8 0)
 		(layer "F.SilkS")
 		(uuid "07089fc7-6c52-4b7c-94f7-e87db73ef903")
@@ -13251,7 +13251,7 @@
 			)
 		)
 	)
-	(gr_text "3S"
+	(gr_text "1S"
 		(at 219.5 113.3 0)
 		(layer "F.SilkS")
 		(uuid "287db5c8-52d7-4c7d-ab84-808f0e7a40fc")
@@ -13415,7 +13415,7 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "Rev1.3\n(03.12.26)"
+	(gr_text "Rev1.4\n(05.12.26)"
 		(at 218 79 0)
 		(layer "B.SilkS")
 		(uuid "c68d6c58-664a-433a-bbd1-b4a31a3b95fd")
