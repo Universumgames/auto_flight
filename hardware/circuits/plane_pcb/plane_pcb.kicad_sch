@@ -4249,7 +4249,7 @@
 		)
 		(uuid "d6943f8e-cb93-4ff0-880d-56a0e0baac49")
 	)
-	(label "CELL1"
+	(label "CELL3"
 		(at 166.37 218.44 0)
 		(effects
 			(font
@@ -4289,7 +4289,7 @@
 		)
 		(uuid "a4662936-ae7f-4d90-9bc3-169314027d0b")
 	)
-	(label "CELL3"
+	(label "CELL1"
 		(at 204.47 223.52 0)
 		(effects
 			(font
@@ -4309,7 +4309,7 @@
 		)
 		(uuid "eb2db2c6-7fc0-4f98-99dd-447a164c9711")
 	)
-	(label "BAL_GND"
+	(label "CELL3"
 		(at 217.17 218.44 180)
 		(effects
 			(font
@@ -4329,7 +4329,7 @@
 		)
 		(uuid "67c4a2e9-d582-4755-8ab3-b568eec06e20")
 	)
-	(label "CELL1"
+	(label "CELL2"
 		(at 217.17 220.98 180)
 		(effects
 			(font
@@ -4349,7 +4349,7 @@
 		)
 		(uuid "32487a32-8dac-40d6-afc2-259df7bf870a")
 	)
-	(label "CELL2"
+	(label "CELL1"
 		(at 217.17 223.52 180)
 		(effects
 			(font
@@ -4369,7 +4369,7 @@
 		)
 		(uuid "b088bd15-e690-44e6-b3b2-0e194cdbbdd6")
 	)
-	(label "CELL3"
+	(label "BAL_GND"
 		(at 217.17 226.06 180)
 		(effects
 			(font

@@ -22,8 +22,8 @@ public:
     /// other getters if the sense board may not be connected.
     [[nodiscard]] bool isAvailable() const;
 
-    // The 3S pack is sensed through its balance leads: AIN0 reads B- to cell1+,
-    // AIN1 to cell2+ and AIN2 to cell3+/pack+ (AIN3 is unused). Each channel
+    // The 3S pack is sensed through its balance leads: AIN2 reads B- to cell1+,
+    // AIN1 to cell2+ and AIN0 to cell3+/pack+ (AIN3 is unused). Each channel
     // therefore reads the *cumulative* voltage from pack negative, so the
     // per-cell voltage is the difference between successive taps.
     // See channelMux in Battery.cpp.

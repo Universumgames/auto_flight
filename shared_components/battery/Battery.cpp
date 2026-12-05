@@ -66,10 +66,11 @@ uint32_t BatteryClass::readChannelMillivolts(const ads111x_mux_t mux) {
 
 std::array<int, MAX_BATTERY_CELL_COUNT> BatteryClass::getCellVoltagesMillivolts() {
     // Indexed by the cell whose positive tap is read (0 = cell1+, nearest B-).
-    // Plane PCB (JST-XH balance header): pin 1 = B- = GND, pin 2 (cell1+) ->
-    // AIN0, pin 3 (cell2+) -> AIN1, pin 4 (cell3+/pack+) -> AIN2.
+    // Plane PCB (JST-XH balance header): pin 4 = B- = GND (via JP3), pin 3
+    // (cell1+) -> AIN2, pin 2 (cell2+) -> AIN1, pin 1 (cell3+/pack+) -> AIN0.
+    // Each pin goes to the divider next to it, so the channel order is reversed.
     static constexpr ads111x_mux_t channelMux[MAX_BATTERY_CELL_COUNT] = {
-        ADS111X_MUX_0_GND, ADS111X_MUX_1_GND, ADS111X_MUX_2_GND
+        ADS111X_MUX_2_GND, ADS111X_MUX_1_GND, ADS111X_MUX_0_GND
     };
 
     std::array<int, MAX_BATTERY_CELL_COUNT> cumulativeMillivolts{};
