@@ -30,7 +30,7 @@ void BatteryClass::begin(char cellCount) {
     I2C_ERROR_LOG(TAG_BATTERY, "set mode failed", err);
     err = ads111x_set_data_rate(adsHandle, ADS111X_DATA_RATE_128);
     I2C_ERROR_LOG(TAG_BATTERY, "set data rate failed", err);
-    err = ads111x_set_gain(adsHandle, ADS111X_GAIN_6V144);
+    err = ads111x_set_gain(adsHandle, adcGain);
     I2C_ERROR_LOG(TAG_BATTERY, "set gain failed", err);
 }
 
@@ -60,7 +60,7 @@ uint32_t BatteryClass::readChannelMillivolts(const ads111x_mux_t mux) {
     err = ads111x_get_value(adsHandle, &raw);
     I2C_ERROR_LOG(TAG_BATTERY, "get value failed", err);
 
-    const float adcVolts = (static_cast<float>(raw) / ADS111X_MAX_VALUE) * ads111x_gain_values[ADS111X_GAIN_6V144];
+    const float adcVolts = (static_cast<float>(raw) / ADS111X_MAX_VALUE) * ads111x_gain_values[adcGain];
     return static_cast<uint32_t>(adcVolts * voltageDividerRatio * 1000.0f);
 }
 

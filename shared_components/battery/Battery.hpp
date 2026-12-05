@@ -58,6 +58,10 @@ private:
     // so V_adc = V_tap * 10k / (47k + 10k); un-scale by (47k + 10k) / 10k.
     static constexpr float voltageDividerRatio = (47.0f + 10.0f) / 10.0f;
 
+    // Full 3S pack (12.6V) gives 12.6V / 5.7 = 2.21V at the ADC, so +-4.096V
+    // is the smallest range that doesn't clip (+-2.048V would).
+    static constexpr ads111x_gain_t adcGain = ADS111X_GAIN_4V096;
+
     // Conversions can take a few ms; bound the busy-poll so a stuck/disconnected
     // ADC can't hang whoever is reading the battery state.
     static constexpr uint32_t maxConversionPollAttempts = 20;
