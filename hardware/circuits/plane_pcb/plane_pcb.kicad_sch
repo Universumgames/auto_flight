@@ -4309,7 +4309,7 @@
 		)
 		(uuid "eb2db2c6-7fc0-4f98-99dd-447a164c9711")
 	)
-	(label "GND_MAIN"
+	(label "BAL_GND"
 		(at 217.17 218.44 180)
 		(effects
 			(font
@@ -10683,6 +10683,128 @@
 			(justify left bottom)
 		)
 		(uuid "e11cdcfa-5585-44ce-b3d0-a3070952fd58")
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x02")
+		(at 165.1 152.4 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "f4eebe96-f54a-4222-bcb8-bd397672ab1b")
+		(property "Reference" "JP3"
+			(at 167.64 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "Balance GND Jumper"
+			(at 167.64 154.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+			(at 165.1 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "2-pin header, closed with a jumper cap"
+			(at 165.1 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9176d34e-c241-4d47-989d-832c928e9b1b")
+		)
+		(pin "2"
+			(uuid "320171f3-dcb9-494d-8022-83135c8c06ec")
+		)
+		(instances
+			(project "plane_pcb"
+				(path "/29bba210-234b-4ec4-8132-8ca35576c137"
+					(reference "JP3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "BAL_GND"
+		(at 154.94 152.4 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "eafb955a-6e57-4a44-9e3f-fecf89fbf4dd")
+	)
+	(wire
+		(pts
+			(xy 154.94 152.4) (xy 160.02 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "55761c54-5e80-48ea-a6a8-81f40bcaa0ad")
+	)
+	(label "GND_MAIN"
+		(at 154.94 154.94 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2870be10-423f-4d7e-9e31-f3aedddcf191")
+	)
+	(wire
+		(pts
+			(xy 154.94 154.94) (xy 160.02 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b79f3b5e-c0e3-4579-a9f8-0afdd4aa4233")
 	)
 	(sheet_instances
 		(path "/"
