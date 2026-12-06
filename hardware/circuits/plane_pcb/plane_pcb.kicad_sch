@@ -8812,7 +8812,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+		(property "Footprint" "auto_flight:GY-BMP280_1x04_P2.54mm"
 			(at 123.19 163.83 0)
 			(hide yes)
 			(show_name no)

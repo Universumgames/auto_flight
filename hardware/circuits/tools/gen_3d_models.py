@@ -142,8 +142,9 @@ def gy271():
 
 
 def bmp280():
-    """4-pin GY-BMP280 (VCC GND SCL SDA): ~11.5 x 10.5mm, one 2.5mm hole."""
-    n, L, W = 4, 11.5, 10.5
+    """4-pin GY-BMP280 (VCC GND SCL SDA): 13.1mm along the header (measured
+    2026-12-07, was ~11.5mm) x 10.5mm, centred on the pin row, one 2.5mm hole."""
+    n, L, W = 4, 13.1, 10.5
     y0 = -(L - (n - 1) * PITCH) / 2
     b = Board("GY-BMP280_4pin", -1.3, y0, W, L, PCB_PURPLE)
     b.header_holes(0, 0, n)
@@ -174,11 +175,12 @@ def ads1115():
 
 def level_shifter():
     """4-channel BSS138 level shifter, centered on auto_flight:
-    I2C_Level_Converter (2x6 pins, rows at y=+-5.75): 15 x 13.2mm board,
+    I2C_Level_Converter (2x6 pins, rows at y=+-5.5, i.e. 11.0mm apart as
+    measured 2026-12-07): 15 x 13.2mm board,
     one SOT-23 MOSFET + two pull-ups per channel."""
     b = Board("I2C_Level_Converter", -7.5, -6.6, 15.0, 13.2, PCB_BLUE)
-    b.header_holes(-6.35, -5.75, 6, dx=PITCH, dy=0)
-    b.header_holes(-6.35, 5.75, 6, dx=PITCH, dy=0)
+    b.header_holes(-6.35, -5.5, 6, dx=PITCH, dy=0)
+    b.header_holes(-6.35, 5.5, 6, dx=PITCH, dy=0)
     for i, x in enumerate([-5.4, -1.8, 1.8, 5.4]):
         b.box(f"Q{i}", x, 0, 2.9, 1.3, 1.0, IC_BLACK)
         b.chip_0603(f"RH{i}", x, -2.8, rot=0)

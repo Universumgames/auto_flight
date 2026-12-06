@@ -11,8 +11,8 @@ with no standard-library equivalent.
   that was considered and not used.
 
 - I2C_Level_Converter: the 4-channel logic-level shifter's 2x6 THT header.
-  Pin pitch (2.54mm) and row spacing (11.5mm) both given directly by the
-  user (not estimated).
+  Pin pitch (2.54mm) given directly by the user; row spacing 11.0mm
+  measured on the real board by the user on 2026-12-07 (was 11.5mm).
 """
 import subprocess
 from pathlib import Path
@@ -134,17 +134,18 @@ def main():
     )
 
     level_converter = dual_row_header(
-        "I2C_Level_Converter", pins_per_row=6, row_spacing=11.5,
+        "I2C_Level_Converter", pins_per_row=6, row_spacing=11.0,
         descr="4-channel bidirectional logic-level converter breakout, 2x6 THT header, "
-              "2.54mm pitch, 11.5mm row spacing, 15x13.2mm board (all given directly, not estimated); silkscreen outline 15x13.8mm to clear the pads",
+              "2.54mm pitch, 11.0mm row spacing (measured), 15x13.2mm board; silkscreen outline 15x13.3mm to clear the pads",
         tags="level shifter logic converter i2c",
         # Board is 13.2 x 15mm (given directly): 15mm along the pin rows
         # (comfortably exceeds the 12.7mm span of 6 pins @ 2.54mm) and
-        # 13.2mm across them (exactly 11.5mm row spacing + 0.85mm margin
-        # each side). The pads (1.7mm) reach exactly to that edge, so the
-        # silkscreen outline is drawn 0.3mm further out per side to keep it
-        # off the exposed copper (otherwise DRC: silk clipped by mask).
-        board_w=15.0, board_h=13.8,
+        # 13.2mm across them. Rows are 11.0mm apart (measured 2026-12-07,
+        # was 11.5mm), so the 1.7mm pads reach to +-6.35mm, 0.25mm inside
+        # the board edge. The silkscreen outline is drawn at +-6.65mm (0.3mm
+        # beyond the pad copper, 15x13.3mm) to keep it off the exposed
+        # copper (otherwise DRC: silk clipped by mask).
+        board_w=15.0, board_h=13.3,
     )
 
     for name, content in [("Heltec_WiFi_LoRa_32_V3.2", heltec), ("I2C_Level_Converter", level_converter)]:
