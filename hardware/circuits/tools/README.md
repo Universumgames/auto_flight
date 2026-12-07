@@ -155,6 +155,15 @@ kicad-cli pcb drc <project>.kicad_pcb --output drc_report.txt --severity-all
     at the antenna end, as on the real board. Symbol pins 1–18
     (GND/3V3/3V3/GPIO37…) are the header Heltec calls J3, pins 19–36
     (GND/5V/Ve/Ve…) are Heltec's J2.
+  - The plane board uses `auto_flight:Heltec_WiFi_LoRa_32_V4` (hand-made from
+    the board copy of the V3.2 footprint, not generated): same 2×18 header,
+    plus pads 37–40 for the V4's 2×2 extra header at the antenna end
+    (pad 37 = GPIO15, 38 = GPIO16, 39 = GPIO17, 40 = GPIO18, from the J3
+    side to the J2 side; unconnected; positions scaled from the datasheet
+    drawing). Its symbol `auto_flight:Heltec_WiFi_LoRa_32_V4` is the V3.2
+    symbol plus pins 37–40, also hand-made (gen_symbols.py only makes V3.2)
+    and the V4 outline (51.69 × 25.4 mm with the antenna nose). The 3D model
+    is still the V3.2 STEP.
   - The barometer uses `auto_flight:GY-BMP280_1x04_P2.54mm`: the stock
     1x04 header plus a silkscreen/courtyard outline of the real module,
     10.5mm across the pins (to +X) × 13.1mm along them (measured

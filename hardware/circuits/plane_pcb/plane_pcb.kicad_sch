@@ -2473,7 +2473,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "auto_flight:Heltec_WiFi_LoRa_32_V3_2"
+		(symbol "auto_flight:Heltec_WiFi_LoRa_32_V4"
 			(pin_names
 				(offset 1.016)
 			)
@@ -2483,7 +2483,7 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "U"
-				(at -10.16 26.67 0)
+				(at -10.16 30.48 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -2493,8 +2493,8 @@
 					(justify left)
 				)
 			)
-			(property "Value" "Heltec_WiFi_LoRa_32_V3_2"
-				(at -10.16 25.4 0)
+			(property "Value" "Heltec_WiFi_LoRa_32_V4"
+				(at -10.16 29.21 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -2526,7 +2526,7 @@
 					)
 				)
 			)
-			(property "Description" "Heltec WiFi LoRa 32 V3.2 dev board (ESP32-S3 + SX1262), 36-pin dual header. Pins 1-18 = Heltec header J3 (GND/3V3/3V3/GPIO37...), pins 19-36 = Heltec header J2 (GND/5V/Ve/Ve...)"
+			(property "Description" "Heltec WiFi LoRa 32 V4 dev board (ESP32-S3R2 + SX1262), pin-compatible with V3. Pins 1-18 = Heltec header J3 (GND/3V3/3V3/GPIO37...), pins 19-36 = Heltec header J2 (GND/5V/Ve/Ve...), pins 37-40 = 2x2 extra header at the antenna end (GPIO15, GPIO16 | GPIO17, GPIO18)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2537,9 +2537,9 @@
 					)
 				)
 			)
-			(symbol "Heltec_WiFi_LoRa_32_V3_2_0_1"
+			(symbol "Heltec_WiFi_LoRa_32_V4_0_1"
 				(rectangle
-					(start -10.16 24.13)
+					(start -10.16 27.94)
 					(end 10.16 -24.13)
 					(stroke
 						(width 0.254)
@@ -2550,7 +2550,7 @@
 					)
 				)
 			)
-			(symbol "Heltec_WiFi_LoRa_32_V3_2_1_1"
+			(symbol "Heltec_WiFi_LoRa_32_V4_1_1"
 				(pin power_in line
 					(at -12.7 -21.59 0)
 					(length 2.54)
@@ -3192,6 +3192,78 @@
 						)
 					)
 					(number "36"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -12.7 26.67 0)
+					(length 2.54)
+					(name "GPIO15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "37"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -12.7 24.13 0)
+					(length 2.54)
+					(name "GPIO16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "38"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 12.7 24.13 180)
+					(length 2.54)
+					(name "GPIO17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "39"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 12.7 26.67 180)
+					(length 2.54)
+					(name "GPIO18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "40"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -8266,7 +8338,7 @@
 		)
 	)
 	(symbol
-		(lib_id "auto_flight:Heltec_WiFi_LoRa_32_V3_2")
+		(lib_id "auto_flight:Heltec_WiFi_LoRa_32_V4")
 		(at 58.42 149.86 0)
 		(unit 1)
 		(body_style 1)
@@ -8296,7 +8368,7 @@
 				)
 			)
 		)
-		(property "Footprint" "auto_flight:Heltec_WiFi_LoRa_32_V3.2"
+		(property "Footprint" "auto_flight:Heltec_WiFi_LoRa_32_V4"
 			(at 58.42 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -8317,7 +8389,7 @@
 				)
 			)
 		)
-		(property "Description" "Heltec WiFi LoRa 32 V3.2 dev board (ESP32-S3 + SX1262), 36-pin dual header. Pins 1-18 = Heltec header J3 (GND/3V3/3V3/GPIO37...), pins 19-36 = Heltec header J2 (GND/5V/Ve/Ve...)"
+		(property "Description" "Heltec WiFi LoRa 32 V4 dev board (ESP32-S3R2 + SX1262), pin-compatible with V3. Pins 1-18 = Heltec header J3 (GND/3V3/3V3/GPIO37...), pins 19-36 = Heltec header J2 (GND/5V/Ve/Ve...), pins 37-40 = 2x2 extra header at the antenna end (GPIO15, GPIO16 | GPIO17, GPIO18)"
 			(at 58.42 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -8435,6 +8507,18 @@
 		)
 		(pin "36"
 			(uuid "ed37923f-170d-49e9-8209-2744acb4f1bb")
+		)
+		(pin "37"
+			(uuid "d4441c5d-4167-4515-a4ec-df4124960dad")
+		)
+		(pin "38"
+			(uuid "a623e55b-81d0-43a9-b7fa-c1aa7ca4dd11")
+		)
+		(pin "39"
+			(uuid "629a100d-e91c-4e72-95ab-b5e67e630252")
+		)
+		(pin "40"
+			(uuid "a85639a3-f9da-4e33-b4fd-ae59a78db1d5")
 		)
 		(instances
 			(project "plane_pcb"
@@ -10339,6 +10423,22 @@
 			(type default)
 		)
 		(uuid "21569c0a-007c-4fb0-9437-2b3c61e18862")
+	)
+	(no_connect
+		(at 45.72 123.19)
+		(uuid "cfc96b39-2ddf-4946-9201-23384aa31868")
+	)
+	(no_connect
+		(at 45.72 125.73)
+		(uuid "938ce339-f219-4a10-9fdd-07ff5c24e080")
+	)
+	(no_connect
+		(at 71.12 125.73)
+		(uuid "4e102308-a9cb-4c4a-821a-b8258a01c27b")
+	)
+	(no_connect
+		(at 71.12 123.19)
+		(uuid "82f31026-a1ce-4adb-80ea-4d0b2b95613e")
 	)
 	(no_connect
 		(at 135.89 182.88)
