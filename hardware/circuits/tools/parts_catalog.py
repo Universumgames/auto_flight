@@ -106,8 +106,8 @@ CATALOG = {
         # SDA/SCL). See EXTRA_PINS in gen_symbols.py for the 4 unconnected
         # channel pins added to the symbol for physical accuracy.
         "kind": "generated", "symbol": f"{CUSTOM_LIB}:I2C_Level_Converter", "ref": "U",
-        # Real physical layout, given directly by the user: 2 rows of 6
-        # pins, 2.54mm pitch, 11.5mm row spacing -- no standard KiCad
+        # Real physical layout: 2 rows of 6 pins, 2.54mm pitch, 11.0mm row
+        # spacing (measured 2026-12-07, was 11.5mm) -- no standard KiCad
         # footprint matches that row spacing, so it's custom-generated
         # (gen_footprints.py) rather than a generic single-row header.
         "footprint": f"{CUSTOM_LIB}:I2C_Level_Converter",
