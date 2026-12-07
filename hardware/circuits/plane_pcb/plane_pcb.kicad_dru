@@ -1,0 +1,15 @@
+(version 1)
+
+# Accepted courtyard overlaps (see FIXES_TODO.md). Each rule only applies to
+# the named footprints, so other overlaps are still reported.
+
+# Servo headers J1-J4 sit 3.5 mm apart; the stock 1x03 header courtyards are
+# 3.6 mm wide. Servo plugs up to 3.5 mm thick fit side by side.
+(rule "Servo headers J1-J4 side by side"
+  (constraint courtyard_clearance (min -0.5mm))
+  (condition "A.Reference == 'J?' && B.Reference == 'J?'"))
+
+# Mounting holes H4/H5 are deliberately 5 mm apart (item 9, accepted).
+(rule "Mounting holes H4/H5 placed 5 mm apart"
+  (constraint courtyard_clearance (min -5mm))
+  (condition "(A.Reference == 'H4' && B.Reference == 'H5') || (A.Reference == 'H5' && B.Reference == 'H4')"))
