@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "4-channel bidirectional logic-level converter breakout, 2x6 THT header, 2.54mm pitch, 11.0mm row spacing (measured), 15x13.2mm board; silkscreen outline 15x13.3mm to clear the pads")
+	(descr "4-channel bidirectional logic-level converter breakout, 2x6 THT header, 2.54mm pitch, 10.16mm row spacing (4 x 2.54mm, confirmed by test prints), 15x13.2mm board and silkscreen outline")
 	(tags "level shifter logic converter i2c")
 	(property "Reference" "REF**"
 		(at 0 -8.75 0)
@@ -53,8 +53,8 @@
 	(attr through_hole)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_rect
-		(start -7.5 -6.65)
-		(end 7.5 6.65)
+		(start -7.5 -6.6)
+		(end 7.5 6.6)
 		(stroke
 			(width 0.15)
 			(type solid)
@@ -64,7 +64,7 @@
 		(uuid "d4585353-bf8b-4a56-aab1-e74c572bf068")
 	)
 	(pad "1" thru_hole rect
-		(at -6.35 -5.5)
+		(at -6.35 -5.08)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -72,7 +72,7 @@
 		(uuid "863fb6fc-1b46-443b-a560-9d9c98928bd2")
 	)
 	(pad "2" thru_hole circle
-		(at -3.81 -5.5)
+		(at -3.81 -5.08)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -80,7 +80,7 @@
 		(uuid "546fe894-e83b-4253-a62f-b3bcedf6c088")
 	)
 	(pad "3" thru_hole circle
-		(at -1.27 -5.5)
+		(at -1.27 -5.08)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -88,7 +88,7 @@
 		(uuid "2e9c0843-f175-4ac9-90ec-29662886a94a")
 	)
 	(pad "4" thru_hole circle
-		(at 1.27 -5.5)
+		(at 1.27 -5.08)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -96,7 +96,7 @@
 		(uuid "9ae77a7c-8244-491f-8bff-bba45df2e401")
 	)
 	(pad "5" thru_hole circle
-		(at 3.81 -5.5)
+		(at 3.81 -5.08)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -104,7 +104,7 @@
 		(uuid "b6c1c8df-dc35-48cd-95df-4523c34f8048")
 	)
 	(pad "6" thru_hole circle
-		(at 6.35 -5.5)
+		(at 6.35 -5.08)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -112,7 +112,7 @@
 		(uuid "c95f1bff-e2b9-43f1-b0be-3f38fc6c494f")
 	)
 	(pad "7" thru_hole circle
-		(at -6.35 5.5)
+		(at -6.35 5.08)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -120,7 +120,7 @@
 		(uuid "3614829a-253d-4cb5-b2c8-6879d91bd2e5")
 	)
 	(pad "8" thru_hole circle
-		(at -3.81 5.5)
+		(at -3.81 5.08)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -128,7 +128,7 @@
 		(uuid "f40341ff-49dc-44cf-86d9-598fe8dcd484")
 	)
 	(pad "9" thru_hole circle
-		(at -1.27 5.5)
+		(at -1.27 5.08)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -136,7 +136,7 @@
 		(uuid "1c811129-6d8b-487a-bb9d-03a3f9b35ab8")
 	)
 	(pad "10" thru_hole circle
-		(at 1.27 5.5)
+		(at 1.27 5.08)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -144,7 +144,7 @@
 		(uuid "9ab30947-6a04-4eff-a649-43a48919d690")
 	)
 	(pad "11" thru_hole circle
-		(at 3.81 5.5)
+		(at 3.81 5.08)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -152,7 +152,7 @@
 		(uuid "9bbd5aad-e412-4c5c-aa4f-f032a945e777")
 	)
 	(pad "12" thru_hole circle
-		(at 6.35 5.5)
+		(at 6.35 5.08)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
