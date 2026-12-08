@@ -18,9 +18,32 @@
 //   nose chamfer  beside the pin the front underside rises at 45 deg
 //             toward the nose
 //   keel      trapezoidal rib along the underside, X ~96..326
-//   cross_rib full-width block at X 210..232 on the underside; in the scan it
-//             is where the scissors propped the part up, so it is probably
-//             scan debris -> off by default
+//   cross_rib full-width block at X 210..232 on the underside (in the scan
+//             this is where the scissors propped the part up)
+//
+// Two-part version (for electronics inside), select with `part`:
+//   shell     the body hollowed out to wall_t, open at the bottom (z = base_z)
+//   floor     a plate that drops into the shell opening from below, flush with
+//             the base plane; its top face (z = base_z + floor_t) is a flat
+//             mounting floor. Everything below the base plane (pin underside,
+//             keel, cross rib) belongs to the floor. The 45 deg nose chamfer
+//             and rear bevel act as end stops, snap bumps on the plate sides
+//             click into dimples in the shell (or just glue it).
+
+/* [Part] */
+// "solid" = original one-piece clone, "assembly", "exploded", "shell", "floor"
+part = "exploded";
+// rotate shell/floor into print orientation (shell opening down, floor top down)
+print_orientation = false;
+
+/* [Split] */
+wall_t      = 2.0;    // shell wall thickness
+floor_t     = 3.0;    // floor plate thickness above the base plane
+clearance   = 0.2;    // gap between floor plate edge and shell wall
+snaps       = true;   // snap bumps on the floor, dimples in the shell
+snap_x      = [60, 140, 220, 285];   // snap positions along X (both sides)
+snap_r      = 1.2;    // bump sphere radius
+snap_depth  = 0.5;    // how far the bump reaches into the shell wall
 
 /* [Features] */
 show_body      = true;
@@ -94,17 +117,20 @@ stations = [
 function sgn(v) = v < 0 ? -1 : 1;
 
 // one cross-section as a ring of seg+1 points, from +w over the top to -w;
-// the flat base closes the ring implicitly
-function section(s) =
+// the flat base closes the ring implicitly. drop > 0 extends the section
+// straight down by that amount (used for the open-bottom cavity)
+function section(s, drop = 0) =
     let (x = s[0], w = s[1], z0 = s[2], h = s[3] - s[2], e = 2 / n)
-    [for (i = [0 : seg])
-        let (a = 180 * i / seg, c = cos(a), sn = sin(a))
-        [x, w * sgn(c) * pow(abs(c), e), z0 + h * pow(abs(sn), e)]];
+    concat(
+        [for (i = [0 : seg])
+            let (a = 180 * i / seg, c = cos(a), sn = sin(a))
+            [x, w * sgn(c) * pow(abs(c), e), z0 + h * pow(abs(sn), e)]],
+        drop > 0 ? [[x, -w, z0 - drop], [x, w, z0 - drop]] : []);
 
-module loft(st) {
-    m = seg + 1;
+module loft(st, drop = 0) {
+    m = len(section(st[0], drop));
     k = len(st);
-    pts = [for (s = st) each section(s)];
+    pts = [for (s = st) each section(s, drop)];
     sides = [for (j = [0 : k - 2], i = [0 : m - 1])
         let (a = j * m + i, b = j * m + (i + 1) % m)
         [a, a + m, b + m, b]];
@@ -113,17 +139,18 @@ module loft(st) {
     polyhedron(points = pts, faces = concat(sides, [front, back]), convexity = 4);
 }
 
-module bevel_cut() {
+// off > 0 moves the cut plane inward (into the part) by that distance
+module bevel_cut(off = 0) {
     // half space z < x - bevel_x0  (45 deg plane)
     translate([bevel_x0, 0, 0]) rotate([0, 45, 0])
-        translate([0, -100, -300]) cube([300, 200, 600]);
+        translate([-off, -100, -300]) cube([300, 200, 600]);
 }
 
-module nose_chamfer_cut() {
+module nose_chamfer_cut(off = 0) {
     // half space below the plane through (nose_chamfer_x, base_z) that rises
     // toward the nose (-X) at nose_chamfer_angle
     translate([nose_chamfer_x, 0, base_z]) rotate([0, 90 + nose_chamfer_angle, 0])
-        translate([0, -100, -300]) cube([300, 200, 600]);
+        translate([-off, -100, -300]) cube([300, 200, 600]);
 }
 
 // ---------------------------------------------------------------- details
@@ -179,8 +206,8 @@ module cross_rib() {
     }
 }
 
-// ---------------------------------------------------------------- assembly
-module cockpit() {
+// ---------------------------------------------------------------- one piece
+module cockpit_solid() {
     union() {
         difference() {
             union() {
@@ -195,7 +222,104 @@ module cockpit() {
     }
 }
 
-cockpit();
+// ---------------------------------------------------------------- split
+function col(i) = [for (s = stations) [s[0], s[i]]];
+function w_at(x)   = lookup(x, col(1));
+function top_at(x) = lookup(x, col(3));
+
+// stations of the body shrunk by off: width and height reduced by off, also
+// taking the neighbours at x +- off into account so the wall stays ~off thick
+// where the body changes quickly along X (nose, rear)
+function inner_stations(off) = [
+    for (s = stations)
+        let (x  = s[0],
+             w  = min(w_at(x - off), w_at(x), w_at(x + off)) - off,
+             zt = min(top_at(x - off), top_at(x), top_at(x + off)) - off)
+        if (w > 1 && zt - s[2] > 1) [x, w, s[2], zt]];
+
+// inside of the shell (off = wall_t), open to below the base plane
+module cavity(off) {
+    difference() {
+        loft(inner_stations(off), drop = 30);
+        bevel_cut(off * sqrt(2));
+        nose_chamfer_cut(off * sqrt(2));
+    }
+}
+
+// half width of the shrunk section at (x, z)
+function inner_hw(off, x, z) =
+    let (st = inner_stations(off),
+         w  = lookup(x, [for (s = st) [s[0], s[1]]]),
+         z0 = lookup(x, [for (s = st) [s[0], s[2]]]),
+         zt = lookup(x, [for (s = st) [s[0], s[3]]]))
+    w * pow(1 - pow((z - z0) / (zt - z0), n), 1 / n);
+
+module snap_spheres(r_add = 0) {
+    z = base_z + floor_t / 2;
+    for (x = snap_x, s = [-1, 1]) {
+        y = inner_hw(wall_t, x, z) + snap_depth - snap_r;
+        translate([x, s * y, z]) sphere(r = snap_r + r_add, $fn = 24);
+    }
+}
+
+module shell() {
+    difference() {
+        cockpit_solid();
+        cavity(wall_t);
+        translate([-50, -100, base_z - 100]) cube([500, 200, 100]);  // below base
+        if (snaps) snap_spheres(0.15);
+    }
+}
+
+// everything that hangs below the base plane (the body itself sits on it)
+module below_base() {
+    intersection() {
+        union() {
+            difference() {
+                union() {
+                    if (show_keel)      keel();
+                    if (show_cross_rib) cross_rib();
+                }
+                bevel_cut();
+                nose_chamfer_cut();
+            }
+            if (show_nose_tab) nose_tab();
+        }
+        translate([-50, -100, base_z - 100]) cube([500, 200, 100]);
+    }
+}
+
+module floor_plate() {
+    union() {
+        intersection() {   // plate inside the shell opening
+            cockpit_solid();
+            cavity(wall_t + clearance);
+            translate([-50, -100, base_z - 1]) cube([500, 200, floor_t + 1]);
+        }
+        below_base();
+        if (snaps) intersection() {   // keep the bumps' inner halves inside the plate
+            snap_spheres();
+            translate([-50, -100, base_z]) cube([500, 200, floor_t]);
+        }
+    }
+}
+
+module shell_placed() {
+    if (print_orientation) translate([0, 0, -base_z]) shell();
+    else shell();
+}
+
+module floor_placed() {
+    if (print_orientation)
+        translate([0, 0, base_z + floor_t]) rotate([180, 0, 0]) floor_plate();
+    else floor_plate();
+}
+
+if (part == "solid")     cockpit_solid();
+if (part == "shell")     shell_placed();
+if (part == "floor")     floor_placed();
+if (part == "assembly") { color("lightgray", 0.6) shell(); color("orange") floor_plate(); }
+if (part == "exploded") { translate([0, 0, 50]) color("lightgray") shell(); color("orange") floor_plate(); }
 
 if (show_scan)
     %import("cleaned/cockpit_clean.stl");
