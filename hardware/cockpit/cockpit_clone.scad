@@ -21,56 +21,74 @@
 //   cross_rib full-width block at X 210..232 on the underside (in the scan
 //             this is where the scissors propped the part up)
 //
-// Two-part version (for electronics inside), select with `part`:
-//   shell     the body hollowed out to wall_t, open at the bottom (z = base_z)
-//   floor     a plate that drops into the shell opening from below, flush with
-//             the base plane; its top face (z = base_z + floor_t) is a flat
-//             mounting floor. Everything below the base plane (pin underside,
-//             keel, cross rib) belongs to the floor, and so does the 45 deg
-//             rear end wall (bevel): the shell is open at the back and ends in
-//             a plane parallel to the bevel, a lip on the inside of the rear
-//             wall locates it. The plate's front edge is vertical so it can be
-//             pushed in straight from below. Snap bumps on the plate sides
-//             click into dimples in the shell (or glue it).
+// Built version (for electronics inside), select with `part`:
+//   floor     flat mounting plate (top face z = base_z + floor_t) with the
+//             45 deg rear end wall, the PCB heat-insert bosses and arches
+//             (formers) standing on it. The arches' outer edge is the inside
+//             of the skin, they give the skin its shape.
+//   skin      the canopy as flat panels, skin_t thick (one layer), printed
+//             flat on the bed and bent over the arches. Each panel is the
+//             unrolled body surface: exact across (arc length of every
+//             cross-section), along X it follows the length of the surface
+//             lines, so it wraps on without stretching. Neighbouring panels
+//             simply overlap by skin_overlap (glue the lap onto the arch that
+//             sits under every seam). A small notch marks the top centre line
+//             at both ends of every panel.
+//   cap       the nose (too pointed for a bent skin), printed solid; it sits
+//             on the front of the floor plate, its rear end is recessed by
+//             skin_t so the first panel laps on flush.
 //   tab       (nose_tab_mode = "separate") the nose tab as its own part with a
 //             slot; a tongue at the front of the floor slides into it, so the
-//             floor has a flat bottom. Assembly: slide the tab onto the tongue,
-//             optionally lock it with a piece of 1.75 mm filament through the
-//             pin hole, then push floor + tab up into the shell (the tab goes
-//             into a pocket in the shell's nose).
+//             floor has a flat bottom; lock it with 1.75 mm filament through
+//             the pin hole.
 //
-// Print segments (Bambu A1 mini, 180 mm cube): shell and floor are cut along X
-// (shell_cuts / floor_cuts, staggered so the seams don't line up).
-//   shell     each segment (except the last) carries a thin sleeve at its rear
-//             end that slides into the next segment: aligns them and gives a
-//             large glue surface. The sleeve starts above the floor plate and
-//             has a constant section, so the next segment slides straight on.
-//   floor     dovetails across the width at each cut, glue them.
-// Select one with `segment` (0 = whole part). `make stl` exports all of them
-// in print orientation to stl/.
+// Print segments (Bambu A1 mini, 180 mm cube): the floor is cut along X at
+// floor_cuts with dovetails across the width (glue them), the skin is split
+// into panels at skin_cuts. Select one with `segment` (0 = whole part).
+// `make stl` exports every piece in print orientation to stl/.
+//
+// Assembly: tab onto the tongue; glue the floor segments; glue the cap onto
+// the plate front; wrap the panels front to back, glue along the plate edges,
+// arches, rear wall and the laps.
 
 /* [Part] */
-// "solid" = original one-piece clone, "assembly", "exploded", "shell", "floor",
-// "tab" (only with nose_tab_mode = "separate")
+// "solid" = original one-piece clone, "assembly", "exploded", "floor", "skin",
+// "cap", "tab" (only with nose_tab_mode = "separate")
 part = "exploded";
-// segment of "shell" / "floor" to render: 0 = whole part, 1..n = print segment
+// segment of "floor" / "skin" to render: 0 = whole part, 1..n = print segment
 segment = 0;
-// print orientation: shell opening down on z = 0, tab bottom on z = 0; the
-// floor stays upright (rear wall + PCB bosses on top), it needs supports under
-// anything below its base (pin halves in "split"/"floor" mode, cross rib, keel)
+// print orientation: skin panels flat on z = 0, cap and tab bottom on z = 0;
+// the floor stays upright (arches, rear wall, PCB bosses on top), it needs
+// supports under anything below its base (pin halves in "split"/"floor" mode,
+// cross rib, keel)
 print_orientation = true;
 
-/* [Split] */
-wall_t      = 2.0;    // shell wall thickness
+/* [Skin] */
+skin_t       = 0.2;    // panel thickness (one 0.2 mm layer)
+skin_overlap = 10;     // lap length at the seams and onto the cap
+skin_cuts    = [120, 265];   // panel seams along X (put an arch under each)
+skin_dx      = 2;      // sampling step along X for the unrolled outline
+skin_notch   = 1.5;    // centre line notch size (0 = none)
+
+/* [Arches] */
+arch_x    = [45, 80, 120, 160, 265, 300];   // positions, kept clear of the PCB
+arch_t    = 2.4;       // thickness along X (glue face for the skin)
+arch_w    = 3.0;       // band width (inward from the skin)
+// top of the inner opening (the floor prints upright, arches standing):
+//   "bridge"   follows the curve while it is steeper than 45 deg, then a flat
+//              bridge across (no supports, lightest printable option)
+//   "pointed"  two 45 deg lines from the top (no bridge, but much heavier)
+//   "round"    plain round opening (flat overhang at the top)
+arch_top = "bridge";
+
+/* [Floor and cap] */
+wall_t      = 2.0;    // cap wall around the floor plate pocket, rear wall
 floor_t     = 3.0;    // floor plate thickness above the base plane
-clearance   = 0.2;    // gap between floor plate edge and shell wall
-snaps       = true;   // snap bumps on the floor, dimples in the shell
-snap_x      = [60, 140, 220, 285];   // snap positions along X (both sides)
-snap_r      = 1.2;    // bump sphere radius
-snap_depth  = 0.5;    // how far the bump reaches into the shell wall
+clearance   = 0.2;    // fit clearance (cap pocket, tab slot)
+nose_cap_x  = 40;     // the cap covers x < nose_cap_x
 // nose tab:
-//   "split"    split at the base plane, top half on the shell, bottom on the floor
-//   "floor"    the whole tab on the floor, the shell gets a pocket for it
+//   "split"    split at the base plane, top half on the cap, bottom on the floor
+//   "floor"    the whole tab on the floor, the cap gets a pocket for it
 //   "separate" own part with a slot for a tongue on the floor (flat floor bottom)
 nose_tab_mode = "separate";
 tongue_x0   = 10;     // front end of the floor tongue (inside the tab)
@@ -79,15 +97,9 @@ tab_side_wall = 2.0;  // tab wall beside the slot
 tab_pin     = true;   // vertical hole through tab + tongue for a filament pin
 tab_pin_d   = 1.9;    // hole diameter (1.75 mm filament)
 tab_pin_x   = 18;
-rear_lip    = true;   // locating lip on the inside of the floor's rear wall
-rear_lip_len = 4;     // how far the lip reaches into the shell
-rear_lip_t   = 1.5;   // lip thickness
 
-/* [Print segments] */
-shell_cuts  = [120, 240];    // X positions where the shell is cut
+/* [Floor segments] */
 floor_cuts  = [130, 275];    // X positions where the floor is cut
-sleeve_len  = 8;             // how far the sleeve reaches into the next segment
-sleeve_t    = 1.6;           // sleeve thickness
 dovetail_y  = [-25, 0, 25];  // dovetail positions across the floor
 dovetail_neck = 8;
 dovetail_head = 12;
@@ -283,10 +295,20 @@ module cockpit_solid() {
     }
 }
 
-// ---------------------------------------------------------------- split
+
+// ---------------------------------------------------------------- helpers
 function col(i) = [for (s = stations) [s[0], s[i]]];
 function w_at(x)   = lookup(x, col(1));
+function z0_at(x)  = lookup(x, col(2));
 function top_at(x) = lookup(x, col(3));
+function st_at(x)  = [x, w_at(x), z0_at(x), top_at(x)];
+
+function cumsum(v) = [for (i = 0, s = 0; i <= len(v); s = s + (i < len(v) ? v[i] : 0), i = i + 1) s];
+
+module x_slab(a, b) { translate([a, -100, -100]) cube([b - a, 200, 300]); }
+module above(z)     { translate([-50, -100, z]) cube([500, 200, 200]); }
+
+function seg_bounds(cuts, i) = let (c = concat([-50], cuts, [500])) [c[i - 1], c[i]];
 
 // stations of the body shrunk by off: width and height reduced by off, also
 // taking the neighbours at x +- off into account so the wall stays ~off thick
@@ -298,7 +320,13 @@ function inner_stations(off) = [
              zt = min(top_at(x - off), top_at(x), top_at(x + off)) - off)
         if (w > 1 && zt - s[2] > 1) [x, w, s[2], zt]];
 
-// inside of the shell (off = wall_t), open to below the base plane;
+// section of inner_stations(off) at x as a station [x, w, z0, top]
+function cavity_sec(off, x) =
+    let (st = inner_stations(off))
+    [x, lookup(x, [for (s = st) [s[0], s[1]]]), lookup(x, [for (s = st) [s[0], s[2]]]),
+        lookup(x, [for (s = st) [s[0], s[3]]])];
+
+// body shrunk by off, open to below the base plane;
 // rear = false: not closed by the rear bevel (runs out through the back)
 module cavity(off, rear = true) {
     difference() {
@@ -308,6 +336,9 @@ module cavity(off, rear = true) {
     }
 }
 
+// the inside of the skin (the body shrunk by skin_t)
+module skin_inner() { cavity(skin_t, rear = false); }
+
 // slab between the outer bevel plane and the plane moved inward by d
 module rear_zone(d) {
     intersection() {
@@ -316,33 +347,7 @@ module rear_zone(d) {
     }
 }
 
-// half width of the shrunk section at (x, z)
-function inner_hw(off, x, z) =
-    let (st = inner_stations(off),
-         w  = lookup(x, [for (s = st) [s[0], s[1]]]),
-         z0 = lookup(x, [for (s = st) [s[0], s[2]]]),
-         zt = lookup(x, [for (s = st) [s[0], s[3]]]))
-    w * pow(1 - pow((z - z0) / (zt - z0), n), 1 / n);
-
-module snap_spheres(r_add = 0) {
-    z = base_z + floor_t / 2;
-    for (x = snap_x, s = [-1, 1]) {
-        y = inner_hw(wall_t, x, z) + snap_depth - snap_r;
-        translate([x, s * y, z]) sphere(r = snap_r + r_add, $fn = 24);
-    }
-}
-
-module shell() {
-    difference() {
-        cockpit_solid();
-        cavity(wall_t, rear = false);
-        bevel_cut(wall_t + clearance);   // rear wall belongs to the floor
-        if (nose_tab_mode != "split" && show_nose_tab) nose_low_tab(clearance);   // tab pocket
-        translate([-50, -100, base_z - 100]) cube([500, 200, 100]);  // below base
-        if (snaps) snap_spheres(0.15);
-    }
-}
-
+// ---------------------------------------------------------------- floor
 // everything that hangs below the base plane (the body itself sits on it),
 // plus its overlap with the floor plate
 module below_base() {
@@ -362,57 +367,110 @@ module below_base() {
             translate([-50, -100, base_z - 100]) cube([500, 200, 100]);
             // reach up into the floor plate so the parts fuse with it
             intersection() {
-                cavity(wall_t + clearance, rear = false);
-                translate([floor_front_x(), -100, base_z - 1]) cube([500, 200, floor_t + 1]);
+                plate_outline();
+                translate([-50, -100, base_z - 1]) cube([500, 200, floor_t + 1]);
             }
         }
     }
 }
 
-// x where the cavity's nose chamfer plane (moved inward by (wall_t+clearance)
-// * sqrt(2), see cavity()) crosses the base plane
+// x where the cap pocket's nose chamfer plane (moved inward by
+// (wall_t + clearance) * sqrt(2), see cavity()) crosses the base plane
 function floor_front_x() =
     nose_chamfer_x + (wall_t + clearance) * sqrt(2) / sin(nose_chamfer_angle);
 
+// plan shape of the plate (as a tall prism-like volume): inside the cap pocket
+// in front of nose_cap_x, right under the skin behind it
+module plate_outline() {
+    intersection() {
+        cockpit_solid();
+        union() {
+            intersection() {
+                cavity(wall_t + clearance, rear = false);
+                x_slab(floor_front_x(), nose_cap_x + clearance + 0.5);
+            }
+            intersection() { skin_inner(); x_slab(nose_cap_x + clearance, 500); }
+        }
+    }
+}
+
+// one arch: outer edge = inside of the skin (smallest section over its
+// thickness), band arch_w wide, top of the opening per arch_top
+function sec2d(s) = [for (p = section(s)) [p[1], p[2]]];
+
+module arch(x) {
+    a  = cavity_sec(skin_t, x - arch_t / 2);
+    b  = cavity_sec(skin_t, x + arch_t / 2);
+    // 0.05 mm inside the skin so it never coincides with the plate edge
+    so = [x, min(a[1], b[1]) - 0.05, max(a[2], b[2]), min(a[3], b[3]) - 0.05];
+    si = [x, so[1] - arch_w, so[2], so[3] - arch_w];
+    pin = sec2d(si);
+    // where the opening's slope reaches 45 deg: maximum of z + |y|
+    k  = [for (p = pin) p[1] + abs(p[0])];
+    zb = pin[search(max(k), k)[0]][1];
+    intersection() {
+        translate([x - arch_t / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(arch_t)
+            difference() {
+                polygon(sec2d(so));
+                intersection() {
+                    polygon(concat(pin, [[-si[1], si[2] - 5], [si[1], si[2] - 5]]));
+                    if (arch_top == "bridge")
+                        translate([-300, -300]) square([600, zb + 300]);
+                    if (arch_top == "pointed")
+                        polygon([[-300, si[3] - 300], [0, si[3]], [300, si[3] - 300]]);
+                }
+            }
+        cockpit_solid();
+        above(base_z + 1);   // foot inside the plate (fuses cleanly)
+    }
+}
+
 module floor_plate() {
     union() {
-        intersection() {   // plate inside the shell opening
-            cockpit_solid();
-            cavity(wall_t + clearance, rear = false);
-            // vertical front edge where the shell's inner nose chamfer meets the
-            // base plane, so the plate can be pushed in straight from below
-            translate([floor_front_x(), -100, base_z]) cube([500, 200, floor_t]);
+        intersection() {   // the plate
+            plate_outline();
+            translate([-50, -100, base_z]) cube([500, 200, floor_t]);
         }
-        intersection() {   // 45 deg rear end wall
+        intersection() {   // 45 deg rear end wall, the skin ends on its edge
             rear_zone(wall_t);
-            translate([-50, -100, base_z]) cube([500, 200, 100]);
+            skin_inner();
+            above(base_z);
         }
-        if (rear_lip) intersection() {   // lip reaching into the shell
-            cockpit_solid();
-            difference() {
-                cavity(wall_t + clearance, rear = false);
-                cavity(wall_t + clearance + rear_lip_t, rear = false);
-            }
-            bevel_cut(wall_t + rear_lip_len);
-            translate([-50, -100, base_z]) cube([500, 200, 100]);
-        }
+        for (x = arch_x) arch(x);
         below_base();
         if (nose_tab_mode == "floor" && show_nose_tab) difference() {
             nose_low_tab();
-            // keep the mounting floor flat where the tab reaches into the cavity
+            // keep the mounting floor flat where the tab reaches into the cap pocket
             intersection() {
                 cavity(wall_t, rear = false);
-                translate([-50, -100, base_z + floor_t]) cube([500, 200, 100]);
+                above(base_z + floor_t);
             }
-        }
-        if (snaps) intersection() {   // keep the bumps' inner halves inside the plate
-            snap_spheres();
-            translate([-50, -100, base_z]) cube([500, 200, floor_t]);
         }
         if (nose_tab_mode == "separate" && show_nose_tab) difference() {
             tongue();
             if (tab_pin) tab_pin_hole();
         }
+    }
+}
+
+// ---------------------------------------------------------------- nose cap
+module nose_cap() {
+    lap0 = nose_cap_x - skin_overlap;
+    difference() {
+        intersection() {
+            union() {
+                intersection() { cockpit_solid(); x_slab(-50, lap0); }
+                // lap zone: recessed by skin_t so the first panel lies flush
+                intersection() { cockpit_solid(); skin_inner(); x_slab(lap0 - 1, nose_cap_x); }
+            }
+            above(base_z);
+        }
+        // pocket for the front of the floor plate
+        intersection() {
+            cavity(wall_t, rear = false);
+            translate([-50, -100, base_z - 1]) cube([500, 200, floor_t + clearance + 1]);
+        }
+        if (nose_tab_mode != "split" && show_nose_tab) nose_low_tab(clearance);   // tab pocket
     }
 }
 
@@ -443,6 +501,65 @@ module nose_tab_part() {
     }
 }
 
+// ---------------------------------------------------------------- skin
+// lower edge of the skin at x: base plane, rear bevel, nose chamfer
+function z_min(x) = max(base_z, x - bevel_x0,
+                        base_z + (nose_chamfer_x - x) * tan(nose_chamfer_angle));
+
+function n_panels() = len(skin_cuts) + 1;
+
+// x range of panel i (with the laps)
+function skin_bounds(i) = [
+    i == 1 ? nose_cap_x - skin_overlap : skin_cuts[i - 2] - skin_overlap / 2,
+    i == n_panels() ? stations[len(stations) - 1][0] : skin_cuts[i - 1] + skin_overlap / 2];
+
+// unrolled outline of panel i in the plane: u along the body (length of each
+// surface line of constant section index), v across (arc length from the top)
+function skin_outline(i) =
+    let (r  = skin_bounds(i),
+         K  = ceil((r[1] - r[0]) / skin_dx),
+         xs = [for (k = [0 : K]) let (x = r[0] + (r[1] - r[0]) * k / K)
+                   if (top_at(x) - z_min(x) > 0.2) x],
+         m  = len(xs),
+         P  = [for (x = xs) section(st_at(x))],
+         D  = [for (k = [0 : m - 2]) [for (j = [0 : seg]) norm(P[k + 1][j] - P[k][j])]],
+         U  = [for (k = 0, u = [for (j = [0 : seg]) 0]; k < m;
+                    u = k < m - 1 ? u + D[k] : u, k = k + 1) u],
+         V  = [for (k = [0 : m - 1])
+                   let (s = cumsum([for (j = [0 : seg - 1]) norm(P[k][j + 1] - P[k][j])]))
+                   [for (j = [0 : seg]) s[j] - s[seg] / 2]],
+         // right-hand edge point of every row: where the section crosses z_min
+         E  = [for (k = [0 : m - 1])
+                   let (zm = z_min(xs[k]),
+                        j  = [for (q = [0 : seg / 2]) if (P[k][q][2] >= zm) q][0],
+                        t  = j == 0 ? 1 : (zm - P[k][j - 1][2]) / (P[k][j][2] - P[k][j - 1][2]),
+                        a  = j == 0 ? 0 : j - 1)
+                   [[U[k][a] + t * (U[k][j] - U[k][a]), V[k][a] + t * (V[k][j] - V[k][a])], j]],
+         jl = E[m - 1][1],
+         back = [for (j = [jl == 0 ? 1 : jl : seg - (jl == 0 ? 1 : jl)]) [U[m - 1][j], V[m - 1][j]]])
+    [concat([for (k = [0 : m - 1]) E[k][0]], back,
+            [for (k = [m - 1 : -1 : 0]) [E[k][0][0], -E[k][0][1]]]),
+     U[m - 1][seg / 2]];   // length of the top centre line
+
+module skin_flat(i) {
+    o = skin_outline(i);
+    linear_extrude(skin_t) difference() {
+        polygon(o[0]);
+        if (skin_notch > 0) for (u = [0, o[1]])
+            translate([u, 0]) rotate(45) square(skin_notch, center = true);
+    }
+}
+
+// the panel wrapped onto the body (for the assembly views)
+module skin_3d(i) {
+    r = skin_bounds(i);
+    difference() {
+        intersection() { cockpit_solid(); x_slab(r[0], r[1]); above(base_z); }
+        skin_inner();
+        bevel_cut();
+    }
+}
+
 // ---------------------------------------------------------------- PCB bosses
 include <plane_pcb_mounts.generated.scad>
 
@@ -453,51 +570,7 @@ module floor_full() {
     else floor_plate();
 }
 
-// ---------------------------------------------------------------- segments
-module x_slab(a, b) { translate([a, -100, -100]) cube([b - a, 200, 300]); }
-
-function seg_bounds(cuts, i) = let (c = concat([-50], cuts, [500])) [c[i - 1], c[i]];
-
-// section of cavity(off) at x as a station [x, w, z0, top]
-function cavity_sec(off, x) =
-    let (st = inner_stations(off))
-    [x, lookup(x, [for (s = st) [s[0], s[1]]]), lookup(x, [for (s = st) [s[0], s[2]]]),
-        lookup(x, [for (s = st) [s[0], s[3]]])];
-
-// sleeve at the shell cut x: fused to the segment in front of the cut, reaching
-// sleeve_len into the next one with the smallest section found over that length
-module shell_sleeve(x) {
-    o  = wall_t + clearance;
-    a  = cavity_sec(o, x);
-    b  = cavity_sec(o, x + sleeve_len);
-    w  = min(a[1], b[1]);
-    zt = min(a[3], b[3]);
-    z0 = a[2];
-    intersection() {
-        difference() {
-            union() {
-                // reaches 0.1 mm into the wall so it fuses as a volume
-                intersection() { cavity(wall_t - 0.1, rear = false); x_slab(x - sleeve_len, x); }
-                // starts 0.5 mm inside the band so the two overlap as volumes
-                loft([[x - 0.5, w, z0, zt], [x + sleeve_len, w, z0, zt]]);
-            }
-            loft([[x - sleeve_len - 1, w - sleeve_t, z0, zt - sleeve_t],
-                  [x + sleeve_len + 1, w - sleeve_t, z0, zt - sleeve_t]]);
-        }
-        // above the floor plate so the floor still slides in from below
-        translate([-50, -100, base_z + floor_t + clearance]) cube([500, 200, 100]);
-    }
-}
-
-module shell_segment(i) {
-    n = len(shell_cuts) + 1;
-    r = seg_bounds(shell_cuts, i);
-    union() {
-        intersection() { shell(); x_slab(r[0], r[1]); }
-        if (i < n) shell_sleeve(r[1]);
-    }
-}
-
+// ---------------------------------------------------------------- floor segments
 module dovetail_2d(x, grow = 0) {
     for (y = dovetail_y) translate([x, y]) offset(delta = grow)
         polygon([[-1, -dovetail_neck / 2], [dovetail_len, -dovetail_head / 2],
@@ -505,13 +578,13 @@ module dovetail_2d(x, grow = 0) {
 }
 
 module floor_segment(i) {
-    n = len(floor_cuts) + 1;
+    nseg = len(floor_cuts) + 1;
     r = seg_bounds(floor_cuts, i);
     difference() {
         union() {
             intersection() { floor_full(); x_slab(r[0], r[1]); }
-            if (i < n) intersection() {   // dovetails into the next segment
-                floor_plate();
+            if (i < nseg) intersection() {   // dovetails into the next segment
+                plate_outline();
                 translate([0, 0, base_z]) linear_extrude(floor_t) dovetail_2d(r[1]);
             }
         }
@@ -526,12 +599,15 @@ function floor_lowest() =
     show_cross_rib ? 1 : show_keel ? 2.5 :
     (show_nose_tab && nose_tab_mode != "separate") ? 3.5 : base_z;
 
-module shell_placed() {
-    r = seg_bounds(shell_cuts, max(segment, 1));
-    if (print_orientation)
-        translate([segment > 0 ? -max(r[0], 0) : 0, 0, -base_z])
-            if (segment > 0) shell_segment(segment); else shell();
-    else if (segment > 0) shell_segment(segment); else shell();
+// ---------------------------------------------------------------- placement
+module skin_placed() {
+    if (print_orientation) {
+        if (segment > 0) skin_flat(segment);
+        else for (i = [1 : n_panels()]) translate([0, 170 * (i - 1), 0]) skin_flat(i);
+    } else {
+        if (segment > 0) skin_3d(segment);
+        else for (i = [1 : n_panels()]) skin_3d(i);
+    }
 }
 
 module floor_placed() {
@@ -542,6 +618,10 @@ module floor_placed() {
     else if (segment > 0) floor_segment(segment); else floor_full();
 }
 
+module cap_placed() {
+    if (print_orientation) translate([0, 0, -base_z]) nose_cap(); else nose_cap();
+}
+
 module tab_placed() {
     if (print_orientation) translate([0, 0, -3.5]) nose_tab_part();   // bottom on z = 0
     else nose_tab_part();
@@ -549,26 +629,30 @@ module tab_placed() {
 
 with_tab = nose_tab_mode == "separate" && show_nose_tab;
 
-if (part == "solid")     cockpit_solid();
-if (part == "shell")     shell_placed();
-if (part == "floor")     floor_placed();
+if (part == "solid") cockpit_solid();
+if (part == "floor") floor_placed();
+if (part == "skin")  skin_placed();
+if (part == "cap")   cap_placed();
 if (part == "tab" && with_tab) tab_placed();
 if (part == "assembly") {
-    color("lightgray", 0.6) shell(); color("orange") floor_full();
+    color("orange") floor_full();
+    color("tan") nose_cap();
+    for (i = [1 : n_panels()]) color(i % 2 ? "lightgray" : "silver", 0.5) skin_3d(i);
     if (with_tab) color("steelblue") nose_tab_part();
     if (pcb_mount) translate([pcb_pos[0], pcb_pos[1], base_z + floor_t]) rotate([0, 0, pcb_rot])
         color("green", 0.5) pcb_ghost();
 }
-if (part == "exploded") {   // all print segments, pulled apart
-    for (i = [1 : len(shell_cuts) + 1])
-        translate([20 * (i - 1), 0, 60]) color("lightgray") shell_segment(i);
+if (part == "exploded") {   // floor segments, cap, tab; skin panels wrapped above
     for (i = [1 : len(floor_cuts) + 1])
         translate([20 * (i - 1), 0, 0]) color("orange") floor_segment(i);
-    if (with_tab) translate([-30, 0, -15]) color("steelblue") nose_tab_part();
+    translate([-20, 0, 30]) color("tan") nose_cap();
+    for (i = [1 : n_panels()])
+        translate([20 * (i - 1), 0, 40]) color("lightgray", 0.6) skin_3d(i);
+    if (with_tab) translate([-40, 0, -15]) color("steelblue") nose_tab_part();
 }
-// segment counts for the Makefile
+// piece counts for the Makefile
 if (part == "info")
-    echo(str("SEGMENTS ", len(shell_cuts) + 1, " ", len(floor_cuts) + 1, " TAB ", with_tab ? 1 : 0));
+    echo(str("SEGMENTS ", n_panels(), " ", len(floor_cuts) + 1, " TAB ", with_tab ? 1 : 0));
 
 if (show_scan)
     %import("model_prep/cleaned/cockpit_clean.stl");

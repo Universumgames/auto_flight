@@ -4,8 +4,9 @@
 #                   or the script changed since the last run)
 #   make mounts     same as above
 #   make -B mounts  force regeneration
-#   make stl        export every print piece (shell/floor segments, nose tab) in
-#                   print orientation to stl/ (only pieces whose inputs changed)
+#   make stl        export every print piece (flat skin panels, floor segments,
+#                   nose cap, nose tab) in print orientation to stl/ (only
+#                   pieces whose inputs changed)
 #   make clean      remove generated files
 #
 # Overrides, e.g.:  make PCB=path/to/board.kicad_pcb MOUNT_ARGS="--boss-h 6"
@@ -29,7 +30,7 @@ $(MOUNTS): $(PCB) scripts/pcb_mounts.py
 	$(PYTHON) scripts/pcb_mounts.py $(PCB) -o $@ $(MOUNT_ARGS)
 
 # segment counts come from the model itself (part = "info"), so changing
-# shell_cuts / floor_cuts / nose_tab_mode needs no edit here
+# skin_cuts / floor_cuts / nose_tab_mode needs no edit here
 INFO = $(shell f=$$(mktemp -t cockpit_info).echo; \
           $(OPENSCAD) -D 'part="info"' -o $$f $(MODEL) >/dev/null 2>&1; \
           sed -n 's/.*SEGMENTS \([0-9]*\) \([0-9]*\) TAB \([0-9]\).*/\1 \2 \3/p' $$f; rm -f $$f)
@@ -39,23 +40,27 @@ stl: $(MOUNTS)
 
 # second stage, runs with the segment counts known
 ifdef INFO_VALUES
-N_SHELL := $(word 1,$(INFO_VALUES))
+N_SKIN  := $(word 1,$(INFO_VALUES))
 N_FLOOR := $(word 2,$(INFO_VALUES))
 HAS_TAB := $(word 3,$(INFO_VALUES))
-PIECES  := $(foreach i,$(shell seq 1 $(N_SHELL)),$(STLDIR)/shell_$(i).stl) \
+PIECES  := $(foreach i,$(shell seq 1 $(N_SKIN)),$(STLDIR)/skin_$(i).stl) \
            $(foreach i,$(shell seq 1 $(N_FLOOR)),$(STLDIR)/floor_$(i).stl) \
-           $(if $(filter 1,$(HAS_TAB)),$(STLDIR)/tab.stl)
+           $(STLDIR)/cap.stl $(if $(filter 1,$(HAS_TAB)),$(STLDIR)/tab.stl)
 .PHONY: pieces
 pieces: $(PIECES)
 endif
 
-$(STLDIR)/shell_%.stl: $(MODEL) $(MOUNTS)
+$(STLDIR)/skin_%.stl: $(MODEL) $(MOUNTS)
 	@mkdir -p $(STLDIR)
-	$(OPENSCAD) -D 'part="shell"' -D segment=$* -D print_orientation=true -o $@ $(MODEL)
+	$(OPENSCAD) -D 'part="skin"' -D segment=$* -D print_orientation=true -o $@ $(MODEL)
 
 $(STLDIR)/floor_%.stl: $(MODEL) $(MOUNTS)
 	@mkdir -p $(STLDIR)
 	$(OPENSCAD) -D 'part="floor"' -D segment=$* -D print_orientation=true -o $@ $(MODEL)
+
+$(STLDIR)/cap.stl: $(MODEL) $(MOUNTS)
+	@mkdir -p $(STLDIR)
+	$(OPENSCAD) -D 'part="cap"' -D print_orientation=true -o $@ $(MODEL)
 
 $(STLDIR)/tab.stl: $(MODEL) $(MOUNTS)
 	@mkdir -p $(STLDIR)
