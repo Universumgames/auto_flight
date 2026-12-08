@@ -16,3 +16,4 @@ sweepPath.txt
 
 # KiCad local history (its own git repo per project, must not become a gitlink)
 .history/
+hardware/cockpit/model_prep/

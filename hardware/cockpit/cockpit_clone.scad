@@ -48,6 +48,10 @@ snaps       = true;   // snap bumps on the floor, dimples in the shell
 snap_x      = [60, 140, 220, 285];   // snap positions along X (both sides)
 snap_r      = 1.2;    // bump sphere radius
 snap_depth  = 0.5;    // how far the bump reaches into the shell wall
+// nose tab: false = split at the base plane (top half on the shell, bottom
+// half on the floor), true = the whole tab on the floor, the shell gets a
+// pocket for it
+nose_tab_on_floor = false;
 rear_lip    = true;   // locating lip on the inside of the floor's rear wall
 rear_lip_len = 4;     // how far the lip reaches into the shell
 rear_lip_t   = 1.5;   // lip thickness
@@ -56,7 +60,7 @@ rear_lip_t   = 1.5;   // lip thickness
 show_body      = true;
 show_nose_tab  = true;
 show_keel      = false;
-show_cross_rib = true;
+show_cross_rib = false;
 // overlay the original scan (debug, model_prep/cleaned/cockpit_clean.stl)
 show_scan      = false;
 
@@ -164,16 +168,21 @@ module nose_chamfer_cut(off = 0) {
 module nose_tab() {
     // pin: rounded tab, ~18 mm wide, z 3.5..13.5 at the very front, stepping
     // up at x ~ 9 into the body's front face and blending into the underside
-    hull() {   // low tab
-        for (s = [-1, 1]) translate([4, s * 5, 3.5]) cylinder(r = 4, h = 10, $fn = 32);
-        translate([24, -9, 4]) cube([1, 18, 10]);
-        translate([40, -9, 8]) cube([1, 18, 6]);
-    }
+    nose_low_tab();
     hull() {   // upper part, vertical front face at x = 9
         for (s = [-1, 1]) translate([11, s * 7, 4]) cylinder(r = 2, h = 20, $fn = 24);
         translate([24, -9, 4]) cube([1, 18, 10]);
     }
     if (nose_fillet) for (s = [-1, 1]) mirror([0, s < 0 ? 1 : 0, 0]) nose_fillet_side();
+}
+
+// the protruding tab itself; g grows it on all sides (pocket clearance)
+module nose_low_tab(g = 0) {
+    hull() {
+        for (s = [-1, 1]) translate([4, s * 5, 3.5 - g]) cylinder(r = 4 + g, h = 10 + 2 * g, $fn = 32);
+        translate([24 - g, -9 - g, 4 - g]) cube([1 + 2 * g, 18 + 2 * g, 10 + 2 * g]);
+        translate([40 - g, -9 - g, 8 - g]) cube([1 + 2 * g, 18 + 2 * g, 6 + 2 * g]);
+    }
 }
 
 // x/z profile (in the XZ plane) extruded 0.01 mm in Y at position y
@@ -283,6 +292,7 @@ module shell() {
         cockpit_solid();
         cavity(wall_t, rear = false);
         bevel_cut(wall_t + clearance);   // rear wall belongs to the floor
+        if (nose_tab_on_floor && show_nose_tab) nose_low_tab(clearance);   // tab pocket
         translate([-50, -100, base_z - 100]) cube([500, 200, 100]);  // below base
         if (snaps) snap_spheres(0.15);
     }
@@ -334,6 +344,14 @@ module floor_plate() {
             translate([-50, -100, base_z]) cube([500, 200, 100]);
         }
         below_base();
+        if (nose_tab_on_floor && show_nose_tab) difference() {
+            nose_low_tab();
+            // keep the mounting floor flat where the tab reaches into the cavity
+            intersection() {
+                cavity(wall_t, rear = false);
+                translate([-50, -100, base_z + floor_t]) cube([500, 200, 100]);
+            }
+        }
         if (snaps) intersection() {   // keep the bumps' inner halves inside the plate
             snap_spheres();
             translate([-50, -100, base_z]) cube([500, 200, floor_t]);
