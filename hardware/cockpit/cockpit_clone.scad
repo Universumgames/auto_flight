@@ -26,14 +26,18 @@
 //   floor     a plate that drops into the shell opening from below, flush with
 //             the base plane; its top face (z = base_z + floor_t) is a flat
 //             mounting floor. Everything below the base plane (pin underside,
-//             keel, cross rib) belongs to the floor. The 45 deg nose chamfer
-//             and rear bevel act as end stops, snap bumps on the plate sides
-//             click into dimples in the shell (or just glue it).
+//             keel, cross rib) belongs to the floor, and so does the 45 deg
+//             rear end wall (bevel): the shell is open at the back and ends in
+//             a plane parallel to the bevel, a lip on the inside of the rear
+//             wall locates it. The plate's front edge is vertical so it can be
+//             pushed in straight from below. Snap bumps on the plate sides
+//             click into dimples in the shell (or glue it).
 
 /* [Part] */
 // "solid" = original one-piece clone, "assembly", "exploded", "shell", "floor"
 part = "exploded";
-// rotate shell/floor into print orientation (shell opening down, floor top down)
+// print orientation: shell opening down on z = 0; the floor stays upright
+// (rear wall + PCB bosses on top), it needs supports under the pin / rib
 print_orientation = false;
 
 /* [Split] */
@@ -44,6 +48,9 @@ snaps       = true;   // snap bumps on the floor, dimples in the shell
 snap_x      = [60, 140, 220, 285];   // snap positions along X (both sides)
 snap_r      = 1.2;    // bump sphere radius
 snap_depth  = 0.5;    // how far the bump reaches into the shell wall
+rear_lip    = true;   // locating lip on the inside of the floor's rear wall
+rear_lip_len = 4;     // how far the lip reaches into the shell
+rear_lip_t   = 1.5;   // lip thickness
 
 /* [Features] */
 show_body      = true;
@@ -237,12 +244,21 @@ function inner_stations(off) = [
              zt = min(top_at(x - off), top_at(x), top_at(x + off)) - off)
         if (w > 1 && zt - s[2] > 1) [x, w, s[2], zt]];
 
-// inside of the shell (off = wall_t), open to below the base plane
-module cavity(off) {
+// inside of the shell (off = wall_t), open to below the base plane;
+// rear = false: not closed by the rear bevel (runs out through the back)
+module cavity(off, rear = true) {
     difference() {
         loft(inner_stations(off), drop = 30);
-        bevel_cut(off * sqrt(2));
+        if (rear) bevel_cut(off * sqrt(2));
         nose_chamfer_cut(off * sqrt(2));
+    }
+}
+
+// slab between the outer bevel plane and the plane moved inward by d
+module rear_zone(d) {
+    intersection() {
+        cockpit_solid();
+        bevel_cut(d);
     }
 }
 
@@ -265,7 +281,8 @@ module snap_spheres(r_add = 0) {
 module shell() {
     difference() {
         cockpit_solid();
-        cavity(wall_t);
+        cavity(wall_t, rear = false);
+        bevel_cut(wall_t + clearance);   // rear wall belongs to the floor
         translate([-50, -100, base_z - 100]) cube([500, 200, 100]);  // below base
         if (snaps) snap_spheres(0.15);
     }
@@ -289,12 +306,32 @@ module below_base() {
     }
 }
 
+// x where the cavity's nose chamfer plane (moved inward by (wall_t+clearance)
+// * sqrt(2), see cavity()) crosses the base plane
+function floor_front_x() =
+    nose_chamfer_x + (wall_t + clearance) * sqrt(2) / sin(nose_chamfer_angle);
+
 module floor_plate() {
     union() {
         intersection() {   // plate inside the shell opening
             cockpit_solid();
-            cavity(wall_t + clearance);
-            translate([-50, -100, base_z - 1]) cube([500, 200, floor_t + 1]);
+            cavity(wall_t + clearance, rear = false);
+            // vertical front edge where the shell's inner nose chamfer meets the
+            // base plane, so the plate can be pushed in straight from below
+            translate([floor_front_x(), -100, base_z - 1]) cube([500, 200, floor_t + 1]);
+        }
+        intersection() {   // 45 deg rear end wall
+            rear_zone(wall_t);
+            translate([-50, -100, base_z]) cube([500, 200, 100]);
+        }
+        if (rear_lip) intersection() {   // lip reaching into the shell
+            cockpit_solid();
+            difference() {
+                cavity(wall_t + clearance, rear = false);
+                cavity(wall_t + clearance + rear_lip_t, rear = false);
+            }
+            bevel_cut(wall_t + rear_lip_len);
+            translate([-50, -100, base_z]) cube([500, 200, 100]);
         }
         below_base();
         if (snaps) intersection() {   // keep the bumps' inner halves inside the plate
@@ -310,9 +347,7 @@ module shell_placed() {
 }
 
 module floor_placed() {
-    if (print_orientation)
-        translate([0, 0, base_z + floor_t]) rotate([180, 0, 0]) floor_plate();
-    else floor_plate();
+    floor_plate();
 }
 
 if (part == "solid")     cockpit_solid();
