@@ -27,6 +27,9 @@ stages:
   - build
   - doc
 
+include:
+  - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
+
 flight_controller_test:
   stage: test
   needs: []
