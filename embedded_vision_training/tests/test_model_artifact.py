@@ -2,8 +2,6 @@
 
 Stdlib only, run with `make test` or `python3 -m unittest discover -s tests -t .`
 """
-from __future__ import annotations
-
 import shutil
 import subprocess
 import sys

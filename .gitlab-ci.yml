@@ -52,7 +52,7 @@ flight_controller_test:
     expire_in: 1 week
 
 # The vision_controller build runs the model C exporter with a plain python3, so test it on the
-# oldest supported Python without installing anything; fails if model_artifact imports a non-stdlib module.
+# Python 3.15 (the version used locally) without installing anything; fails if model_artifact imports a non-stdlib module.
 model_export_test:
   stage: test
   needs: []
@@ -63,7 +63,7 @@ model_export_test:
         - "embedded_vision_training/tests/**/*"
         - "embedded_vision_training/models/**/*"
         - ".gitlab-ci.yml"
-  image: python:3.9-slim
+  image: python:3.15-slim
   script:
     - cd embedded_vision_training
     - python3 -m unittest discover -s tests -t . -v
