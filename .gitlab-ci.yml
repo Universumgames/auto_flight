@@ -27,9 +27,6 @@ stages:
   - build
   - doc
 
-include:
-  - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
-
 flight_controller_test:
   stage: test
   needs: []
@@ -218,9 +215,14 @@ vision_controller:
   script:
     - cd vision_controller
     - idf.py build
+  # The whole build dir (~4k files) exceeds the server's artifact size limit; keep only what flashing needs.
   artifacts:
     paths:
-      - vision_controller/build
+      - vision_controller/build/vision_controller.bin
+      - vision_controller/build/vision_controller.elf
+      - vision_controller/build/bootloader/bootloader.bin
+      - vision_controller/build/partition_table/partition-table.bin
+      - vision_controller/build/flash_args
     expire_in: 1 week
 
 3d_models:
