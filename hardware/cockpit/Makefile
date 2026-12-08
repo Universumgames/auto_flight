@@ -10,15 +10,26 @@
 #   make clean      remove generated files
 #
 # Overrides, e.g.:  make PCB=path/to/board.kicad_pcb MOUNT_ARGS="--boss-h 6"
+#                   make stl INSERT_LEN=5     (heat-set insert length in mm;
+#                   default 6, whose pockets also take 5 mm inserts)
+# Changing INSERT_LEN or MOUNT_ARGS regenerates the library by itself.
 
 PYTHON     ?= python3
 OPENSCAD   ?= openscad
 PCB        ?= ../circuits/plane_pcb/plane_pcb.kicad_pcb
 MOUNT_ARGS ?=
+INSERT_LEN ?= 6
 
 MODEL  := cockpit_clone.scad
 MOUNTS := plane_pcb_mounts.generated.scad
 STLDIR := stl
+
+# remember the generator options; when they change the library is removed so
+# it is regenerated (independent of timestamp resolution)
+MOUNT_OPTS := --insert-len $(INSERT_LEN) $(MOUNT_ARGS)
+ARGS_STAMP := .mounts.args
+$(shell echo '$(MOUNT_OPTS)' | cmp -s - $(ARGS_STAMP) || \
+         { echo '$(MOUNT_OPTS)' > $(ARGS_STAMP); rm -f $(MOUNTS); })
 
 .PHONY: all mounts stl clean
 
@@ -26,8 +37,8 @@ all: mounts
 
 mounts: $(MOUNTS)
 
-$(MOUNTS): $(PCB) scripts/pcb_mounts.py
-	$(PYTHON) scripts/pcb_mounts.py $(PCB) -o $@ $(MOUNT_ARGS)
+$(MOUNTS): $(PCB) scripts/pcb_mounts.py $(ARGS_STAMP)
+	$(PYTHON) scripts/pcb_mounts.py $(PCB) -o $@ $(MOUNT_OPTS)
 
 # segment counts come from the model itself (part = "info"), so changing
 # skin_cuts / floor_cuts / nose_tab_mode needs no edit here
@@ -67,4 +78,4 @@ $(STLDIR)/tab.stl: $(MODEL) $(MOUNTS)
 	$(OPENSCAD) -D 'part="tab"' -D print_orientation=true -o $@ $(MODEL)
 
 clean:
-	rm -rf $(MOUNTS) $(STLDIR)
+	rm -rf $(MOUNTS) $(STLDIR) $(ARGS_STAMP)

@@ -76,10 +76,16 @@ arch_t    = 2.4;       // thickness along X (glue face for the skin)
 arch_w    = 3.0;       // band width (inward from the skin)
 // top of the inner opening (the floor prints upright, arches standing):
 //   "bridge"   follows the curve while it is steeper than 45 deg, then a flat
-//              bridge across (no supports, lightest printable option)
+//              bridge across, eased into the sides by arch_fillet (no
+//              supports, lightest printable option; a curved top can't stay
+//              inside the dome and above 45 deg, so a short flat centre stays)
 //   "pointed"  two 45 deg lines from the top (no bridge, but much heavier)
 //   "round"    plain round opening (flat overhang at the top)
 arch_top = "bridge";
+// radius easing the reinforcement into the sides (capped at 0.45 x the
+// opening half width); the upper ~0.7 x radius of each fillet is a shallow
+// curved overhang that runs into the bridge, 0 = sharp corners
+arch_fillet = 30;
 
 /* [Floor and cap] */
 wall_t      = 2.0;    // cap wall around the floor plate pocket, rear wall
@@ -112,6 +118,12 @@ dovetail_clearance = 0.15;
 pcb_mount = true;
 pcb_pos   = [215, 0];   // board centre on the floor
 pcb_rot   = 90;         // rotation about Z
+// cable opening through the plate in front of the board (between the floor
+// joint at x = 130 and the board's front bosses), centred across the plate
+cable_cutout   = true;
+cable_cutout_x = [141, 165];   // x range
+cable_cutout_w = 60;           // width across (plate is ~88 mm wide there)
+cable_cutout_r = 5;            // corner radius
 
 /* [Features] */
 show_body      = true;
@@ -412,8 +424,12 @@ module arch(x) {
         translate([x - arch_t / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(arch_t)
             difference() {
                 polygon(sec2d(so));
-                intersection() {
-                    polygon(concat(pin, [[-si[1], si[2] - 5], [si[1], si[2] - 5]]));
+                // rounds the corners where the top meets the sides; the
+                // opening reaches far below the plate so only those corners
+                // are affected
+                fr = arch_top == "round" ? 0 : min(arch_fillet, 0.45 * si[1]);
+                offset(r = fr, $fn = 48) offset(delta = -fr) intersection() {
+                    polygon(concat(pin, [[-si[1], si[2] - 40], [si[1], si[2] - 40]]));
                     if (arch_top == "bridge")
                         translate([-300, -300]) square([600, zb + 300]);
                     if (arch_top == "pointed")
@@ -563,11 +579,28 @@ module skin_3d(i) {
 // ---------------------------------------------------------------- PCB bosses
 include <plane_pcb_mounts.generated.scad>
 
-module floor_full() {
+module floor_with_mounts() {
     if (pcb_mount)
         pcb_add_mounts(pos = [pcb_pos[0], pcb_pos[1], base_z + floor_t], rot = pcb_rot,
-                       ghost = false) floor_plate();
+                       plate_t = floor_t, ghost = false) floor_plate();
     else floor_plate();
+}
+
+// round both convex and concave corners of a 2D shape by r
+module round2d(r) {
+    offset(r = r, $fn = 32) offset(delta = -r)
+        offset(r = -r, $fn = 32) offset(delta = r) children();
+}
+
+module floor_full() {
+    difference() {
+        floor_with_mounts();
+        if (cable_cutout)
+            translate([0, 0, base_z - 1]) linear_extrude(floor_t + 1.01)
+                round2d(cable_cutout_r)
+                    translate([cable_cutout_x[0], -cable_cutout_w / 2])
+                        square([cable_cutout_x[1] - cable_cutout_x[0], cable_cutout_w]);
+    }
 }
 
 // ---------------------------------------------------------------- floor segments

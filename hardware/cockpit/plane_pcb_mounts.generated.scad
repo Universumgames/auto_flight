@@ -14,6 +14,9 @@
 //
 // pcb_add_mounts() unions the bosses onto its children and then cuts the
 // insert pockets, so a pocket deeper than the boss continues into the plate.
+// Pass plate_t = thickness of that plate: the boss is then raised if needed so
+// that at least min_floor of material stays below every pocket (no break
+// through the underside), unless through = true.
 // For more control use pcb_mount_bosses() / pcb_mount_pockets() directly
 // (subtract the pockets after the union) and %pcb_ghost() to preview the board.
 
@@ -25,21 +28,33 @@ pcb_outline   = [[-39, 45.75], [39, 45.75], [39, -45.75], [-39, -45.75]];
 
 // holes: [ref, x, y, pcb drill, screw, insert hole diameter, insert length]
 pcb_holes = [
-    ["H1", -34.25, 41.75, 3.2, "M3", 4, 5.7],
-    ["H2", 21.5, 26.75, 3.2, "M3", 4, 5.7],
-    ["H3", -32.5, -6.25, 3.2, "M3", 4, 5.7],
-    ["H6", 30, -35.75, 3.2, "M3", 4, 5.7],
-    ["H7", -34.5, -41.25, 3.2, "M3", 4, 5.7],
+    ["H1", -34.25, 41.75, 3.2, "M3", 4, 6],
+    ["H2", 21.5, 26.75, 3.2, "M3", 4, 6],
+    ["H3", -32.5, -6.25, 3.2, "M3", 4, 6],
+    ["H6", 30, -35.75, 3.2, "M3", 4, 6],
+    ["H7", -34.5, -41.25, 3.2, "M3", 4, 6],
 ];
 
 // defaults (all overridable per call)
-pcb_boss_h    = 5;    // standoff height = gap below the PCB
+pcb_boss_h_requested = 5;  // --boss-h
+pcb_boss_h    = 5;    // standoff height = gap below the PCB (raised if the pocket needs it)
 pcb_boss_wall = 2;    // wall around the insert
-pcb_pocket_extra = 0.5;           // pocket deeper than the insert (melt room)
+pcb_pocket_extra = 0.8;  // pocket deeper than the insert (room for displaced plastic)
+pcb_plate_t   = 3;    // thickness of the plate the bosses stand on
+pcb_min_floor = 1;    // material kept below the pocket bottom
 pcb_lead_in   = 0.4;              // chamfer at the pocket mouth
 pcb_boss_d_max = 8;
 
 function pcb_hole_positions() = [for (h = pcb_holes) [h[1], h[2]]];
+
+// pocket depth below the boss top
+function pcb_pocket_depth(m, extra = pcb_pocket_extra) = m[6] + extra;
+function pcb_pocket_depth_max(extra = pcb_pocket_extra) =
+    max([for (m = pcb_holes) pcb_pocket_depth(m, extra)]);
+// smallest boss height >= h that keeps min_floor below the deepest pocket
+function pcb_boss_h_for(h = pcb_boss_h, plate_t = pcb_plate_t, min_floor = pcb_min_floor,
+                        extra = pcb_pocket_extra) =
+    max(h, pcb_pocket_depth_max(extra) + min_floor - plate_t);
 
 module pcb_mount_bosses(h = pcb_boss_h, wall = pcb_boss_wall, base_flare = 1) {
     for (m = pcb_holes) translate([m[1], m[2], 0]) {
@@ -54,7 +69,7 @@ module pcb_mount_bosses(h = pcb_boss_h, wall = pcb_boss_wall, base_flare = 1) {
 module pcb_mount_pockets(h = pcb_boss_h, extra = pcb_pocket_extra, lead_in = pcb_lead_in,
                          through = false, through_depth = 20) {
     for (m = pcb_holes) translate([m[1], m[2], 0]) {
-        depth = m[6] + extra;
+        depth = pcb_pocket_depth(m, extra);
         translate([0, 0, h - depth]) cylinder(d = m[5], h = depth + 0.01, $fn = 32);
         translate([0, 0, h - lead_in]) cylinder(d1 = m[5], d2 = m[5] + 2 * lead_in, h = lead_in + 0.01, $fn = 32);
         // optional screw clearance below the insert (e.g. to push it out again)
@@ -63,15 +78,18 @@ module pcb_mount_pockets(h = pcb_boss_h, extra = pcb_pocket_extra, lead_in = pcb
 }
 
 // stand-alone bosses with their pockets
-module pcb_mounts(h = pcb_boss_h, wall = pcb_boss_wall) {
+// (no plate below: the pocket must fit into the boss alone)
+module pcb_mounts(h = pcb_boss_h, wall = pcb_boss_wall, extra = pcb_pocket_extra) {
+    hh = pcb_boss_h_for(h, 0, pcb_min_floor, extra);
+    if (hh > h) echo(str("WARNING: pcb_mounts: boss raised from ", h, " to ", hh, " mm to fit the insert pockets"));
     difference() {
-        pcb_mount_bosses(h, wall);
-        pcb_mount_pockets(h);
+        pcb_mount_bosses(hh, wall);
+        pcb_mount_pockets(hh, extra);
     }
 }
 
 // transparent board for previewing the placement: use as %pcb_ghost()
-module pcb_ghost(h = pcb_boss_h) {
+module pcb_ghost(h = pcb_boss_h_for()) {
     translate([0, 0, h]) linear_extrude(pcb_thickness) difference() {
         polygon(pcb_outline);
         for (m = pcb_holes) translate([m[1], m[2]]) circle(d = m[3], $fn = 24);
@@ -79,15 +97,22 @@ module pcb_ghost(h = pcb_boss_h) {
 }
 
 // children() = the part to mount the PCB on; pos = where the board origin goes
-// (z = top face of that part), rot = rotation about Z in degrees
+// (z = top face of that part), rot = rotation about Z in degrees,
+// plate_t = thickness of that part below the bosses (for the floor check)
 module pcb_add_mounts(pos = [0, 0, 0], rot = 0, h = pcb_boss_h, wall = pcb_boss_wall,
-                      through = false, ghost = true) {
+                      through = false, ghost = true, plate_t = pcb_plate_t,
+                      min_floor = pcb_min_floor, extra = pcb_pocket_extra) {
+    hh = through ? h : pcb_boss_h_for(h, plate_t, min_floor, extra);
+    if (hh > h) echo(str("WARNING: pcb_add_mounts: boss raised from ", h, " to ", hh,
+                         " mm so the insert pockets keep ", min_floor, " mm of floor"));
+    echo(str("pcb_add_mounts: boss ", hh, " mm, pocket depth ", pcb_pocket_depth_max(extra),
+             " mm, floor below pocket ", hh + plate_t - pcb_pocket_depth_max(extra), " mm"));
     difference() {
         union() {
             children();
-            translate(pos) rotate([0, 0, rot]) pcb_mount_bosses(h, wall);
+            translate(pos) rotate([0, 0, rot]) pcb_mount_bosses(hh, wall);
         }
-        translate(pos) rotate([0, 0, rot]) pcb_mount_pockets(h, through = through);
+        translate(pos) rotate([0, 0, rot]) pcb_mount_pockets(hh, extra, through = through);
     }
-    if (ghost) translate(pos) rotate([0, 0, rot]) %pcb_ghost(h);
+    if (ghost) translate(pos) rotate([0, 0, rot]) %pcb_ghost(hh);
 }
