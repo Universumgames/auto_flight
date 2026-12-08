@@ -32,13 +32,21 @@
 //             wall locates it. The plate's front edge is vertical so it can be
 //             pushed in straight from below. Snap bumps on the plate sides
 //             click into dimples in the shell (or glue it).
+//   tab       (nose_tab_mode = "separate") the nose tab as its own part with a
+//             slot; a tongue at the front of the floor slides into it, so the
+//             floor has a flat bottom. Assembly: slide the tab onto the tongue,
+//             optionally lock it with a piece of 1.75 mm filament through the
+//             pin hole, then push floor + tab up into the shell (the tab goes
+//             into a pocket in the shell's nose).
 
 /* [Part] */
-// "solid" = original one-piece clone, "assembly", "exploded", "shell", "floor"
+// "solid" = original one-piece clone, "assembly", "exploded", "shell", "floor",
+// "tab" (only with nose_tab_mode = "separate")
 part = "exploded";
-// print orientation: shell opening down on z = 0; the floor stays upright
-// (rear wall + PCB bosses on top), it needs supports under the pin / rib
-print_orientation = false;
+// print orientation: shell opening down on z = 0, tab bottom on z = 0; the
+// floor stays upright (rear wall + PCB bosses on top), it needs supports under
+// anything below its base (pin halves in "split"/"floor" mode, cross rib, keel)
+print_orientation = true;
 
 /* [Split] */
 wall_t      = 2.0;    // shell wall thickness
@@ -48,10 +56,17 @@ snaps       = true;   // snap bumps on the floor, dimples in the shell
 snap_x      = [60, 140, 220, 285];   // snap positions along X (both sides)
 snap_r      = 1.2;    // bump sphere radius
 snap_depth  = 0.5;    // how far the bump reaches into the shell wall
-// nose tab: false = split at the base plane (top half on the shell, bottom
-// half on the floor), true = the whole tab on the floor, the shell gets a
-// pocket for it
-nose_tab_on_floor = false;
+// nose tab:
+//   "split"    split at the base plane, top half on the shell, bottom on the floor
+//   "floor"    the whole tab on the floor, the shell gets a pocket for it
+//   "separate" own part with a slot for a tongue on the floor (flat floor bottom)
+nose_tab_mode = "separate";
+tongue_x0   = 10;     // front end of the floor tongue (inside the tab)
+tongue_t    = 2.0;    // tongue thickness (from the base plane up)
+tab_side_wall = 2.0;  // tab wall beside the slot
+tab_pin     = true;   // vertical hole through tab + tongue for a filament pin
+tab_pin_d   = 1.9;    // hole diameter (1.75 mm filament)
+tab_pin_x   = 18;
 rear_lip    = true;   // locating lip on the inside of the floor's rear wall
 rear_lip_len = 4;     // how far the lip reaches into the shell
 rear_lip_t   = 1.5;   // lip thickness
@@ -292,13 +307,14 @@ module shell() {
         cockpit_solid();
         cavity(wall_t, rear = false);
         bevel_cut(wall_t + clearance);   // rear wall belongs to the floor
-        if (nose_tab_on_floor && show_nose_tab) nose_low_tab(clearance);   // tab pocket
+        if (nose_tab_mode != "split" && show_nose_tab) nose_low_tab(clearance);   // tab pocket
         translate([-50, -100, base_z - 100]) cube([500, 200, 100]);  // below base
         if (snaps) snap_spheres(0.15);
     }
 }
 
-// everything that hangs below the base plane (the body itself sits on it)
+// everything that hangs below the base plane (the body itself sits on it),
+// plus its overlap with the floor plate
 module below_base() {
     intersection() {
         union() {
@@ -310,9 +326,16 @@ module below_base() {
                 bevel_cut();
                 nose_chamfer_cut();
             }
-            if (show_nose_tab) nose_tab();
+            if (show_nose_tab && nose_tab_mode != "separate") nose_tab();
         }
-        translate([-50, -100, base_z - 100]) cube([500, 200, 100]);
+        union() {
+            translate([-50, -100, base_z - 100]) cube([500, 200, 100]);
+            // reach up into the floor plate so the parts fuse with it
+            intersection() {
+                cavity(wall_t + clearance, rear = false);
+                translate([floor_front_x(), -100, base_z - 1]) cube([500, 200, floor_t + 1]);
+            }
+        }
     }
 }
 
@@ -328,7 +351,7 @@ module floor_plate() {
             cavity(wall_t + clearance, rear = false);
             // vertical front edge where the shell's inner nose chamfer meets the
             // base plane, so the plate can be pushed in straight from below
-            translate([floor_front_x(), -100, base_z - 1]) cube([500, 200, floor_t + 1]);
+            translate([floor_front_x(), -100, base_z]) cube([500, 200, floor_t]);
         }
         intersection() {   // 45 deg rear end wall
             rear_zone(wall_t);
@@ -344,7 +367,7 @@ module floor_plate() {
             translate([-50, -100, base_z]) cube([500, 200, 100]);
         }
         below_base();
-        if (nose_tab_on_floor && show_nose_tab) difference() {
+        if (nose_tab_mode == "floor" && show_nose_tab) difference() {
             nose_low_tab();
             // keep the mounting floor flat where the tab reaches into the cavity
             intersection() {
@@ -356,6 +379,37 @@ module floor_plate() {
             snap_spheres();
             translate([-50, -100, base_z]) cube([500, 200, floor_t]);
         }
+        if (nose_tab_mode == "separate" && show_nose_tab) difference() {
+            tongue();
+            if (tab_pin) tab_pin_hole();
+        }
+    }
+}
+
+// ---------------------------------------------------------------- separate tab
+function tongue_hw() = 9 - tab_side_wall - clearance;
+
+// floor extension reaching forward into the tab's slot
+module tongue() {
+    translate([tongue_x0, -tongue_hw(), base_z])
+        cube([floor_front_x() + 0.5 - tongue_x0, 2 * tongue_hw(), tongue_t]);
+}
+
+module tab_pin_hole() {
+    translate([tab_pin_x, 0, -1]) cylinder(d = tab_pin_d, h = 40, $fn = 16);
+}
+
+module nose_tab_part() {
+    difference() {
+        intersection() {
+            nose_low_tab();
+            // ends just in front of the floor plate
+            translate([-50, -100, -50]) cube([50 + floor_front_x() - clearance, 200, 100]);
+        }
+        // slot for the tongue, open to the back
+        translate([tongue_x0 - clearance, -tongue_hw() - clearance, base_z - clearance])
+            cube([100, 2 * (tongue_hw() + clearance), tongue_t + 2 * clearance]);
+        if (tab_pin) tab_pin_hole();
     }
 }
 
@@ -368,11 +422,25 @@ module floor_placed() {
     floor_plate();
 }
 
+module tab_placed() {
+    if (print_orientation) translate([0, 0, -3.5]) nose_tab_part();   // bottom on z = 0
+    else nose_tab_part();
+}
+
+with_tab = nose_tab_mode == "separate" && show_nose_tab;
+
 if (part == "solid")     cockpit_solid();
 if (part == "shell")     shell_placed();
 if (part == "floor")     floor_placed();
-if (part == "assembly") { color("lightgray", 0.6) shell(); color("orange") floor_plate(); }
-if (part == "exploded") { translate([0, 0, 50]) color("lightgray") shell(); color("orange") floor_plate(); }
+if (part == "tab" && with_tab) tab_placed();
+if (part == "assembly") {
+    color("lightgray", 0.6) shell(); color("orange") floor_plate();
+    if (with_tab) color("steelblue") nose_tab_part();
+}
+if (part == "exploded") {
+    translate([0, 0, 50]) color("lightgray") shell(); color("orange") floor_plate();
+    if (with_tab) translate([-30, 0, -15]) color("steelblue") nose_tab_part();
+}
 
 if (show_scan)
     %import("model_prep/cleaned/cockpit_clean.stl");
