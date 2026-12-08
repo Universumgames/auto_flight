@@ -38,11 +38,23 @@
 //             optionally lock it with a piece of 1.75 mm filament through the
 //             pin hole, then push floor + tab up into the shell (the tab goes
 //             into a pocket in the shell's nose).
+//
+// Print segments (Bambu A1 mini, 180 mm cube): shell and floor are cut along X
+// (shell_cuts / floor_cuts, staggered so the seams don't line up).
+//   shell     each segment (except the last) carries a thin sleeve at its rear
+//             end that slides into the next segment: aligns them and gives a
+//             large glue surface. The sleeve starts above the floor plate and
+//             has a constant section, so the next segment slides straight on.
+//   floor     dovetails across the width at each cut, glue them.
+// Select one with `segment` (0 = whole part). `make stl` exports all of them
+// in print orientation to stl/.
 
 /* [Part] */
 // "solid" = original one-piece clone, "assembly", "exploded", "shell", "floor",
 // "tab" (only with nose_tab_mode = "separate")
 part = "exploded";
+// segment of "shell" / "floor" to render: 0 = whole part, 1..n = print segment
+segment = 0;
 // print orientation: shell opening down on z = 0, tab bottom on z = 0; the
 // floor stays upright (rear wall + PCB bosses on top), it needs supports under
 // anything below its base (pin halves in "split"/"floor" mode, cross rib, keel)
@@ -70,6 +82,24 @@ tab_pin_x   = 18;
 rear_lip    = true;   // locating lip on the inside of the floor's rear wall
 rear_lip_len = 4;     // how far the lip reaches into the shell
 rear_lip_t   = 1.5;   // lip thickness
+
+/* [Print segments] */
+shell_cuts  = [120, 240];    // X positions where the shell is cut
+floor_cuts  = [130, 275];    // X positions where the floor is cut
+sleeve_len  = 8;             // how far the sleeve reaches into the next segment
+sleeve_t    = 1.6;           // sleeve thickness
+dovetail_y  = [-25, 0, 25];  // dovetail positions across the floor
+dovetail_neck = 8;
+dovetail_head = 12;
+dovetail_len  = 8;
+dovetail_clearance = 0.15;
+
+/* [PCB] */
+// heat-insert bosses for the plane PCB (plane_pcb_mounts.generated.scad,
+// regenerate with `make mounts`)
+pcb_mount = true;
+pcb_pos   = [215, 0];   // board centre on the floor
+pcb_rot   = 90;         // rotation about Z
 
 /* [Features] */
 show_body      = true;
@@ -413,13 +443,103 @@ module nose_tab_part() {
     }
 }
 
+// ---------------------------------------------------------------- PCB bosses
+include <plane_pcb_mounts.generated.scad>
+
+module floor_full() {
+    if (pcb_mount)
+        pcb_add_mounts(pos = [pcb_pos[0], pcb_pos[1], base_z + floor_t], rot = pcb_rot,
+                       ghost = false) floor_plate();
+    else floor_plate();
+}
+
+// ---------------------------------------------------------------- segments
+module x_slab(a, b) { translate([a, -100, -100]) cube([b - a, 200, 300]); }
+
+function seg_bounds(cuts, i) = let (c = concat([-50], cuts, [500])) [c[i - 1], c[i]];
+
+// section of cavity(off) at x as a station [x, w, z0, top]
+function cavity_sec(off, x) =
+    let (st = inner_stations(off))
+    [x, lookup(x, [for (s = st) [s[0], s[1]]]), lookup(x, [for (s = st) [s[0], s[2]]]),
+        lookup(x, [for (s = st) [s[0], s[3]]])];
+
+// sleeve at the shell cut x: fused to the segment in front of the cut, reaching
+// sleeve_len into the next one with the smallest section found over that length
+module shell_sleeve(x) {
+    o  = wall_t + clearance;
+    a  = cavity_sec(o, x);
+    b  = cavity_sec(o, x + sleeve_len);
+    w  = min(a[1], b[1]);
+    zt = min(a[3], b[3]);
+    z0 = a[2];
+    intersection() {
+        difference() {
+            union() {
+                // reaches 0.1 mm into the wall so it fuses as a volume
+                intersection() { cavity(wall_t - 0.1, rear = false); x_slab(x - sleeve_len, x); }
+                // starts 0.5 mm inside the band so the two overlap as volumes
+                loft([[x - 0.5, w, z0, zt], [x + sleeve_len, w, z0, zt]]);
+            }
+            loft([[x - sleeve_len - 1, w - sleeve_t, z0, zt - sleeve_t],
+                  [x + sleeve_len + 1, w - sleeve_t, z0, zt - sleeve_t]]);
+        }
+        // above the floor plate so the floor still slides in from below
+        translate([-50, -100, base_z + floor_t + clearance]) cube([500, 200, 100]);
+    }
+}
+
+module shell_segment(i) {
+    n = len(shell_cuts) + 1;
+    r = seg_bounds(shell_cuts, i);
+    union() {
+        intersection() { shell(); x_slab(r[0], r[1]); }
+        if (i < n) shell_sleeve(r[1]);
+    }
+}
+
+module dovetail_2d(x, grow = 0) {
+    for (y = dovetail_y) translate([x, y]) offset(delta = grow)
+        polygon([[-1, -dovetail_neck / 2], [dovetail_len, -dovetail_head / 2],
+                 [dovetail_len, dovetail_head / 2], [-1, dovetail_neck / 2]]);
+}
+
+module floor_segment(i) {
+    n = len(floor_cuts) + 1;
+    r = seg_bounds(floor_cuts, i);
+    difference() {
+        union() {
+            intersection() { floor_full(); x_slab(r[0], r[1]); }
+            if (i < n) intersection() {   // dovetails into the next segment
+                floor_plate();
+                translate([0, 0, base_z]) linear_extrude(floor_t) dovetail_2d(r[1]);
+            }
+        }
+        if (i > 1)   // sockets for the dovetails of the previous segment
+            translate([0, 0, base_z - 0.01]) linear_extrude(floor_t + 0.02)
+                dovetail_2d(r[0], dovetail_clearance);
+    }
+}
+
+// lowest point of the floor (things hanging below the base plane)
+function floor_lowest() =
+    show_cross_rib ? 1 : show_keel ? 2.5 :
+    (show_nose_tab && nose_tab_mode != "separate") ? 3.5 : base_z;
+
 module shell_placed() {
-    if (print_orientation) translate([0, 0, -base_z]) shell();
-    else shell();
+    r = seg_bounds(shell_cuts, max(segment, 1));
+    if (print_orientation)
+        translate([segment > 0 ? -max(r[0], 0) : 0, 0, -base_z])
+            if (segment > 0) shell_segment(segment); else shell();
+    else if (segment > 0) shell_segment(segment); else shell();
 }
 
 module floor_placed() {
-    floor_plate();
+    r = seg_bounds(floor_cuts, max(segment, 1));
+    if (print_orientation)
+        translate([segment > 0 ? -max(r[0], 0) : 0, 0, -floor_lowest()])
+            if (segment > 0) floor_segment(segment); else floor_full();
+    else if (segment > 0) floor_segment(segment); else floor_full();
 }
 
 module tab_placed() {
@@ -434,13 +554,21 @@ if (part == "shell")     shell_placed();
 if (part == "floor")     floor_placed();
 if (part == "tab" && with_tab) tab_placed();
 if (part == "assembly") {
-    color("lightgray", 0.6) shell(); color("orange") floor_plate();
+    color("lightgray", 0.6) shell(); color("orange") floor_full();
     if (with_tab) color("steelblue") nose_tab_part();
+    if (pcb_mount) translate([pcb_pos[0], pcb_pos[1], base_z + floor_t]) rotate([0, 0, pcb_rot])
+        color("green", 0.5) pcb_ghost();
 }
-if (part == "exploded") {
-    translate([0, 0, 50]) color("lightgray") shell(); color("orange") floor_plate();
+if (part == "exploded") {   // all print segments, pulled apart
+    for (i = [1 : len(shell_cuts) + 1])
+        translate([20 * (i - 1), 0, 60]) color("lightgray") shell_segment(i);
+    for (i = [1 : len(floor_cuts) + 1])
+        translate([20 * (i - 1), 0, 0]) color("orange") floor_segment(i);
     if (with_tab) translate([-30, 0, -15]) color("steelblue") nose_tab_part();
 }
+// segment counts for the Makefile
+if (part == "info")
+    echo(str("SEGMENTS ", len(shell_cuts) + 1, " ", len(floor_cuts) + 1, " TAB ", with_tab ? 1 : 0));
 
 if (show_scan)
     %import("model_prep/cleaned/cockpit_clean.stl");
