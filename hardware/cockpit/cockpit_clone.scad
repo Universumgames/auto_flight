@@ -1,4 +1,4 @@
-// Cockpit canopy – simplified parametric clone of cleaned/cockpit_clean.stl
+// Cockpit canopy – simplified parametric clone of model_prep/cleaned/cockpit_clean.stl
 //
 // Derived from the 3D scan by fitting each cross-section (cut perpendicular to
 // the long axis) with a superellipse half-dome standing on a flat base:
@@ -50,7 +50,7 @@ show_body      = true;
 show_nose_tab  = true;
 show_keel      = false;
 show_cross_rib = true;
-// overlay the original scan (debug, needs the STL next to this file)
+// overlay the original scan (debug, model_prep/cleaned/cockpit_clean.stl)
 show_scan      = false;
 
 /* [Shape] */
@@ -201,8 +201,8 @@ module keel() {
 
 module cross_rib() {
     hull() {
-        translate([210, -40, 1]) cube([22, 80, 8.5]);
-        translate([206, -44, 9]) cube([30, 88, 0.5]);
+        translate([210, -35, 1]) cube([22, 70, 8.5]);
+        translate([206, -39, 9]) cube([30, 78, 0.5]);
     }
 }
 
@@ -322,4 +322,4 @@ if (part == "assembly") { color("lightgray", 0.6) shell(); color("orange") floor
 if (part == "exploded") { translate([0, 0, 50]) color("lightgray") shell(); color("orange") floor_plate(); }
 
 if (show_scan)
-    %import("cleaned/cockpit_clean.stl");
+    %import("model_prep/cleaned/cockpit_clean.stl");
