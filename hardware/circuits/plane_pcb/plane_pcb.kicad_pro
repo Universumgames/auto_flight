@@ -674,7 +674,10 @@
       "plane_pcb"
     ]
   ],
-  "text_variables": {},
+  "text_variables": {
+    "BOARD_DATE": "2026-12-08",
+    "BOARD_REV": "Rev1.5"
+  },
   "tuning_profiles": {
     "meta": {
       "version": 0

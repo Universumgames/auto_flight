@@ -7,6 +7,13 @@
 		(legacy_teardrops no)
 	)
 	(paper "A3")
+	(title_block
+		(title "auto_flight plane PCB")
+		(date "${BOARD_DATE}")
+		(rev "${BOARD_REV}")
+		(company "Universegame")
+		(comment 1 "https://github.com/Universumgames/auto_flight")
+	)
 	(layers
 		(0 "F.Cu" signal)
 		(2 "B.Cu" signal)
@@ -127,6 +134,17 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "051242a0-0983-44d9-8525-1b2f792cff82")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "28a9b0d3-1912-4720-a3f1-2b449fdeab29")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1881,6 +1899,17 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "ffd60e67-3a4b-4ec0-8540-02b2c589d3d2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "52bc5bda-4a9f-4bde-8086-3494b85a211a")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4068,6 +4097,17 @@
 				)
 			)
 		)
+		(property "Tolerance" "1%"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b0dd6d9e-af81-4521-b92b-4efac5c2304f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 0 0 90)
 			(layer "F.SilkS")
@@ -4336,6 +4376,17 @@
 				)
 			)
 		)
+		(property "Tolerance" "1%"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "74a19039-87fd-40cc-ba0a-103e7f624737")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 0 0 90)
 			(layer "F.SilkS")
@@ -4488,6 +4539,17 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "271311ed-eab2-4caa-a014-0aded1d095ae")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0d2a1505-9bd7-4021-be81-b15992d27f7b")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5128,6 +5190,17 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "1247eed4-22b5-48d7-8ec3-5429e8fd33ae")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5b7a80e6-14d1-4761-83b3-ef095c4281d6")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13043,8 +13116,8 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "Rev1.5\n(08.12.26)"
-		(at 232 159 0)
+	(gr_text "${REVISION}\n(${ISSUE_DATE})"
+		(at 229 159 0)
 		(layer "F.SilkS")
 		(uuid "0fb38ced-8f83-4a3a-80aa-0da4b3e70d4a")
 		(effects
@@ -13230,7 +13303,7 @@
 			)
 		)
 	)
-	(gr_text "Rev1.5\n(08.12.26)"
+	(gr_text "${REVISION}\n(${ISSUE_DATE})"
 		(at 218 79 0)
 		(layer "B.SilkS")
 		(uuid "c68d6c58-664a-433a-bbd1-b4a31a3b95fd")
