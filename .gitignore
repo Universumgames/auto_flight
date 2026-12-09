@@ -18,3 +18,5 @@ sweepPath.txt
 .history/
 hardware/cockpit/model_prep/
 hardware/circuits/plane_pcb_export*
+hardware/cockpit/stl
+hardware/cockpit/plane_pcb.generated.stl

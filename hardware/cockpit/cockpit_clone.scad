@@ -132,7 +132,7 @@ pcb_rot   = 270;        // rotation about Z
 // populated board in the assembly views (`make pcb3d` exports it from KiCad),
 // otherwise a flat outline
 show_pcb_model = true;
-pcb_model_file = "plane_pcb.generated.stl";
+pcb_model_file = "stl/plane_pcb.stl";
 // cable openings through the plate in front of and behind the board, centred
 // across the plate. The board sits so that the free plate in front of its
 // front bosses (after the dovetail sockets of the joint at x = 130) and behind

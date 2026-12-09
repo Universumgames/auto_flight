@@ -5,8 +5,10 @@
 #   make mounts     same as above
 #   make -B mounts  force regeneration
 #   make stl        export every print piece (flat skin panels, floor segments,
-#                   nose cap, nose tab) in print orientation to stl/ (only
-#                   pieces whose inputs changed)
+#                   nose cap, nose tab) in print orientation to stl/, plus the
+#                   populated PCB as stl/plane_pcb.stl for a test-fit print
+#                   (only pieces whose inputs changed)
+#   make pcbstl     only the PCB test-fit model stl/plane_pcb.stl
 #   make pcb3d      export the populated PCB as a 3D model (kicad-cli) for the
 #                   assembly preview (part = "assembly")
 #   make clean      remove generated files
@@ -27,6 +29,10 @@ MODEL  := cockpit_clone.scad
 MOUNTS := plane_pcb_mounts.generated.scad
 PCB3D  := plane_pcb.generated.stl
 STLDIR := stl
+PCBSTL := $(STLDIR)/plane_pcb.stl
+# the board's own 3D models (module STEP files): a regenerated model also
+# re-exports the PCB
+PCB_MODELS := $(wildcard ../circuits/kicad_libs/auto_flight.3dshapes/*.step)
 
 # remember the generator options; when they change the library is removed so
 # it is regenerated (independent of timestamp resolution)
@@ -35,7 +41,7 @@ ARGS_STAMP := .mounts.args
 $(shell echo '$(MOUNT_OPTS)' | cmp -s - $(ARGS_STAMP) || \
          { echo '$(MOUNT_OPTS)' > $(ARGS_STAMP); rm -f $(MOUNTS); })
 
-.PHONY: all mounts pcb3d stl clean
+.PHONY: all mounts pcb3d pcbstl stl clean
 
 all: mounts pcb3d
 
@@ -43,10 +49,19 @@ mounts: $(MOUNTS)
 
 pcb3d: $(PCB3D)
 
+pcbstl: $(PCBSTL)
+
 # no origin option: KiCad page coordinates (Y flipped); pcb_model() in the
 # generated library shifts it onto the holes
-$(PCB3D): $(PCB)
+$(PCB3D): $(PCB) $(PCB_MODELS)
 	$(KICAD_CLI) pcb export stl -f -o $@ $(PCB)
+
+# board plus all module models (sockets, Heltec, Nano, breakouts) for printing
+# a dummy PCB to test-fit the cockpit; the slicer places it, so the origin
+# does not matter
+$(PCBSTL): $(PCB) $(PCB_MODELS)
+	@mkdir -p $(STLDIR)
+	$(KICAD_CLI) pcb export stl -f --subst-models -o $@ $(PCB)
 
 $(MOUNTS): $(PCB) scripts/pcb_mounts.py $(ARGS_STAMP)
 	$(PYTHON) scripts/pcb_mounts.py $(PCB) -o $@ $(MOUNT_OPTS)
@@ -57,7 +72,7 @@ INFO = $(shell f=$$(mktemp -t cockpit_info).echo; \
           $(OPENSCAD) -D 'part="info"' -o $$f $(MODEL) >/dev/null 2>&1; \
           sed -n 's/.*SEGMENTS \([0-9]*\) \([0-9]*\) TAB \([0-9]\).*/\1 \2 \3/p' $$f; rm -f $$f)
 
-stl: $(MOUNTS)
+stl: $(MOUNTS) $(PCBSTL)
 	@$(MAKE) --no-print-directory pieces INFO_VALUES="$(INFO)"
 
 # second stage, runs with the segment counts known
