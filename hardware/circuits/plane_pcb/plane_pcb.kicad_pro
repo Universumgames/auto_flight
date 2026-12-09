@@ -528,7 +528,7 @@
     "last_paths": {
       "idf": "",
       "netlist": "",
-      "plot": "./export",
+      "plot": "../plane_pcb_export",
       "specctra_dsn": "",
       "step": "../plane_pcb.stl",
       "vrml": ""
