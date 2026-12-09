@@ -114,6 +114,8 @@ tab_flat    = 26;     // length of the flat underside from the tab front
 tab_taper   = 13;     // behind it the underside rises back to the base plane
                       // within this length (this wedge lies under the floor
                       // plate, it belongs to the tab part)
+tab_tip_drop = 1.5;   // the top is this much lower at the front tip (slight
+                      // slope down from the nose overhang to the tip)
 
 /* [Cross rib bracket] */
 // separate glue-on bracket for the underside of floor 2 (like the scan's
@@ -410,7 +412,11 @@ function tab_x0() = _xo - tab_len;
 module nose_low_tab(g = 0) {
     hull() {
         for (s = [-1, 1]) translate([tab_x0() + 4, s * (tab_w / 2 - 4), tab_z0 - g])
-            cylinder(r = 4 + g, h = tab_h + 2 * g, $fn = 32);
+            cylinder(r = 4 + g, h = tab_h - tab_tip_drop + 2 * g, $fn = 32);
+        // full height again where the tab enters the nose (top edge of the
+        // chamfer face), so the top slopes down only in front of it
+        translate([_xo - g, -tab_w / 2 - g, tab_z0 - g])
+            cube([0.01, tab_w + 2 * g, tab_h + 2 * g]);
         // end of the flat underside
         translate([tab_x0() + tab_flat - 1 - g, -tab_w / 2 - g, tab_z0 - g])
             cube([1 + 2 * g, tab_w + 2 * g, tab_h + 2 * g]);
