@@ -73,8 +73,8 @@ skin_notch   = 1.5;    // centre line notch size (0 = none)
 
 /* [Arches] */
 arch_x    = [45, 80, 120, 155, 265, 300];   // positions, kept clear of the PCB
-arch_t    = 2.4;       // thickness along X (glue face for the skin)
-arch_w    = 3.0;       // band width (inward from the skin)
+arch_t    = 4.0;       // thickness along X (glue face for the skin)
+arch_w    = 5.0;       // band width (inward from the skin)
 // top of the inner opening (the floor prints upright, arches standing):
 //   "bridge"   follows the curve while it is steeper than 45 deg, then a flat
 //              bridge across, eased into the sides by arch_fillet (no
@@ -168,8 +168,8 @@ rear_width    = 74;
 // height of the highest point (x ~ 210) above the base plane (scan: 53.2)
 height_max    = 50;
 rear_taper_x0 = 250;   // the rear narrowing starts here
-// underside width at the front, where the nose chamfer meets the base
-// (scan: ~60.6 after width_max scaling)
+// underside width at the front, where the arc of the nose chamfer meets the
+// sides (x = nose_chamfer_x + nose_arc_depth)
 front_width    = 62;
 // height of the top above the base at that front bend (scan: ~19.2 after
 // height_max scaling)
@@ -184,10 +184,14 @@ rear_top_x0   = 290;   // the top starts to be lowered here (a station x)
 // front underside chamfer beside the pin: part of an upright cone (round seen
 // from above, nose_chamfer_angle seen from the side). On the centre line it
 // meets the base plane at x = nose_chamfer_x; its base circle has radius
-// nose_cone_r (larger = flatter arc; 0 = flat plane across)
+// nose_cone_r, derived from front_width and nose_arc_depth
 nose_chamfer_angle = 45;
 nose_chamfer_x     = 24;
-nose_cone_r        = 45;
+// how far behind the centre line bend (nose_chamfer_x) the arc meets the
+// sides, 0 = straight edge across; sets the cone radius
+nose_arc_depth     = 10;
+nose_cone_r = nose_arc_depth <= 0 ? 0
+    : (pow(nose_arc_depth, 2) + pow(front_width / 2, 2)) / (2 * nose_arc_depth);
 // fillet between the pin and the nose chamfer
 nose_fillet        = true;
 
@@ -261,8 +265,9 @@ _dt = _top(lookup(_xe, _col(stations_scan, 3))) - (_xe - bevel_x0);
 // in front of the nose chamfer) so the underside is front_width wide where
 // the nose chamfer meets the base (x = nose_chamfer_x)
 function _fr(x) = min(1, max(0, (front_taper_x0 - x) / (front_taper_x0 - nose_chamfer_x)));
-_cf = (front_width / 2 - _k * lookup(nose_chamfer_x, _col(stations_scan, 1)))
-      / lookup(nose_chamfer_x, [for (s = stations_scan) [s[0], _fr(s[0])]]);
+_xc = nose_chamfer_x + max(0, nose_arc_depth);    // where the arc meets the sides
+_cf = (front_width / 2 - _k * lookup(_xc, _col(stations_scan, 1)))
+      / lookup(_xc, [for (s = stations_scan) [s[0], _fr(s[0])]]);
 // same profile for the height: the top at the nose chamfer bend is
 // front_height above the base
 _ch = (base_z + front_height - lookup(nose_chamfer_x, [for (s = stations_scan) [s[0], _top(s[3])]]))

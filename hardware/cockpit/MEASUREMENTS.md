@@ -9,7 +9,8 @@ match them (`[Shape]` section).
 |---|---|---|---|
 | Overall width at the widest point (x ≈ 210) | **95.5 mm** | 92.4 mm | `width_max = 95.5` |
 | Width at the rear bend (where the 45° rear bevel meets the base) | **74 mm** | ~78 mm | `rear_width = 74` |
-| Underside width at the nose end (where the 45° nose chamfer meets the base, x ≈ 24) | **62 mm** | ~58.6 mm (60.6 after the width scaling) | `front_width = 62` |
+| Underside width at the nose end, where the arc of the 45° nose chamfer meets the sides | **62 mm** | ~67 mm at x = 34 | `front_width = 62` |
+| How far behind the centre-line bend (x = 24) the arc meets the sides | *not measured yet* (default 10 mm) | – | `nose_arc_depth = 10` |
 | Height of the nose end above the flat base, directly above the nose chamfer bend (x ≈ 24, not counting the 45° chamfer) | **20 mm** | ~20.4 mm (19.2 after the height scaling) | `front_height = 20` |
 | Height of the 45° nose chamfer face (the overhang), from the straight base edge at x ≈ 24 up, not counting the nose tab | **16 mm** | ~13.9 mm | `nose_overhang = 16` |
 | Nose tab: how far it sticks out in front of the nose overhang (top edge of the chamfer face, x ≈ 8) | **11 mm** | 8 mm | `tab_len = 11` |
@@ -46,12 +47,12 @@ How the model applies them:
   part of the tab print, so the floor keeps its flat bottom.
 
 - **Nose chamfer shape:** the 45° face is part of an upright 45° cone, so it is
-  round seen from above and 45° seen from the side (described, not
-  measured). On the centre line it meets the base at x = 24; the cone radius
-  `nose_cone_r = 45` is chosen so that the arc runs into the sides at
-  x ≈ 40.5 (≈ 69 mm wide), the rear edge of the nose cap. Note: with the
-  arc, the flat underside has no single width at x = 24 any more; the
-  62 mm `front_width` still sets the body sides at x = 24.
+  round seen from above and 45° seen from the side. On the centre line it
+  meets the base at x = 24, and the arc meets the sides `nose_arc_depth`
+  further back (x = 34), where the body is `front_width` = 62 mm wide. The
+  cone radius follows from those two values (53 mm). The nose sides are
+  narrowed from x = 55 forward to reach the 62 mm (the scan is ~67 mm
+  there).
 
 Not yet measured / taken from the scan: everything else (the shape of the
 height and width profiles between the measured points, the length of the tab behind the overhang, base plane height).
