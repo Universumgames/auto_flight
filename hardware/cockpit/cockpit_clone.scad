@@ -120,14 +120,22 @@ tab_tip_drop = 1.5;   // the top is this much lower at the front tip (slight
 /* [Cross rib bracket] */
 // separate glue-on bracket for the underside of floor 2 (like the scan's
 // cross rib): seen from the front a bar across with a leg at each end.
-// Its position is set when gluing; bracket_x only places it in the previews
+// Slit-shaped pins on its top face reach up through matching slots in the
+// floor plate (flush with its top), so it is located and glued in the slots.
 bracket_w     = 75;    // outside width (across the plane)
 bracket_h     = 9;     // total height below the floor (keep under 10)
 bracket_arm   = 21;    // width of each leg
 bracket_len   = 18;    // length along the plane
 bracket_bar_t = 4;     // thickness of the bar between the legs
 bracket_r     = 1.5;   // rounding of the outer edges
-bracket_x     = 200;   // preview position (centre), ~100 mm behind the nose cap angle
+// position: its centre this far in front of the rear bend (where the 45 deg
+// rear bevel starts, x ~ 327.6), measured on the real part
+bracket_from_rear = 115;
+bracket_pins  = true;
+bracket_pin_y = [-22, 0, 22];  // pin positions across (clear of the PCB bosses)
+bracket_pin_w = 2.4;   // pin width across; along X it runs the full bracket_len
+bracket_pin_h = floor_t - 0.2;   // pin height (ends just under the plate top)
+bracket_pin_clear = 0.15;  // slot clearance per side
 
 /* [Antennas] */
 // LoRa: SMA bulkhead (threaded antenna connector) through the arch at
@@ -852,6 +860,7 @@ module floor_full() {
                 round2d(cable_cutout_r)
                     translate([r[0], -cable_cutout_w / 2]) square([r[1] - r[0], cable_cutout_w]);
         if (lora_mount) { lora_hole(); lora_notches(); }
+        if (bracket_pins) bracket_slots();
     }
 }
 
@@ -923,9 +932,11 @@ if (part == "pcb") pcb_placed();
 with_tab = nose_tab_mode == "separate" && show_nose_tab;
 
 // ---------------------------------------------------------------- bracket
-// in place under the floor: x around bracket_x, top face on the base plane
+function bracket_x() = _xb - bracket_from_rear;   // centre
+
+// in place under the floor: x around bracket_x(), top face on the base plane
 module bracket() {
-    translate([bracket_x - bracket_len / 2, 0, base_z]) rotate([90, 0, 90])
+    translate([bracket_x() - bracket_len / 2, 0, base_z]) rotate([90, 0, 90])
         linear_extrude(bracket_len) bracket_profile();
 }
 
@@ -940,12 +951,22 @@ module bracket_profile() {
     }
     // keep the glue face flat and full width
     translate([-w + r, -r]) square([bracket_w - 2 * r, r]);
+    if (bracket_pins) for (y = bracket_pin_y)   // pins up into the floor
+        translate([y - bracket_pin_w / 2, -0.01]) square([bracket_pin_w, bracket_pin_h + 0.01]);
+}
+
+// slots in the floor plate for the pins
+module bracket_slots() {
+    c = bracket_pin_clear;
+    for (y = bracket_pin_y)
+        translate([bracket_x() - bracket_len / 2 - c, y - bracket_pin_w / 2 - c, base_z - 1])
+            cube([bracket_len + 2 * c, bracket_pin_w + 2 * c, floor_t + 1.01]);
 }
 
 module bracket_placed() {
-    // printed with the glue face on the bed, legs up
-    if (print_orientation) rotate([90, 0, 90])
-        linear_extrude(bracket_len) mirror([0, 1, 0]) bracket_profile();
+    // printed on its side (the profile flat on the bed): pins and legs need
+    // no support
+    if (print_orientation) linear_extrude(bracket_len) bracket_profile();
     else bracket();
 }
 
