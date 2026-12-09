@@ -115,6 +115,18 @@ tab_taper   = 13;     // behind it the underside rises back to the base plane
                       // within this length (this wedge lies under the floor
                       // plate, it belongs to the tab part)
 
+/* [Cross rib bracket] */
+// separate glue-on bracket for the underside of floor 2 (like the scan's
+// cross rib): seen from the front a bar across with a leg at each end.
+// Its position is set when gluing; bracket_x only places it in the previews
+bracket_w     = 75;    // outside width (across the plane)
+bracket_h     = 9;     // total height below the floor (keep under 10)
+bracket_arm   = 21;    // width of each leg
+bracket_len   = 18;    // length along the plane
+bracket_bar_t = 4;     // thickness of the bar between the legs
+bracket_r     = 1.5;   // rounding of the outer edges
+bracket_x     = 200;   // preview position (centre), ~100 mm behind the nose cap angle
+
 /* [Floor segments] */
 floor_cuts  = [130, 275];    // X positions where the floor is cut
 dovetail_y  = [-25, 0, 25];  // dovetail positions across the floor
@@ -147,7 +159,7 @@ cable_cutout_r = 5;            // corner radius
 show_body      = true;
 show_nose_tab  = true;
 show_keel      = false;
-show_cross_rib = false;
+show_cross_rib = false;  // built-in rib; the glue-on part = "bracket" replaces it
 // overlay the original scan (debug, model_prep/cleaned/cockpit_clean.stl)
 show_scan      = false;
 
@@ -799,6 +811,34 @@ if (part == "pcb") pcb_placed();
 
 with_tab = nose_tab_mode == "separate" && show_nose_tab;
 
+// ---------------------------------------------------------------- bracket
+// in place under the floor: x around bracket_x, top face on the base plane
+module bracket() {
+    translate([bracket_x - bracket_len / 2, 0, base_z]) rotate([90, 0, 90])
+        linear_extrude(bracket_len) bracket_profile();
+}
+
+// front view (y across, z up, top at 0)
+module bracket_profile() {
+    w = bracket_w / 2;
+    a = min(bracket_arm, w);
+    r = bracket_r;
+    offset(r = r, $fn = 24) offset(delta = -r) union() {
+        translate([-w, -bracket_bar_t]) square([bracket_w, bracket_bar_t]);   // bar
+        for (s = [-1, 1]) translate([s > 0 ? w - a : -w, -bracket_h]) square([a, bracket_h]);
+    }
+    // keep the glue face flat and full width
+    translate([-w + r, -r]) square([bracket_w - 2 * r, r]);
+}
+
+module bracket_placed() {
+    // printed with the glue face on the bed, legs up
+    if (print_orientation) rotate([90, 0, 90])
+        linear_extrude(bracket_len) mirror([0, 1, 0]) bracket_profile();
+    else bracket();
+}
+
+if (part == "bracket") bracket_placed();
 if (part == "solid") cockpit_solid();
 if (part == "floor") floor_placed();
 if (part == "skin")  skin_placed();
@@ -809,6 +849,7 @@ if (part == "assembly") {
     color("tan") nose_cap();
     for (i = [1 : n_panels()]) color(i % 2 ? "lightgray" : "silver", 0.5) skin_3d(i);
     if (with_tab) color("steelblue") nose_tab_part();
+    color("steelblue") bracket();
     if (pcb_mount) pcb_placed();
 }
 if (part == "exploded") {   // floor segments, cap, tab; skin panels wrapped above
@@ -818,6 +859,7 @@ if (part == "exploded") {   // floor segments, cap, tab; skin panels wrapped abo
     for (i = [1 : n_panels()])
         translate([20 * (i - 1), 0, 40]) color("lightgray", 0.6) skin_3d(i);
     if (with_tab) translate([-40, 0, -15]) color("steelblue") nose_tab_part();
+    translate([20, 0, -15]) color("steelblue") bracket();
     if (pcb_mount) {   // on floor segment that holds it
         k = len([for (c = floor_cuts) if (c < pcb_pos[0]) c]);
         translate([20 * k, 0, 0]) pcb_placed();

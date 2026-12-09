@@ -5,7 +5,7 @@
 #   make mounts     same as above
 #   make -B mounts  force regeneration
 #   make stl        export every print piece (flat skin panels, floor segments,
-#                   nose cap, nose tab) in print orientation to stl/, plus the
+#                   nose cap, nose tab, cross rib bracket) in print orientation to stl/, plus the
 #                   populated PCB as stl/plane_pcb.stl for a test-fit print
 #                   (only pieces whose inputs changed)
 #   make pcbstl     only the PCB test-fit model stl/plane_pcb.stl
@@ -82,7 +82,8 @@ N_FLOOR := $(word 2,$(INFO_VALUES))
 HAS_TAB := $(word 3,$(INFO_VALUES))
 PIECES  := $(foreach i,$(shell seq 1 $(N_SKIN)),$(STLDIR)/skin_$(i).stl) \
            $(foreach i,$(shell seq 1 $(N_FLOOR)),$(STLDIR)/floor_$(i).stl) \
-           $(STLDIR)/cap.stl $(if $(filter 1,$(HAS_TAB)),$(STLDIR)/tab.stl)
+           $(STLDIR)/cap.stl $(STLDIR)/bracket.stl \
+           $(if $(filter 1,$(HAS_TAB)),$(STLDIR)/tab.stl)
 .PHONY: pieces
 pieces: $(PIECES)
 endif
@@ -98,6 +99,10 @@ $(STLDIR)/floor_%.stl: $(MODEL) $(MOUNTS)
 $(STLDIR)/cap.stl: $(MODEL) $(MOUNTS)
 	@mkdir -p $(STLDIR)
 	$(OPENSCAD) -D 'part="cap"' -D print_orientation=true -o $@ $(MODEL)
+
+$(STLDIR)/bracket.stl: $(MODEL) $(MOUNTS)
+	@mkdir -p $(STLDIR)
+	$(OPENSCAD) -D 'part="bracket"' -D print_orientation=true -o $@ $(MODEL)
 
 $(STLDIR)/tab.stl: $(MODEL) $(MOUNTS)
 	@mkdir -p $(STLDIR)
