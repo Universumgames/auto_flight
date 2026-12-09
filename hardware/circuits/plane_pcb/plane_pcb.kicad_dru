@@ -8,8 +8,3 @@
 (rule "Servo headers J1-J4 side by side"
   (constraint courtyard_clearance (min -0.5mm))
   (condition "A.Reference == 'J?' && B.Reference == 'J?'"))
-
-# Mounting holes H4/H5 are deliberately 5 mm apart (item 9, accepted).
-(rule "Mounting holes H4/H5 placed 5 mm apart"
-  (constraint courtyard_clearance (min -5mm))
-  (condition "(A.Reference == 'H4' && B.Reference == 'H5') || (A.Reference == 'H5' && B.Reference == 'H4')"))

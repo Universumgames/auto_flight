@@ -2161,7 +2161,7 @@
 				)
 			)
 		)
-		(property "Description" "Heltec WiFi LoRa 32 V4 dev board (ESP32-S3R2 + SX1262), pin-compatible with V3. Pins 1-18 = Heltec header J3 (GND/3V3/3V3/GPIO37...), pins 19-36 = Heltec header J2 (GND/5V/Ve/Ve...), pins 37-40 = 2x2 extra header at the antenna end (GPIO15, GPIO16 | GPIO17, GPIO18)"
+		(property "Description" "Heltec WiFi LoRa 32 V4 dev board (ESP32-S3R2 + SX1262), pin-compatible with V3. Pins 1-18 = Heltec header J3 (GND/3V3/3V3/GPIO37...), pins 19-36 = Heltec header J2 (GND/5V/Ve/Ve...), pins 37-40 = 2x2 extra header at the antenna end (GPIO15, GPIO16 | GPIO17, GPIO18). Do not use pin 33 (GPIO26, PSRAM chip select on the ESP32-S3R2), pin 29 (GPIO34, VGNSS_Ctrl), pin 16 (GPIO5, V4.3 LoRa front-end CTX) or pins 13/18 (GPIO2/GPIO7, front-end enable/power)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
