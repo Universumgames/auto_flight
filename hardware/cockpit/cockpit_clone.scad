@@ -127,6 +127,34 @@ bracket_bar_t = 4;     // thickness of the bar between the legs
 bracket_r     = 1.5;   // rounding of the outer edges
 bracket_x     = 200;   // preview position (centre), ~100 mm behind the nose cap angle
 
+/* [Antennas] */
+// LoRa: SMA bulkhead (threaded antenna connector) through the arch at
+// lora_arch, hole along X. The antenna screws on in front of it and points
+// toward the nose (lora_dir = -1; +1 = backward over the PCB), the pigtail
+// goes back to the board. Arches the antenna passes get a notch.
+lora_mount   = true;
+lora_arch    = 155;    // arch it goes through (one of arch_x)
+lora_dir     = -1;     // -1 = antenna toward the nose, +1 = toward the rear
+lora_y       = 0;
+lora_z       = 34;     // hole centre height (low enough that the antenna tip
+                       // stays under the skin toward the nose)
+lora_hole_d  = 6.5;    // 6.2 mm thread + clearance (as the base station case)
+lora_pad_d   = 14;     // pad around the hole (nut / washer face)
+lora_pad_t   = 4;      // pad thickness along X (= thread grip)
+lora_ant_d   = 10;     // antenna diameter (notches, preview)
+lora_ant_len = 64;     // antenna incl. its SMA nut, from the pad face (56 + 8)
+lora_notch_clear = 1.5;   // notch clearance around the antenna
+// GPS: cradle on the floor plate for a ceramic block antenna on a cable,
+// lying flat. Open at the cable end; fix it with a drop of glue or tape.
+gps_mount    = true;
+gps_x        = 290;    // block centre (floor 3, between the joint and the
+gps_y        = 0;      // arch at 300, far from the LoRa antenna)
+gps_rot      = 90;     // 0 = long side along X; 90 = across, cable end at +y
+gps_size     = [19, 6, 6];   // block length, width, height
+gps_clear    = 0.3;    // fit clearance per side
+gps_wall     = 1.6;    // cradle wall thickness
+gps_wall_h   = 4;      // wall height above the plate
+
 /* [Floor segments] */
 floor_cuts  = [130, 275];    // X positions where the floor is cut
 dovetail_y  = [-25, 0, 25];  // dovetail positions across the floor
@@ -592,6 +620,8 @@ module floor_plate() {
             above(base_z);
         }
         for (x = arch_x) arch(x);
+        if (lora_mount) lora_pad();
+        if (gps_mount) gps_frame();
         below_base();
         if (nose_tab_mode == "floor" && show_nose_tab) difference() {
             nose_low_tab();
@@ -606,6 +636,78 @@ module floor_plate() {
             if (tab_pin) tab_pin_hole();
         }
     }
+}
+
+// ---------------------------------------------------------------- antennas
+// teardrop shape in the arch plane (y, z), point up: the floor prints
+// upright, so holes through an arch need no support
+module teardrop2d(r, down = false) {
+    hull() {
+        circle(r = r, $fn = 32);
+        translate([0, (down ? -1 : 1) * r * sqrt(2)]) square(0.01, center = true);
+    }
+}
+
+module lora_hole() {
+    translate([lora_arch - lora_pad_t / 2 - 1, lora_y, lora_z]) rotate([90, 0, 90])
+        linear_extrude(lora_pad_t + 2) teardrop2d(lora_hole_d / 2);
+}
+
+// pad around the hole (it may hang below the arch's bridge: pointed bottom)
+module lora_pad() {
+    intersection() {
+        translate([lora_arch - lora_pad_t / 2, lora_y, lora_z]) rotate([90, 0, 90])
+            linear_extrude(lora_pad_t) hull() {
+                teardrop2d(lora_pad_d / 2, down = true);
+                circle(r = lora_pad_d / 2, $fn = 48);
+            }
+        skin_inner();
+    }
+}
+
+// x range the antenna occupies
+function lora_ant_x() = lora_dir < 0
+    ? [lora_arch - lora_pad_t / 2 - lora_ant_len, lora_arch - lora_pad_t / 2]
+    : [lora_arch + lora_pad_t / 2, lora_arch + lora_pad_t / 2 + lora_ant_len];
+
+// notches in the arches the antenna passes through (open to the opening
+// below, pointed top)
+module lora_notches() {
+    r = lora_ant_d / 2 + lora_notch_clear;
+    xr = lora_ant_x();
+    for (a = arch_x) if (a != lora_arch && a + arch_t / 2 > xr[0] && a - arch_t / 2 < xr[1])
+        translate([a - arch_t / 2 - 1, lora_y, lora_z]) rotate([90, 0, 90])
+            linear_extrude(arch_t + 2) hull() {
+                teardrop2d(r);
+                translate([-r, base_z + floor_t + 1 - lora_z]) square([2 * r, 0.01]);   // not into the plate
+            }
+}
+
+// antenna screwed on (preview)
+module lora_antenna() {
+    xr = lora_ant_x();
+    translate([xr[0], lora_y, lora_z]) rotate([0, 90, 0])
+        cylinder(d = lora_ant_d, h = lora_ant_len, $fn = 24);
+}
+
+function gps_in() = [gps_size[0] + 2 * gps_clear, gps_size[1] + 2 * gps_clear];
+
+// U channel: two side walls and an end wall, open at the cable end (+X
+// before gps_rot)
+module gps_frame() {
+    i = gps_in();
+    translate([gps_x, gps_y, base_z + floor_t - 0.01]) rotate(gps_rot)
+        difference() {
+            translate([-i[0] / 2 - gps_wall, -i[1] / 2 - gps_wall, 0])
+                cube([i[0] + gps_wall, i[1] + 2 * gps_wall, gps_wall_h]);
+            translate([-i[0] / 2, -i[1] / 2, -1]) cube([i[0] + 1, i[1], gps_wall_h + 2]);
+        }
+}
+
+// the block in its cradle (preview)
+module gps_patch() {
+    translate([gps_x, gps_y, base_z + floor_t]) rotate(gps_rot)
+        translate([-gps_size[0] / 2, -gps_size[1] / 2, 0]) cube(gps_size);
 }
 
 // ---------------------------------------------------------------- nose cap
@@ -741,6 +843,7 @@ module floor_full() {
             translate([0, 0, base_z - 1]) linear_extrude(floor_t + 1.01)
                 round2d(cable_cutout_r)
                     translate([r[0], -cable_cutout_w / 2]) square([r[1] - r[0], cable_cutout_w]);
+        if (lora_mount) { lora_hole(); lora_notches(); }
     }
 }
 
@@ -851,6 +954,8 @@ if (part == "assembly") {
     if (with_tab) color("steelblue") nose_tab_part();
     color("steelblue") bracket();
     if (pcb_mount) pcb_placed();
+    if (lora_mount) color("dimgray") lora_antenna();
+    if (gps_mount) color("wheat") gps_patch();
 }
 if (part == "exploded") {   // floor segments, cap, tab; skin panels wrapped above
     for (i = [1 : len(floor_cuts) + 1])
