@@ -202,15 +202,15 @@ bevel_x0 = 317;
 base_z = 9;
 tab_z0 = base_z - tab_drop;   // bottom of the nose tab (see tab_drop)
 // overall width at the widest point (scan: 92.4)
-width_max     = 95.5;
+width_max     = 94;
 // width at the rear bend, where the 45 deg bevel meets the base (scan: ~78)
-rear_width    = 74;
+rear_width    = 73;
 // height of the highest point (x ~ 210) above the base plane (scan: 53.2)
 height_max    = 50;
 rear_taper_x0 = 250;   // the rear narrowing starts here
 // underside width at the front, where the arc of the nose chamfer meets the
 // sides (x = nose_chamfer_x + nose_arc_depth)
-front_width    = 62;
+front_width    = 60;
 // height of the top above the base at that front bend (scan: ~19.2 after
 // height_max scaling)
 front_height   = 20;
