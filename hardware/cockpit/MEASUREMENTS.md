@@ -9,11 +9,11 @@ match them (`[Shape]` section).
 |---|---|---|---|
 | Overall width at the widest point (x ≈ 210) | **95.5 mm** | 92.4 mm | `width_max = 95.5` |
 | Width at the rear bend (where the 45° rear bevel meets the base) | **74 mm** | ~78 mm | `rear_width = 74` |
-| Underside width at the nose end, where the arc of the 45° nose chamfer meets the sides | **62 mm** | ~67 mm at x = 34 | `front_width = 62` |
-| How far behind the centre-line bend (x = 24) the arc meets the sides | *not measured yet* (default 10 mm) | – | `nose_arc_depth = 10` |
-| Height of the nose end above the flat base, directly above the nose chamfer bend (x ≈ 24, not counting the 45° chamfer) | **20 mm** | ~20.4 mm (19.2 after the height scaling) | `front_height = 20` |
-| Height of the 45° nose chamfer face (the overhang), from the straight base edge at x ≈ 24 up, not counting the nose tab | **16 mm** | ~13.9 mm | `nose_overhang = 16` |
-| Nose tab: how far it sticks out in front of the nose overhang (top edge of the chamfer face, x ≈ 8) | **11 mm** | 8 mm | `tab_len = 11` |
+| Underside width at the nose end, where the nose chamfer meets the sides (straight edge, x = 24) | **62 mm** | ~60.6 mm | `front_width = 62` |
+| Angle of the nose chamfer (from the flat underside) | **~60°** | ~45° | `nose_chamfer_angle = 60` |
+| Height of the nose end above the flat base, directly above the nose chamfer bend (x = 24, not counting the chamfer) | **20 mm** | ~20.4 mm (19.2 after the height scaling) | `front_height = 20` |
+| Height of the nose chamfer face (the overhang), from the straight base edge at x = 24 up, not counting the nose tab | **16 mm** | ~13.9 mm | `nose_overhang = 16` |
+| Nose tab: how far it sticks out in front of the nose overhang (top edge of the chamfer face, x ≈ 14.8) | **11 mm** | 8 mm | `tab_len = 11` |
 | Nose tab height | **10 mm** | 10 mm (10.5 at the rear end) | `tab_h = 10` |
 | Nose tab width | **18 mm** | 18 mm | `tab_w = 18` |
 | Nose tab: length of its flat underside (from its front) | **26 mm** | ~27 mm | `tab_flat = 26` |
@@ -34,25 +34,20 @@ How the model applies them:
   `front_taper_x0` (55) forward, the top is then raised linearly to
   `front_height` at the nose chamfer bend (x = 24); in front of that the
   raise stays constant.
-- **Nose overhang:** in front of the bend the top is at least the straight
-  line from 16 mm (x = 8, the top edge of the chamfer face) to 20 mm
-  (x = 24), so the chamfer face ends 16 mm above the base edge.
 - **Bevel length:** from `rear_top_x0` (290) back, the top is lowered
   linearly. The bevel face then runs from x ≈ 327.6 (z ≈ 10.6) to x ≈ 352.3
   (z ≈ 35.3), and the overall length goes from ~357 to ~352.3 mm.
-- **Nose tab:** its front is at x = 8 − 11 = −3 (it was at x = 0). Its
-  underside is flat at z = 5 (`tab_z0` = base 9 − 4) up to x = 23, then
-  rises to the base plane at x = 36; the top is at z = 15. The rising
-  wedge reaches under the floor plate (which starts at x ≈ 28.4) and is
+- **Nose tab:** its front is 11 mm in front of the overhang's top edge. Its
+  underside is flat at z = 5 (`tab_z0` = base 9 − 4) for 26 mm, then
+  rises to the base plane within 13 mm; the top is at z = 15. The rising
+  wedge reaches under the floor plate (which starts at x ≈ 27.6) and is
   part of the tab print, so the floor keeps its flat bottom.
-
-- **Nose chamfer shape:** the 45° face is part of an upright 45° cone, so it is
-  round seen from above and 45° seen from the side. On the centre line it
-  meets the base at x = 24, and the arc meets the sides `nose_arc_depth`
-  further back (x = 34), where the body is `front_width` = 62 mm wide. The
-  cone radius follows from those two values (53 mm). The nose sides are
-  narrowed from x = 55 forward to reach the 62 mm (the scan is ~67 mm
-  there).
+- **Nose chamfer:** a flat plane across at 60° (a round cone version exists:
+  `nose_arc_depth` > 0). It meets the base at x = 24; with the 16 mm
+  overhang its top edge is at x ≈ 14.8, so the tab front is at x ≈ 3.8.
+  In front of the bend the nose top is a smooth curve from 16 mm (top edge)
+  to 20 mm (bend), so the cap ends without a step or point.
+- **Nose cap:** covers x < 47 (`nose_cap_x`).
 
 Not yet measured / taken from the scan: everything else (the shape of the
 height and width profiles between the measured points, the length of the tab behind the overhang, base plane height).

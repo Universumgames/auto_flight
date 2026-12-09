@@ -72,7 +72,7 @@ skin_dx      = 2;      // sampling step along X for the unrolled outline
 skin_notch   = 1.5;    // centre line notch size (0 = none)
 
 /* [Arches] */
-arch_x    = [45, 80, 120, 155, 265, 300];   // positions, kept clear of the PCB
+arch_x    = [52, 80, 120, 155, 265, 300];   // positions, kept clear of the PCB
 arch_t    = 4.0;       // thickness along X (glue face for the skin)
 arch_w    = 5.0;       // band width (inward from the skin)
 // top of the inner opening (the floor prints upright, arches standing):
@@ -92,7 +92,7 @@ arch_fillet = 30;
 wall_t      = 2.0;    // cap wall around the floor plate pocket, rear wall
 floor_t     = 3.0;    // floor plate thickness above the base plane
 clearance   = 0.2;    // fit clearance (cap pocket, tab slot)
-nose_cap_x  = 40;     // the cap covers x < nose_cap_x
+nose_cap_x  = 47;     // the cap covers x < nose_cap_x
 // nose tab:
 //   "split"    split at the base plane, top half on the cap, bottom on the floor
 //   "floor"    the whole tab on the floor, the cap gets a pocket for it
@@ -185,11 +185,11 @@ rear_top_x0   = 290;   // the top starts to be lowered here (a station x)
 // from above, nose_chamfer_angle seen from the side). On the centre line it
 // meets the base plane at x = nose_chamfer_x; its base circle has radius
 // nose_cone_r, derived from front_width and nose_arc_depth
-nose_chamfer_angle = 45;
+nose_chamfer_angle = 55;
 nose_chamfer_x     = 24;
 // how far behind the centre line bend (nose_chamfer_x) the arc meets the
 // sides, 0 = straight edge across; sets the cone radius
-nose_arc_depth     = 10;
+nose_arc_depth     = 0;
 nose_cone_r = nose_arc_depth <= 0 ? 0
     : (pow(nose_arc_depth, 2) + pow(front_width / 2, 2)) / (2 * nose_arc_depth);
 // fillet between the pin and the nose chamfer
@@ -216,9 +216,13 @@ keel_profile = [
 stations_scan = [
     [  4.0,  6.0,  9.0, 22.0],   // closing section (cut away by the chamfer)
     [  9.0,  8.0,  9.0, 22.0],
+    [ 11.0, 10.5,  9.0, 23.75],  // interpolated (finer nose)
     [ 13.0, 13.0,  9.0, 25.5],
+    [ 14.5, 16.55, 9.0, 27.0],   // interpolated
     [ 16.0, 20.1,  9.0, 28.5],
+    [ 17.5, 22.25, 9.0, 28.6],   // interpolated
     [ 19.0, 24.4,  9.0, 28.7],
+    [ 20.5, 26.3,  9.0, 28.85],  // interpolated
     [ 22.0, 28.2,  9.0, 29.0],
     [ 24.0, 29.35, 9.0, 29.45],  // interpolated, = nose_chamfer_x
     [ 26.0, 30.5,  9.0, 29.9],
@@ -272,17 +276,18 @@ _cf = (front_width / 2 - _k * lookup(_xc, _col(stations_scan, 1)))
 // front_height above the base
 _ch = (base_z + front_height - lookup(nose_chamfer_x, [for (s = stations_scan) [s[0], _top(s[3])]]))
       / lookup(nose_chamfer_x, [for (s = stations_scan) [s[0], _fr(s[0])]]);
-// in front of the bend the top is at least the straight line from the top
-// edge of the chamfer face (nose_overhang above the base, x = _xo) to
-// front_height at the bend, so the chamfer face is nose_overhang high
+// in front of the bend the top follows a smooth curve (quarter sine, level
+// at the bend) from the top edge of the chamfer face (nose_overhang above
+// the base, x = _xo) to front_height at the bend, so the chamfer face is
+// nose_overhang high and the nose ends without a step
 _xo = nose_chamfer_x - nose_overhang / tan(nose_chamfer_angle);
-function _nose_line(x) = x >= nose_chamfer_x ? -1e9
-    : base_z + nose_overhang
-      + (x - _xo) * (front_height - nose_overhang) / (nose_chamfer_x - _xo);
+function _nose_line(x) =
+    let (t = max(-1, (x - _xo) / (nose_chamfer_x - _xo)))
+    base_z + nose_overhang + (front_height - nose_overhang) * sin(90 * t);
 stations = [for (s = stations_scan)
     [s[0], _k * s[1] + _cf * _fr(s[0]) - (s[0] > rear_taper_x0
                         ? _cb * (s[0] - rear_taper_x0) / (_xb - rear_taper_x0) : 0),
-     s[2], max(_top(s[3]) + _ch * _fr(s[0]), _nose_line(s[0])) - (s[0] > rear_top_x0
+     s[2], (s[0] < nose_chamfer_x ? _nose_line(s[0]) : _top(s[3]) + _ch * _fr(s[0])) - (s[0] > rear_top_x0
                    ? _dt * (s[0] - rear_top_x0) / (_xe - rear_top_x0) : 0)]];
 
 
@@ -413,7 +418,8 @@ module cross_rib() {
 }
 
 // ---------------------------------------------------------------- one piece
-module cockpit_solid() {
+// tab = false leaves out the solid-version pin (upper block, fillets)
+module cockpit_solid(tab = true) {
     union() {
         difference() {
             union() {
@@ -424,7 +430,7 @@ module cockpit_solid() {
             bevel_cut();
             nose_chamfer_cut();   // does not touch the pin
         }
-        if (show_nose_tab) nose_tab();
+        if (show_nose_tab && tab) nose_tab();
     }
 }
 
@@ -596,9 +602,9 @@ module nose_cap() {
     difference() {
         intersection() {
             union() {
-                intersection() { cockpit_solid(); x_slab(-50, lap0); }
+                intersection() { cockpit_solid(tab = false); x_slab(-50, lap0); }
                 // lap zone: recessed by skin_t so the first panel lies flush
-                intersection() { cockpit_solid(); skin_inner(); x_slab(lap0 - 1, nose_cap_x); }
+                intersection() { cockpit_solid(tab = false); skin_inner(); x_slab(lap0 - 1, nose_cap_x); }
             }
             above(base_z);
         }
