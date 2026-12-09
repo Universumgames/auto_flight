@@ -243,7 +243,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": ""
+      "sch_revision": "${BOARD_REV}"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -469,7 +469,7 @@
       "no_connect_dangling": "warning",
       "pin_not_connected": "error",
       "pin_not_driven": "error",
-      "pin_to_pin": "warning",
+      "pin_to_pin": "error",
       "power_pin_not_driven": "error",
       "same_local_global_label": "warning",
       "same_local_global_power": "warning",
@@ -675,8 +675,8 @@
     ]
   ],
   "text_variables": {
-    "BOARD_DATE": "2026-12-08",
-    "BOARD_REV": "Rev1.5"
+    "BOARD_DATE": "2026-12-09",
+    "BOARD_REV": "Rev1.6"
   },
   "tuning_profiles": {
     "meta": {

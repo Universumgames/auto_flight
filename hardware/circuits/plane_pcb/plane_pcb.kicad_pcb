@@ -90,8 +90,8 @@
 			(outputdirectory "../plane_pcb_export")
 		)
 	)
-	(property "BOARD_DATE" "2026-12-08")
-	(property "BOARD_REV" "Rev1.5")
+	(property "BOARD_DATE" "2026-12-09")
+	(property "BOARD_REV" "Rev1.6")
 	(footprint "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
 		(layer "F.Cu")
 		(uuid "0cdd6405-8c0a-4e41-9cee-604247f9c011")
