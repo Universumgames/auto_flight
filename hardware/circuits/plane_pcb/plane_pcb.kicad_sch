@@ -6351,7 +6351,7 @@
 		)
 		(uuid "ecffdfc9-112c-46b4-bd5d-6b12cdf8eb58")
 	)
-	(label "GPS_RX"
+	(label "GPS_TX"
 		(at 38.1 148.59 0)
 		(effects
 			(font
@@ -10384,8 +10384,8 @@
 		)
 		(uuid "1db51eaa-50e2-4021-8c03-f7171845d0f0")
 	)
-	(label "GPS_TX"
-		(at 38.1 130.81 0)
+	(label "GPS_RX"
+		(at 38.1 146.05 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -10396,7 +10396,7 @@
 	)
 	(wire
 		(pts
-			(xy 38.1 130.81) (xy 45.72 130.81)
+			(xy 38.1 146.05) (xy 45.72 146.05)
 		)
 		(stroke
 			(width 0)
@@ -10489,7 +10489,7 @@
 		(uuid "cac56172-d0ab-4a06-b5fa-c33faddcd9f2")
 	)
 	(no_connect
-		(at 45.72 146.05)
+		(at 45.72 130.81)
 		(uuid "8aff8072-f7cd-4a2b-9d10-4420993d135f")
 	)
 	(no_connect
