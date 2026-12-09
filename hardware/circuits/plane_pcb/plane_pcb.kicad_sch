@@ -9058,7 +9058,7 @@
 				)
 			)
 		)
-		(property "Value" "SBUS Empfaenger"
+		(property "Value" "SBUS"
 			(at 128.27 31.56 0)
 			(show_name no)
 			(do_not_autoplace no)

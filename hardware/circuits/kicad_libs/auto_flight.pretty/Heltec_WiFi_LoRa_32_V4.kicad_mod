@@ -83,14 +83,14 @@
 		)
 	)
 	(fp_text user "GND"
-		(at -21.59 5.84 90)
+		(at -21.59 6.34 90)
 		(unlocked yes)
 		(layer "B.SilkS")
 		(uuid "71abab25-a1a3-4bb4-984e-8a55719739ad")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -102,8 +102,8 @@
 		(uuid "0468ad98-8856-42bd-9b5d-1232575d84e2")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
@@ -115,21 +115,21 @@
 		(uuid "f0597cec-5bb7-4235-9f6d-966b41e2b7c0")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
 	)
 	(fp_text user "5V"
-		(at -19.05 6.34 90)
+		(at -19.05 7.34 90)
 		(unlocked yes)
 		(layer "B.SilkS")
 		(uuid "1aa3f97d-f260-49e8-9894-4c1a9b65af71")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -141,21 +141,21 @@
 		(uuid "b0ef2d54-8325-4509-9c72-29ed2549532f")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
 	)
 	(fp_text user "Ve"
-		(at -16.51 6.34 90)
+		(at -16.51 7.34 90)
 		(unlocked yes)
 		(layer "B.SilkS")
 		(uuid "a3b0e210-0559-4239-b951-7b8c64cffd20")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -167,21 +167,21 @@
 		(uuid "2e25d066-9c1d-465f-b58b-0fdf19b7e347")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
 	)
 	(fp_text user "Ve"
-		(at -13.97 6.34 90)
+		(at -13.97 7.34 90)
 		(unlocked yes)
 		(layer "B.SilkS")
 		(uuid "ddb08c86-a051-4229-b837-cd37a7107c10")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -193,8 +193,8 @@
 		(uuid "680ff577-c547-4c35-aa03-18ff03f8f73c")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
@@ -206,8 +206,8 @@
 		(uuid "1c484d83-590e-47d2-916c-800e51e4d30a")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -219,8 +219,8 @@
 		(uuid "cd8939dc-02ef-4e1a-98e1-f91a7c5cf974")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
@@ -232,8 +232,8 @@
 		(uuid "bc3dd81b-83fd-4f2b-952b-21d266853b5d")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -245,21 +245,21 @@
 		(uuid "c67c7255-ece6-4b74-a0b4-dcb44f13a8d2")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
 	)
 	(fp_text user "RST"
-		(at -6.35 5.84 90)
+		(at -6.35 6.34 90)
 		(unlocked yes)
 		(layer "B.SilkS")
 		(uuid "8372afe8-590a-4ff3-a610-71d428fe2612")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -271,8 +271,8 @@
 		(uuid "0d87432e-f65c-4082-a9c3-c616edc47ce8")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
@@ -284,8 +284,8 @@
 		(uuid "85068c88-7491-4537-896c-55561711702f")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -297,8 +297,8 @@
 		(uuid "d95a96ca-e2e5-487f-94a1-17d3749be167")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
@@ -310,8 +310,8 @@
 		(uuid "c409283f-d3d2-4cb7-a2c3-c9dd3eb16b56")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -323,21 +323,21 @@
 		(uuid "2e6282f2-cded-45fe-a7cd-39fe6a4f1980")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
 	)
-	(fp_text user "GPIO39 (GPS RX)"
-		(at 1.43 1.84 90)
+	(fp_text user "GPIO39"
+		(at 1.43 -4.66 90)
 		(unlocked yes)
 		(layer "B.SilkS")
 		(uuid "20db6558-77ed-41ae-b8c4-459aac2486a1")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
@@ -349,8 +349,8 @@
 		(uuid "c10ae9ce-659b-41d4-b162-fb2355df3594")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
@@ -362,8 +362,8 @@
 		(uuid "9c75c0ea-0021-42f0-82e4-d0b36c2be5ae")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -375,8 +375,8 @@
 		(uuid "63ab5b30-cbd4-42ee-9cb2-d5fc12740dbd")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
@@ -388,8 +388,8 @@
 		(uuid "2b0aca1c-d469-43d7-bd77-fd12582dea6f")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -401,21 +401,21 @@
 		(uuid "bfbb2f57-da25-40ec-9c7f-02b1726ce845")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
 	)
 	(fp_text user "(SDA) GPIO47 "
-		(at 8.93 0.34 90)
+		(at 8.93 -1.16 90)
 		(unlocked yes)
 		(layer "B.SilkS")
 		(uuid "49f13d7e-d583-4f05-b815-6cf4f1f0162d")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -427,21 +427,21 @@
 		(uuid "4c0afd93-5173-4be2-86f7-563fcf19856b")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
 	)
 	(fp_text user "(SCL) GPIO48"
-		(at 11.43 0.34 90)
+		(at 11.43 -1.16 90)
 		(unlocked yes)
 		(layer "B.SilkS")
 		(uuid "1be200ed-30d6-489d-b1cd-311e8f6fca8f")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -453,8 +453,8 @@
 		(uuid "223fd291-7408-4e1b-bd98-1736b0316494")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
@@ -466,8 +466,8 @@
 		(uuid "4cfd0cd4-f5fc-4e8b-9944-0d99e1bc19e3")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -479,8 +479,8 @@
 		(uuid "9eb567fb-f3a6-496f-945e-edf344806973")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
@@ -492,8 +492,8 @@
 		(uuid "351f1f20-eaaa-4980-8542-354bec5cd2aa")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -505,8 +505,8 @@
 		(uuid "b1200b32-2e20-4fcb-bff9-1f7657d70bd8")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
@@ -518,8 +518,8 @@
 		(uuid "15fa4a42-2278-455b-ae5e-64bb7b0dca04")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
 		)
@@ -531,8 +531,8 @@
 		(uuid "4e234266-e214-410d-8238-a187fe8fd95e")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify right mirror)
 		)
@@ -544,10 +544,62 @@
 		(uuid "12577be2-aa91-4c42-b517-a37585149dc1")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify left mirror)
+		)
+	)
+	(fp_text user "15"
+		(at 26.43 -5.84 0)
+		(unlocked yes)
+		(layer "B.SilkS")
+		(uuid "825db1c3-3281-4f0a-bc12-acc176148057")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(fp_text user "16"
+		(at 26.43 -3.3 0)
+		(unlocked yes)
+		(layer "B.SilkS")
+		(uuid "b556e806-42b7-42c5-a3dd-4ef4200024c2")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(fp_text user "17"
+		(at 26.43 3.3 0)
+		(unlocked yes)
+		(layer "B.SilkS")
+		(uuid "3480a5f3-73f8-4af9-a38a-835a8c00c0ab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(fp_text user "18"
+		(at 26.43 5.84 0)
+		(unlocked yes)
+		(layer "B.SilkS")
+		(uuid "225167d5-0f72-41f0-bbcb-fc166dafdfaa")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+			(justify mirror)
 		)
 	)
 	(fp_poly
@@ -559,58 +611,6 @@
 		(fill no)
 		(layer "F.CrtYd")
 		(uuid "1a0ca6dc-e87e-4352-a7be-4db5a9ae1563")
-	)
-	(fp_text user "15"
-		(at 26 -5.84 0)
-		(unlocked yes)
-		(layer "B.SilkS")
-		(uuid "4c428ad3-a127-42b9-85cb-2cd31d8337f7")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-			(justify mirror)
-		)
-	)
-	(fp_text user "16"
-		(at 26 -3.3 0)
-		(unlocked yes)
-		(layer "B.SilkS")
-		(uuid "db7a7487-f4be-4bad-9c1b-859ce48c653a")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-			(justify mirror)
-		)
-	)
-	(fp_text user "17"
-		(at 26 3.3 0)
-		(unlocked yes)
-		(layer "B.SilkS")
-		(uuid "76f6dae8-2d20-4ea1-aec3-ea2b126a1dbc")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-			(justify mirror)
-		)
-	)
-	(fp_text user "18"
-		(at 26 5.84 0)
-		(unlocked yes)
-		(layer "B.SilkS")
-		(uuid "36aa9fb3-d262-480f-ac55-8c061728b10b")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.15)
-			)
-			(justify mirror)
-		)
 	)
 	(pad "1" thru_hole rect
 		(at -21.59 -11.43)

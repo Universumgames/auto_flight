@@ -84,7 +84,7 @@ def dual_row_header(name, pins_per_row, row_spacing, descr, tags, board_w=None, 
             # Text runs from the pad toward the board's center.
             ty, just = (y + 1.3, "right") if y < 0 else (y - 1.3, "left")
             parts.append(f'\t(fp_text user "{label}" (at {x:g} {ty:g} 90) (layer "F.SilkS")'
-                          f' (effects (font (size 0.8 0.8) (thickness 0.12)) (justify {just})))\n')
+                          f' (effects (font (size 1 1) (thickness 0.15)) (justify {just})))\n')
 
     for pin, (x, y) in enumerate(positions, start=1):
         parts.append(pad(pin, x, y))
