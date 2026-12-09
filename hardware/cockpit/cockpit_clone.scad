@@ -101,7 +101,7 @@ nose_tab_mode = "separate";
 tongue_x0   = 10;     // front end of the floor tongue (inside the tab)
 tongue_t    = 2.0;    // tongue thickness (from the base plane up)
 tab_side_wall = 2.0;  // tab wall beside the slot
-tab_pin     = true;   // vertical hole through tab + tongue for a filament pin
+tab_pin     = true;   // vertical hole through cap + tab + tongue for a filament pin
 tab_pin_d   = 1.9;    // hole diameter (1.75 mm filament)
 tab_pin_x   = 18;
 // nose tab size (measured on the real part)
@@ -728,6 +728,8 @@ module nose_cap() {
             translate([-50, -100, base_z - 1]) cube([500, 200, floor_t + clearance + 1]);
         }
         if (nose_tab_mode != "split" && show_nose_tab) nose_low_tab(clearance);   // tab pocket
+        // same pin hole as tab and tongue: one filament piece locks all three
+        if (nose_tab_mode == "separate" && show_nose_tab && tab_pin) tab_pin_hole();
     }
 }
 
