@@ -45,5 +45,13 @@ How the model applies them:
   wedge reaches under the floor plate (which starts at x ≈ 28.4) and is
   part of the tab print, so the floor keeps its flat bottom.
 
+- **Nose chamfer shape:** the 45° face is part of an upright 45° cone, so it is
+  round seen from above and 45° seen from the side (described, not
+  measured). On the centre line it meets the base at x = 24; the cone radius
+  `nose_cone_r = 45` is chosen so that the arc runs into the sides at
+  x ≈ 40.5 (≈ 69 mm wide), the rear edge of the nose cap. Note: with the
+  arc, the flat underside has no single width at x = 24 any more; the
+  62 mm `front_width` still sets the body sides at x = 24.
+
 Not yet measured / taken from the scan: everything else (the shape of the
 height and width profiles between the measured points, the length of the tab behind the overhang, base plane height).

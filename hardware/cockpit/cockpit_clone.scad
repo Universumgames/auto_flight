@@ -15,7 +15,8 @@
 //   body      lofted superellipse sections (stations table below)
 //   bevel     45 deg rear end face, plane z = x - 317
 //   nose_tab  locating pin at the front, X 0..~40
-//   nose chamfer  beside the pin the front underside rises at 45 deg
+//   nose chamfer  beside the pin the front underside rises at 45 deg as a
+//             cone (round seen from above)
 //             toward the nose
 //   keel      trapezoidal rib along the underside, X ~96..326
 //   cross_rib full-width block at X 210..232 on the underside (in the scan
@@ -180,10 +181,13 @@ front_taper_x0 = 55;   // the front widening / raising starts here
 // length of the 45 deg rear bevel face along the centre line (scan: ~41.6)
 bevel_len     = 35;
 rear_top_x0   = 290;   // the top starts to be lowered here (a station x)
-// front underside chamfer beside the pin: rises toward the nose at this
-// angle and meets the base plane at x = nose_chamfer_x
+// front underside chamfer beside the pin: part of an upright cone (round seen
+// from above, nose_chamfer_angle seen from the side). On the centre line it
+// meets the base plane at x = nose_chamfer_x; its base circle has radius
+// nose_cone_r (larger = flatter arc; 0 = flat plane across)
 nose_chamfer_angle = 45;
 nose_chamfer_x     = 24;
+nose_cone_r        = 45;
 // fillet between the pin and the nose chamfer
 nose_fillet        = true;
 
@@ -310,12 +314,32 @@ module bevel_cut(off = 0) {
         translate([-off, -100, -300]) cube([300, 200, 600]);
 }
 
+// off > 0 moves the cut surface inward (into the part) by that distance
 module nose_chamfer_cut(off = 0) {
-    // half space below the plane through (nose_chamfer_x, base_z) that rises
-    // toward the nose (-X) at nose_chamfer_angle
-    translate([nose_chamfer_x, 0, base_z]) rotate([0, 90 + nose_chamfer_angle, 0])
-        translate([-off, -100, -300]) cube([300, 200, 600]);
+    if (nose_cone_r <= 0) {
+        // half space below the plane through (nose_chamfer_x, base_z) that
+        // rises toward the nose (-X) at nose_chamfer_angle
+        translate([nose_chamfer_x, 0, base_z]) rotate([0, 90 + nose_chamfer_angle, 0])
+            translate([-off, -100, -300]) cube([300, 200, 600]);
+    } else {
+        // in front of the cone axis: everything outside the upright cone
+        // z - base_z >= (dist to axis - nose_cone_r) * tan(angle)
+        t  = tan(nose_chamfer_angle);
+        xa = nose_chamfer_x + nose_cone_r;
+        h  = 300;
+        difference() {
+            translate([xa - 500, -250, -200]) cube([500, 500, 600]);
+            translate([xa, 0, base_z - nose_cone_r * t + off / cos(nose_chamfer_angle)])
+                cylinder(r1 = 0, r2 = h / t, h = h, $fn = 180);
+        }
+    }
 }
+
+// height of the chamfer surface above the base plane at (x, y) (<= 0: none)
+function nose_chamfer_h(x, y) = nose_cone_r <= 0
+    ? (nose_chamfer_x - x) * tan(nose_chamfer_angle)
+    : x >= nose_chamfer_x + nose_cone_r ? 0
+    : (norm([x - nose_chamfer_x - nose_cone_r, y]) - nose_cone_r) * tan(nose_chamfer_angle);
 
 // ---------------------------------------------------------------- details
 module nose_tab() {
@@ -615,8 +639,7 @@ module nose_tab_part() {
 
 // ---------------------------------------------------------------- skin
 // lower edge of the skin at x: base plane, rear bevel, nose chamfer
-function z_min(x) = max(base_z, x - bevel_x0,
-                        base_z + (nose_chamfer_x - x) * tan(nose_chamfer_angle));
+function z_min(x) = max(base_z, x - bevel_x0, base_z + nose_chamfer_h(x, w_at(x)));
 
 function n_panels() = len(skin_cuts) + 1;
 
