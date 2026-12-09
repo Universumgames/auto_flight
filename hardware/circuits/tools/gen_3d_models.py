@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate simplified STEP models for the I2C breakout boards, the GPS
-module and the Arduino Nano into
+module, the Arduino Nano and the Heltec WiFi LoRa 32 V4 into
 hardware/circuits/kicad_libs/auto_flight.3dshapes/.
 
 Needs CadQuery, which isn't a dependency of the other generators -- run it
@@ -238,6 +238,41 @@ def arduino_nano():
     b.save()
 
 
+def heltec_v4():
+    """Heltec WiFi LoRa 32 V4 (51.69 x 25.4mm incl. the antenna nose),
+    matching auto_flight:Heltec_WiFi_LoRa_32_V4: built directly in footprint
+    coordinates (footprint origin at the model origin, USB end at -x, J3 /
+    pins 1-18 at y=-11.43, J2 / pins 19-36 at y=+11.43, 2x2 extra header
+    at x=24.13 in the nose, left unpopulated). Outline from the V4 datasheet
+    drawing, components placed approximately. Like the Nano it includes its
+    soldered male headers below z=0, so place it with `offset z` = socket
+    height + 2.54 (11 for the 8.5mm sockets on the plane board)."""
+    b = Board("Heltec_WiFi_LoRa_32_V4", -24.92, -12.7, 51.69, 25.4, PCB_BLUE)
+    outline = [(-22.76, -12.7), (22.96, -12.7), (22.96, -8.9), (26.77, -5.09),
+               (26.77, 5.09), (22.96, 8.9), (22.96, 12.7), (-22.76, 12.7),
+               (-24.92, 10.54), (-24.92, -10.54)]
+    b.pcb = cq.Workplane("XY").polyline(outline).close().extrude(PCB_T)
+    for y in (-11.43, 11.43):
+        b.header_holes(-21.59, y, 18, dx=PITCH, dy=0.0)
+        b.male_header(f"J{'3' if y < 0 else '2'}", -21.59, y, 18, dx=PITCH, dy=0.0)
+    for y in (-5.84, -3.3, 3.3, 5.84):  # GPIO15-18, unpopulated
+        b.hole(24.13, y, 1.0, ring=1.7)
+    b.box("USB-C", -24.92 + 3.4, 0, 7.4, 9.0, 3.2, METAL)
+    b.box("PRG", -19.0, -7.0, 3.0, 4.0, 1.5, METAL)
+    b.cylinder("PRG_cap", -19.0, -7.0, 1.6, 2.0, BUTTON)
+    b.box("RST", -19.0, 7.0, 3.0, 4.0, 1.5, METAL)
+    b.cylinder("RST_cap", -19.0, 7.0, 1.6, 2.0, BUTTON)
+    b.box("OLED_foam", 0.5, 0, 24.0, 16.0, 0.8, IC_BLACK)
+    b.box("OLED_glass", 0.5, 0, 26.7, 19.3, 1.4, cq.Color(0.15, 0.15, 0.18), z=PCB_T + 0.8)
+    b.box("FEM_shield", 17.5, 0, 6.0, 14.0, 1.2, METAL)
+    b.box("IPEX_LoRa", 25.2, 0, 2.6, 2.6, 1.25, GOLD)
+    b.box("IPEX_2G4", 21.6, -1.9, 2.6, 2.6, 1.25, GOLD)
+    b.box("ESP32-S3", -4.0, 0, 7.0, 7.0, 0.9, IC_BLACK, z=-0.9)
+    b.box("SX1262", 12.0, 0, 4.0, 4.0, 0.9, IC_BLACK, z=-0.9)
+    b.box("BAT_SH1.25", -15.0, 0, 4.5, 6.0, 2.9, cq.Color(0.95, 0.95, 0.9), z=-2.9)
+    b.save()
+
+
 if __name__ == "__main__":
     OUT_DIR.mkdir(exist_ok=True)
     gy521()
@@ -247,3 +282,4 @@ if __name__ == "__main__":
     level_shifter()
     gt_u8()
     arduino_nano()
+    heltec_v4()

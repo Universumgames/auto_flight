@@ -69,7 +69,7 @@
 		(layer "F.SilkS")
 		(uuid "3702e4d7-3734-40e4-9741-fcc1c7bc9e9e")
 	)
-	(fp_text user "Heltec Lora32 V3.2"
+	(fp_text user "Heltec LoRa32 V4"
 		(at -6.07 -0.16 0)
 		(unlocked yes)
 		(layer "F.SilkS")
@@ -550,6 +550,68 @@
 			(justify left mirror)
 		)
 	)
+	(fp_poly
+		(pts (xy -22.86 -12.95) (xy 23.21 -12.95) (xy 23.21 -9) (xy 27.02 -5.19) (xy 27.02 5.19) (xy 23.21 9) (xy 23.21 12.95) (xy -22.86 12.95) (xy -25.17 10.64) (xy -25.17 -10.64))
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "1a0ca6dc-e87e-4352-a7be-4db5a9ae1563")
+	)
+	(fp_text user "15"
+		(at 26 -5.84 0)
+		(unlocked yes)
+		(layer "B.SilkS")
+		(uuid "4c428ad3-a127-42b9-85cb-2cd31d8337f7")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(fp_text user "16"
+		(at 26 -3.3 0)
+		(unlocked yes)
+		(layer "B.SilkS")
+		(uuid "db7a7487-f4be-4bad-9c1b-859ce48c653a")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(fp_text user "17"
+		(at 26 3.3 0)
+		(unlocked yes)
+		(layer "B.SilkS")
+		(uuid "76f6dae8-2d20-4ea1-aec3-ea2b126a1dbc")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(fp_text user "18"
+		(at 26 5.84 0)
+		(unlocked yes)
+		(layer "B.SilkS")
+		(uuid "36aa9fb3-d262-480f-ac55-8c061728b10b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
 	(pad "1" thru_hole rect
 		(at -21.59 -11.43)
 		(size 1.7 1.7)
@@ -872,15 +934,15 @@
 		(uuid "da0e8a5c-a899-4559-9097-72e9951f7b78")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/../kicad_libs/auto_flight.3dshapes/Heltec_WiFi_LoRa_32_V3.2.step"
+	(model "${KIPRJMOD}/../kicad_libs/auto_flight.3dshapes/Heltec_WiFi_LoRa_32_V4.step"
 		(offset
-			(xyz 1.5 0 9)
+			(xyz 0 0 11)
 		)
 		(scale
 			(xyz 1 1 1)
 		)
 		(rotate
-			(xyz -0 -0 90)
+			(xyz 0 0 0)
 		)
 	)
 	(model "${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x18_P2.54mm_Vertical.step"

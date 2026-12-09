@@ -113,8 +113,8 @@ kicad-cli pcb drc <project>.kicad_pcb --output drc_report.txt --severity-all
 - **`gen_3d_models.py`** (optional, needs CadQuery — run from a throwaway
   venv, see its docstring): simplified STEP models for the I2C breakouts
   (`GY-521_MPU6050`, `GY-271_Magnetometer`, `GY-BMP280_4pin`,
-  `ADS1115_Breakout`, `I2C_Level_Converter`), the `GT-U8_GPS` module and
-  the `Arduino_Nano` in
+  `ADS1115_Breakout`, `I2C_Level_Converter`), the `GT-U8_GPS` module,
+  the `Arduino_Nano` and the `Heltec_WiFi_LoRa_32_V4` in
   `../kicad_libs/auto_flight.3dshapes/`. Board outline, header row,
   mounting holes and main chips only — approximations, not vendor CAD. Each
   model has pin 1 at its origin and the board extending to +X; they're
@@ -163,7 +163,8 @@ kicad-cli pcb drc <project>.kicad_pcb --output drc_report.txt --severity-all
     drawing). Its symbol `auto_flight:Heltec_WiFi_LoRa_32_V4` is the V3.2
     symbol plus pins 37–40, also hand-made (gen_symbols.py only makes V3.2)
     and the V4 outline (51.69 × 25.4 mm with the antenna nose). The 3D model
-    is still the V3.2 STEP.
+    is `Heltec_WiFi_LoRa_32_V4.step` from `gen_3d_models.py` (simplified,
+    includes its male headers, placed at `offset z 11` on the 8.5 mm sockets).
   - The barometer uses `auto_flight:GY-BMP280_1x04_P2.54mm`: the stock
     1x04 header plus a silkscreen/courtyard outline of the real module,
     10.5mm across the pins (to +X) × 13.1mm along them (measured
