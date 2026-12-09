@@ -6688,6 +6688,17 @@
 				)
 			)
 		)
+		(property "Tolerance" "1%"
+			(at 198.12 223.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "72aa5abd-287c-4e16-9bbd-b51f31483b04")
 		)
@@ -6928,6 +6939,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 171.45 233.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
 			(at 171.45 233.68 0)
 			(hide yes)
 			(show_name no)
@@ -7318,6 +7340,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 154.94 218.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
 			(at 154.94 218.44 0)
 			(hide yes)
 			(show_name no)
@@ -8056,6 +8089,17 @@
 				)
 			)
 		)
+		(property "Tolerance" "1%"
+			(at 193.04 236.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "a0c2a648-17ee-4a6f-a7ed-aa2079b2a051")
 		)
@@ -8586,6 +8630,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 149.86 231.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
 			(at 149.86 231.14 0)
 			(hide yes)
 			(show_name no)
@@ -9799,6 +9854,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 176.53 220.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
 			(at 176.53 220.98 0)
 			(hide yes)
 			(show_name no)
