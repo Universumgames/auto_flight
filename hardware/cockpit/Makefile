@@ -1,12 +1,14 @@
 # Cockpit build helpers
 #
-#   make            regenerate the PCB mounting-hole library (only if the board
-#                   or the script changed since the last run)
+#   make            regenerate the PCB mounting-hole library and the PCB 3D model
+#                   (only if the board or the script changed since the last run)
 #   make mounts     same as above
 #   make -B mounts  force regeneration
 #   make stl        export every print piece (flat skin panels, floor segments,
 #                   nose cap, nose tab) in print orientation to stl/ (only
 #                   pieces whose inputs changed)
+#   make pcb3d      export the populated PCB as a 3D model (kicad-cli) for the
+#                   assembly preview (part = "assembly")
 #   make clean      remove generated files
 #
 # Overrides, e.g.:  make PCB=path/to/board.kicad_pcb MOUNT_ARGS="--boss-h 6"
@@ -16,12 +18,14 @@
 
 PYTHON     ?= python3
 OPENSCAD   ?= openscad
+KICAD_CLI  ?= kicad-cli
 PCB        ?= ../circuits/plane_pcb/plane_pcb.kicad_pcb
 MOUNT_ARGS ?=
 INSERT_LEN ?= 6
 
 MODEL  := cockpit_clone.scad
 MOUNTS := plane_pcb_mounts.generated.scad
+PCB3D  := plane_pcb.generated.stl
 STLDIR := stl
 
 # remember the generator options; when they change the library is removed so
@@ -31,11 +35,18 @@ ARGS_STAMP := .mounts.args
 $(shell echo '$(MOUNT_OPTS)' | cmp -s - $(ARGS_STAMP) || \
          { echo '$(MOUNT_OPTS)' > $(ARGS_STAMP); rm -f $(MOUNTS); })
 
-.PHONY: all mounts stl clean
+.PHONY: all mounts pcb3d stl clean
 
-all: mounts
+all: mounts pcb3d
 
 mounts: $(MOUNTS)
+
+pcb3d: $(PCB3D)
+
+# no origin option: KiCad page coordinates (Y flipped); pcb_model() in the
+# generated library shifts it onto the holes
+$(PCB3D): $(PCB)
+	$(KICAD_CLI) pcb export stl -f -o $@ $(PCB)
 
 $(MOUNTS): $(PCB) scripts/pcb_mounts.py $(ARGS_STAMP)
 	$(PYTHON) scripts/pcb_mounts.py $(PCB) -o $@ $(MOUNT_OPTS)
@@ -78,4 +89,4 @@ $(STLDIR)/tab.stl: $(MODEL) $(MOUNTS)
 	$(OPENSCAD) -D 'part="tab"' -D print_orientation=true -o $@ $(MODEL)
 
 clean:
-	rm -rf $(MOUNTS) $(STLDIR) $(ARGS_STAMP)
+	rm -rf $(MOUNTS) $(PCB3D) $(STLDIR) $(ARGS_STAMP)

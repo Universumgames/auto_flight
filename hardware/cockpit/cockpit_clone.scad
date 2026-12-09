@@ -53,7 +53,7 @@
 
 /* [Part] */
 // "solid" = original one-piece clone, "assembly", "exploded", "floor", "skin",
-// "cap", "tab" (only with nose_tab_mode = "separate")
+// "cap", "tab" (only with nose_tab_mode = "separate"), "pcb" (board model)
 part = "exploded";
 // segment of "floor" / "skin" to render: 0 = whole part, 1..n = print segment
 segment = 0;
@@ -71,7 +71,7 @@ skin_dx      = 2;      // sampling step along X for the unrolled outline
 skin_notch   = 1.5;    // centre line notch size (0 = none)
 
 /* [Arches] */
-arch_x    = [45, 80, 120, 160, 265, 300];   // positions, kept clear of the PCB
+arch_x    = [45, 80, 120, 155, 265, 300];   // positions, kept clear of the PCB
 arch_t    = 2.4;       // thickness along X (glue face for the skin)
 arch_w    = 3.0;       // band width (inward from the skin)
 // top of the inner opening (the floor prints upright, arches standing):
@@ -103,6 +103,16 @@ tab_side_wall = 2.0;  // tab wall beside the slot
 tab_pin     = true;   // vertical hole through tab + tongue for a filament pin
 tab_pin_d   = 1.9;    // hole diameter (1.75 mm filament)
 tab_pin_x   = 18;
+// nose tab size (measured on the real part)
+tab_len     = 11;     // how far it sticks out in front of the nose overhang
+                      // (the top edge of the 45 deg chamfer face)
+tab_h       = 10;     // height (bottom at tab_z0)
+tab_w       = 18;     // width
+tab_drop    = 4;      // its flat underside lies this far below the base plane
+tab_flat    = 26;     // length of the flat underside from the tab front
+tab_taper   = 13;     // behind it the underside rises back to the base plane
+                      // within this length (this wedge lies under the floor
+                      // plate, it belongs to the tab part)
 
 /* [Floor segments] */
 floor_cuts  = [130, 275];    // X positions where the floor is cut
@@ -116,12 +126,19 @@ dovetail_clearance = 0.15;
 // heat-insert bosses for the plane PCB (plane_pcb_mounts.generated.scad,
 // regenerate with `make mounts`)
 pcb_mount = true;
-pcb_pos   = [215, 0];   // board centre on the floor
-pcb_rot   = 90;         // rotation about Z
-// cable opening through the plate in front of the board (between the floor
-// joint at x = 130 and the board's front bosses), centred across the plate
+pcb_pos   = [206.25, 0];   // board centre on the floor
+pcb_rot   = 270;        // rotation about Z
+// populated board in the assembly views (`make pcb3d` exports it from KiCad),
+// otherwise a flat outline
+show_pcb_model = true;
+pcb_model_file = "plane_pcb.generated.stl";
+// cable openings through the plate in front of and behind the board, centred
+// across the plate. The board sits so that the free plate in front of its
+// front bosses (after the dovetail sockets of the joint at x = 130) and behind
+// its rear bosses (before the joint at x = 275) is the same, so both openings
+// are the same size.
 cable_cutout   = true;
-cable_cutout_x = [141, 165];   // x range
+cable_cutout_x = [[142, 158], [255, 271]];   // x ranges: front, rear
 cable_cutout_w = 60;           // width across (plate is ~88 mm wide there)
 cable_cutout_r = 5;            // corner radius
 
@@ -142,6 +159,27 @@ seg = 48;
 bevel_x0 = 317;
 // base plane (flat inner / mounting face)
 base_z = 9;
+tab_z0 = base_z - tab_drop;   // bottom of the nose tab (see tab_drop)
+// overall width at the widest point (scan: 92.4)
+width_max     = 95.5;
+// width at the rear bend, where the 45 deg bevel meets the base (scan: ~78)
+rear_width    = 74;
+// height of the highest point (x ~ 210) above the base plane (scan: 53.2)
+height_max    = 50;
+rear_taper_x0 = 250;   // the rear narrowing starts here
+// underside width at the front, where the nose chamfer meets the base
+// (scan: ~60.6 after width_max scaling)
+front_width    = 62;
+// height of the top above the base at that front bend (scan: ~19.2 after
+// height_max scaling)
+front_height   = 20;
+// height of the 45 deg nose chamfer face (the overhang) above the base edge
+// at the centre line (scan: ~13.9)
+nose_overhang  = 16;
+front_taper_x0 = 55;   // the front widening / raising starts here
+// length of the 45 deg rear bevel face along the centre line (scan: ~41.6)
+bevel_len     = 35;
+rear_top_x0   = 290;   // the top starts to be lowered here (a station x)
 // front underside chamfer beside the pin: rises toward the nose at this
 // angle and meets the base plane at x = nose_chamfer_x
 nose_chamfer_angle = 45;
@@ -165,12 +203,16 @@ keel_profile = [
 // Body stations: [x, half width w, base z0, top z]
 // fitted from the scan with n = 1.85; the first and last rows are hand-made
 // closing / overrun sections (the bevel trims the rear).
-stations = [
+// The widths are corrected to the real part by `stations` below
+// (width_max, rear_width).
+stations_scan = [
+    [  4.0,  6.0,  9.0, 22.0],   // closing section (cut away by the chamfer)
     [  9.0,  8.0,  9.0, 22.0],
     [ 13.0, 13.0,  9.0, 25.5],
     [ 16.0, 20.1,  9.0, 28.5],
     [ 19.0, 24.4,  9.0, 28.7],
     [ 22.0, 28.2,  9.0, 29.0],
+    [ 24.0, 29.35, 9.0, 29.45],  // interpolated, = nose_chamfer_x
     [ 26.0, 30.5,  9.0, 29.9],
     [ 32.0, 31.6,  9.0, 31.7],
     [ 40.0, 33.2,  9.0, 33.9],
@@ -192,6 +234,48 @@ stations = [
     [340.0, 37.4, 11.0, 46.0],
     [362.0, 33.0, 11.0, 38.2],
 ];
+
+// measured on the real part (the scan is ~3 % narrow, its rear too wide):
+// all half widths are scaled so the widest point is width_max, and from
+// rear_taper_x0 back they are narrowed linearly so the body is rear_width
+// wide at the rear bend (where the 45 deg bevel meets the body base)
+function _col(t, i) = [for (s = t) [s[0], s[i]]];
+_k  = width_max / (2 * max([for (s = stations_scan) s[1]]));
+_xb = let (z = _col(stations_scan, 2),
+           x1 = bevel_x0 + lookup(bevel_x0 + base_z, z),
+           x2 = bevel_x0 + lookup(x1, z))
+      bevel_x0 + lookup(x2, z);                          // rear bend x
+_cb = _k * lookup(_xb, _col(stations_scan, 1)) - rear_width / 2;
+// the top is lowered linearly from rear_top_x0 back so the 45 deg bevel face
+// is bevel_len long (centre line, from the rear bend up to the top edge)
+_xe = _xb + bevel_len / sqrt(2);                         // top edge x
+// heights above the base scaled so the highest point is height_max
+_kh = height_max / (max([for (s = stations_scan) s[3]]) - base_z);
+function _top(t) = base_z + _kh * (t - base_z);
+_dt = _top(lookup(_xe, _col(stations_scan, 3))) - (_xe - bevel_x0);
+// from front_taper_x0 forward the half widths are widened linearly (constant
+// in front of the nose chamfer) so the underside is front_width wide where
+// the nose chamfer meets the base (x = nose_chamfer_x)
+function _fr(x) = min(1, max(0, (front_taper_x0 - x) / (front_taper_x0 - nose_chamfer_x)));
+_cf = (front_width / 2 - _k * lookup(nose_chamfer_x, _col(stations_scan, 1)))
+      / lookup(nose_chamfer_x, [for (s = stations_scan) [s[0], _fr(s[0])]]);
+// same profile for the height: the top at the nose chamfer bend is
+// front_height above the base
+_ch = (base_z + front_height - lookup(nose_chamfer_x, [for (s = stations_scan) [s[0], _top(s[3])]]))
+      / lookup(nose_chamfer_x, [for (s = stations_scan) [s[0], _fr(s[0])]]);
+// in front of the bend the top is at least the straight line from the top
+// edge of the chamfer face (nose_overhang above the base, x = _xo) to
+// front_height at the bend, so the chamfer face is nose_overhang high
+_xo = nose_chamfer_x - nose_overhang / tan(nose_chamfer_angle);
+function _nose_line(x) = x >= nose_chamfer_x ? -1e9
+    : base_z + nose_overhang
+      + (x - _xo) * (front_height - nose_overhang) / (nose_chamfer_x - _xo);
+stations = [for (s = stations_scan)
+    [s[0], _k * s[1] + _cf * _fr(s[0]) - (s[0] > rear_taper_x0
+                        ? _cb * (s[0] - rear_taper_x0) / (_xb - rear_taper_x0) : 0),
+     s[2], max(_top(s[3]) + _ch * _fr(s[0]), _nose_line(s[0])) - (s[0] > rear_top_x0
+                   ? _dt * (s[0] - rear_top_x0) / (_xe - rear_top_x0) : 0)]];
+
 
 // ---------------------------------------------------------------- body loft
 function sgn(v) = v < 0 ? -1 : 1;
@@ -235,22 +319,30 @@ module nose_chamfer_cut(off = 0) {
 
 // ---------------------------------------------------------------- details
 module nose_tab() {
-    // pin: rounded tab, ~18 mm wide, z 3.5..13.5 at the very front, stepping
+    // pin: rounded tab, tab_w wide, tab_h tall, tab_len in front of the overhang, stepping
     // up at x ~ 9 into the body's front face and blending into the underside
     nose_low_tab();
     hull() {   // upper part, vertical front face at x = 9
-        for (s = [-1, 1]) translate([11, s * 7, 4]) cylinder(r = 2, h = 20, $fn = 24);
-        translate([24, -9, 4]) cube([1, 18, 10]);
+        for (s = [-1, 1]) translate([11, s * (tab_w / 2 - 2), tab_z0 + 0.5]) cylinder(r = 2, h = 20, $fn = 24);
+        translate([24, -tab_w / 2, tab_z0 + 0.5]) cube([1, tab_w, tab_h]);
     }
     if (nose_fillet) for (s = [-1, 1]) mirror([0, s < 0 ? 1 : 0, 0]) nose_fillet_side();
 }
 
+// front end of the tab: tab_len in front of the overhang's top edge
+function tab_x0() = _xo - tab_len;
+
 // the protruding tab itself; g grows it on all sides (pocket clearance)
 module nose_low_tab(g = 0) {
     hull() {
-        for (s = [-1, 1]) translate([4, s * 5, 3.5 - g]) cylinder(r = 4 + g, h = 10 + 2 * g, $fn = 32);
-        translate([24 - g, -9 - g, 4 - g]) cube([1 + 2 * g, 18 + 2 * g, 10 + 2 * g]);
-        translate([40 - g, -9 - g, 8 - g]) cube([1 + 2 * g, 18 + 2 * g, 6 + 2 * g]);
+        for (s = [-1, 1]) translate([tab_x0() + 4, s * (tab_w / 2 - 4), tab_z0 - g])
+            cylinder(r = 4 + g, h = tab_h + 2 * g, $fn = 32);
+        // end of the flat underside
+        translate([tab_x0() + tab_flat - 1 - g, -tab_w / 2 - g, tab_z0 - g])
+            cube([1 + 2 * g, tab_w + 2 * g, tab_h + 2 * g]);
+        // underside back on the base plane
+        translate([tab_x0() + tab_flat + tab_taper - 0.01 + g, -tab_w / 2 - g, base_z - g])
+            cube([0.01, tab_w + 2 * g, tab_z0 + tab_h - base_z + 2 * g]);
     }
 }
 
@@ -263,7 +355,7 @@ module xz_slice(y, pts) {
 module nose_fillet_side() {
     hull() {
         // at the pin side: steep front at x ~ 12, then a shallow underside
-        xz_slice(8.5, [[11.5, 25], [11.5, 12], [16, 10.5], [22, 9], [24, 9], [24, 27]]);
+        xz_slice(tab_w / 2 - 0.5, [[11.5, 25], [11.5, 12], [16, 10.5], [22, 9], [24, 9], [24, 27]]);
         // where it has merged into the chamfer surface z = base_z + (x_b - x)
         xz_slice(14, [[15, base_z + nose_chamfer_x - 15], [nose_chamfer_x, base_z],
                       [nose_chamfer_x, 26], [15, 23.5]]);
@@ -491,7 +583,7 @@ module nose_cap() {
 }
 
 // ---------------------------------------------------------------- separate tab
-function tongue_hw() = 9 - tab_side_wall - clearance;
+function tongue_hw() = tab_w / 2 - tab_side_wall - clearance;
 
 // floor extension reaching forward into the tab's slot
 module tongue() {
@@ -507,8 +599,12 @@ module nose_tab_part() {
     difference() {
         intersection() {
             nose_low_tab();
-            // ends just in front of the floor plate
-            translate([-50, -100, -50]) cube([50 + floor_front_x() - clearance, 200, 100]);
+            union() {
+                // above the base it ends just in front of the floor plate,
+                // below it (the tapered underside) it runs on under the plate
+                translate([-50, -100, -50]) cube([50 + floor_front_x() - clearance, 200, 100]);
+                translate([-50, -100, -50]) cube([500, 200, 50 + base_z]);
+            }
         }
         // slot for the tongue, open to the back
         translate([tongue_x0 - clearance, -tongue_hw() - clearance, base_z - clearance])
@@ -595,11 +691,10 @@ module round2d(r) {
 module floor_full() {
     difference() {
         floor_with_mounts();
-        if (cable_cutout)
+        if (cable_cutout) for (r = cable_cutout_x)
             translate([0, 0, base_z - 1]) linear_extrude(floor_t + 1.01)
                 round2d(cable_cutout_r)
-                    translate([cable_cutout_x[0], -cable_cutout_w / 2])
-                        square([cable_cutout_x[1] - cable_cutout_x[0], cable_cutout_w]);
+                    translate([r[0], -cable_cutout_w / 2]) square([r[1] - r[0], cable_cutout_w]);
     }
 }
 
@@ -630,7 +725,7 @@ module floor_segment(i) {
 // lowest point of the floor (things hanging below the base plane)
 function floor_lowest() =
     show_cross_rib ? 1 : show_keel ? 2.5 :
-    (show_nose_tab && nose_tab_mode != "separate") ? 3.5 : base_z;
+    (show_nose_tab && nose_tab_mode != "separate") ? tab_z0 : base_z;
 
 // ---------------------------------------------------------------- placement
 module skin_placed() {
@@ -656,9 +751,17 @@ module cap_placed() {
 }
 
 module tab_placed() {
-    if (print_orientation) translate([0, 0, -3.5]) nose_tab_part();   // bottom on z = 0
+    // printed on its side (the side profile has no overhangs)
+    if (print_orientation) translate([0, 0, tab_w / 2]) rotate([90, 0, 0]) nose_tab_part();
     else nose_tab_part();
 }
+
+module pcb_placed() {
+    translate([pcb_pos[0], pcb_pos[1], base_z + floor_t]) rotate([0, 0, pcb_rot])
+        if (show_pcb_model) color("darkgreen") pcb_model(pcb_model_file);
+        else color("green", 0.5) pcb_ghost();
+}
+if (part == "pcb") pcb_placed();
 
 with_tab = nose_tab_mode == "separate" && show_nose_tab;
 
@@ -672,8 +775,7 @@ if (part == "assembly") {
     color("tan") nose_cap();
     for (i = [1 : n_panels()]) color(i % 2 ? "lightgray" : "silver", 0.5) skin_3d(i);
     if (with_tab) color("steelblue") nose_tab_part();
-    if (pcb_mount) translate([pcb_pos[0], pcb_pos[1], base_z + floor_t]) rotate([0, 0, pcb_rot])
-        color("green", 0.5) pcb_ghost();
+    if (pcb_mount) pcb_placed();
 }
 if (part == "exploded") {   // floor segments, cap, tab; skin panels wrapped above
     for (i = [1 : len(floor_cuts) + 1])
@@ -682,6 +784,10 @@ if (part == "exploded") {   // floor segments, cap, tab; skin panels wrapped abo
     for (i = [1 : n_panels()])
         translate([20 * (i - 1), 0, 40]) color("lightgray", 0.6) skin_3d(i);
     if (with_tab) translate([-40, 0, -15]) color("steelblue") nose_tab_part();
+    if (pcb_mount) {   // on floor segment that holds it
+        k = len([for (c = floor_cuts) if (c < pcb_pos[0]) c]);
+        translate([20 * k, 0, 0]) pcb_placed();
+    }
 }
 // piece counts for the Makefile
 if (part == "info")

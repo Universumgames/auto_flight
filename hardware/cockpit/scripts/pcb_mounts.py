@@ -297,6 +297,10 @@ def write_scad(path, src, holes, outline, bbox, origin_name, origin, thickness, 
 // (subtract the pockets after the union) and %pcb_ghost() to preview the board.
 
 // board
+// KiCad coordinates of the origin used here: a model exported with
+// `kicad-cli pcb export stl/step` (no origin option, Y flipped) lines up with
+// these holes after translate([-pcb_origin_kicad[0], pcb_origin_kicad[1], 0])
+pcb_origin_kicad = [{fmt(ox)}, {fmt(oy)}];
 pcb_thickness = {fmt(thickness)};
 pcb_size      = [{fmt(xmax - xmin)}, {fmt(ymax - ymin)}];
 pcb_bbox      = [[{fmt(lo[0])}, {fmt(lo[1])}], [{fmt(hi[0])}, {fmt(hi[1])}]];
@@ -366,6 +370,13 @@ module pcb_ghost(h = pcb_boss_h_for()) {{
         polygon(pcb_outline);
         for (m = pcb_holes) translate([m[1], m[2]]) circle(d = m[3], $fn = 24);
     }}
+}}
+
+// 3D model of the populated board exported by kicad-cli (file = path of the
+// STL, relative to the including file), aligned to pcb_holes; bottom of the
+// board at z = h (on top of the bosses)
+module pcb_model(file, h = pcb_boss_h_for()) {{
+    translate([-pcb_origin_kicad[0], pcb_origin_kicad[1], h]) import(file, convexity = 4);
 }}
 
 // children() = the part to mount the PCB on; pos = where the board origin goes
