@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="BackendCodeEditorMiscSettings">
-    <option name="/Default/Environment/Hierarchy/GeneratedFilesCacheKey/Timestamp/@EntryValue" value="14" type="long" />
+    <option name="/Default/Environment/Hierarchy/GeneratedFilesCacheKey/Timestamp/@EntryValue" value="5" type="long" />
     <option name="/Default/Environment/StickyLines/DisabledLanguageList/@EntryValue" value="Jupyter" type="string" />
     <option name="/Default/Housekeeping/FeatureSuggestion/FeatureSuggestionManager/DisabledSuggesters/=SwitchToGoToActionSuggester/@EntryIndexedValue" value="true" type="bool" />
     <option name="/Default/Housekeeping/GlobalSettingsUpgraded/IsUpgraded/@EntryValue" value="true" type="bool" />
@@ -247,8 +247,11 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="add plane metadata with classifier info">
+    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="fix ci/cd">
+      <change beforePath="$PROJECT_DIR$/../README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../README.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hardware/circuits/plane_pcb/FIXES_TODO.md" beforeDir="false" afterPath="$PROJECT_DIR$/../hardware/circuits/plane_pcb/FIXES_TODO.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/gps/Kconfig" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/gps/Kconfig" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -377,7 +380,7 @@
     <option name="debugProfileId" value="d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="12477" />
+    <option name="cachedIndexableFilesCount" value="13520" />
   </component>
   <component name="ExecutionTargetManager" SELECTED_TARGET="CMakeBuildProfile:Debug-ESP-IDF" />
   <component name="FileTemplateManagerImpl">
@@ -407,11 +410,7 @@
     <setting file="file://$PROJECT_DIR$/shared_components/magnetometer/Magnetometer.cpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/shared_components/magnetometer/Magnetometer.hpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../shared_components/duruofu__qmc5883p/qmc5883p.c" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/cam_com/CameraCommunication.hpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/flight_com/Flight_Communication.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/flight_com/Flight_Communication.hpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/flight_data/FlightStorage.hpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/lora_com/LoRa_Communication.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/flight_com/packet_codec_test.cpp" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="McpProjectServerCommands">
     <commands />
@@ -419,61 +418,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="6.447870781733745E-72" />
-      <entry key="MS500" value="5.779406806511573E-15" />
-      <entry key="S2" value="2.7572161666573013E-4" />
-      <entry key="S5" value="0.03768671874178715" />
-      <entry key="S10" value="0.19413067439687923" />
-      <entry key="S30" value="0.5790259855088908" />
-      <entry key="S60" value="0.7609375700469067" />
-      <entry key="M2" value="0.8723173562682944" />
-      <entry key="M5" value="0.9468251938299043" />
-      <entry key="M10" value="0.9730494303116899" />
-      <entry key="M15" value="0.9819512677045446" />
-      <entry key="M30" value="0.9909345754514756" />
-      <entry key="H1" value="0.9961740371314695" />
-      <entry key="H2" value="1.1194669302681666" />
-      <entry key="H4" value="2.8744453246778696" />
-      <entry key="D1" value="116.0330006075707" />
-      <entry key="W1" value="1295.0175725441925" />
+      <entry key="MS100" value="1.0216580678786802" />
+      <entry key="MS500" value="1.6507251935855476" />
+      <entry key="S2" value="3.2678906309079605" />
+      <entry key="S5" value="4.156914781630558" />
+      <entry key="S10" value="4.547847540597588" />
+      <entry key="S30" value="4.841857674894995" />
+      <entry key="S60" value="4.919958728055122" />
+      <entry key="M2" value="4.959733866528932" />
+      <entry key="M5" value="4.994813437263666" />
+      <entry key="M10" value="5.354877401143721" />
+      <entry key="M15" value="6.159548402766117" />
+      <entry key="M30" value="8.7361882110795" />
+      <entry key="H1" value="11.696911654369206" />
+      <entry key="H2" value="13.985545440639347" />
+      <entry key="H4" value="16.583864073826888" />
+      <entry key="D1" value="99.93221886929271" />
+      <entry key="W1" value="1198.7389639690884" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0000744280601028" />
-      <entry key="S5" value="1.0323089990808634" />
-      <entry key="S10" value="1.252087624711567" />
-      <entry key="S30" value="2.000888240776419" />
-      <entry key="S60" value="2.4145071509821294" />
-      <entry key="M2" value="2.6818679703994963" />
-      <entry key="M5" value="2.8660728554574426" />
-      <entry key="M10" value="2.9318716468084505" />
-      <entry key="M15" value="2.9543182280088516" />
-      <entry key="M30" value="2.977026656888546" />
-      <entry key="H1" value="2.9884875615494995" />
-      <entry key="H2" value="3.001683343392065" />
-      <entry key="H4" value="3.2526427159656985" />
-      <entry key="D1" value="24.952326786166296" />
-      <entry key="W1" value="262.71037250285383" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="1.7E-322" />
+      <entry key="M5" value="5.081683308910172E-129" />
+      <entry key="M10" value="1.5936959040150035E-64" />
+      <entry key="M15" value="5.026223184360165E-43" />
+      <entry key="M30" value="1.585252471300131E-21" />
+      <entry key="H1" value="8.917023014232093E-11" />
+      <entry key="H2" value="2.1751191609187706E-5" />
+      <entry key="H4" value="0.011787753752092815" />
+      <entry key="D1" value="8.73124222881129" />
+      <entry key="W1" value="223.17208169189263" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.005083366622820051" />
-      <entry key="MS500" value="0.347720492927497" />
-      <entry key="S2" value="0.7680114238577829" />
-      <entry key="S5" value="0.9453543678677251" />
-      <entry key="S10" value="1.3125723573087258" />
-      <entry key="S30" value="2.462454566908357" />
-      <entry key="S60" value="3.097358275295106" />
-      <entry key="M2" value="3.508964088533893" />
-      <entry key="M5" value="3.7931181389218223" />
-      <entry key="M10" value="3.894730009289384" />
-      <entry key="M15" value="3.929407043449693" />
-      <entry key="M30" value="3.9644954223904616" />
-      <entry key="H1" value="3.9829199668246957" />
-      <entry key="H2" value="4.12027521513617" />
-      <entry key="H4" value="6.126620583753534" />
-      <entry key="D1" value="140.98469972051797" />
-      <entry key="W1" value="1557.7268324187608" />
+      <entry key="MS100" value="1.007153227235349" />
+      <entry key="MS500" value="1.6438101204241782" />
+      <entry key="S2" value="3.263705616959098" />
+      <entry key="S5" value="4.154681870930545" />
+      <entry key="S10" value="4.546606479405379" />
+      <entry key="S30" value="4.841412551380088" />
+      <entry key="S60" value="4.919731977486311" />
+      <entry key="M2" value="4.959619423563854" />
+      <entry key="M5" value="4.9947672555133025" />
+      <entry key="M10" value="5.354851930308401" />
+      <entry key="M15" value="6.159527862322606" />
+      <entry key="M30" value="8.736172237471767" />
+      <entry key="H1" value="11.69690038999694" />
+      <entry key="H2" value="13.98556029268203" />
+      <entry key="H4" value="16.595646548128872" />
+      <entry key="D1" value="108.66325479773845" />
+      <entry key="W1" value="1421.9101080966564" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -523,49 +522,49 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "CMake Application.Monitor.executor": "Run",
-    "CMake Application.Upload & Monitor.executor": "Run",
-    "CMake Application.flash.executor": "Run",
-    "CMake Application.monitor.executor": "Run",
-    "CidrDebugProfileConversion": "true",
-    "CidrDebugProfileConversion262": "true",
-    "Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners.executor": "Run",
-    "Google Test.Visualisation Tests.executor": "Run",
-    "Google Test.flight_controller.executor": "Run",
-    "Google Test.flight_controller_test.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Python.Visualise Corners.executor": "Run",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.RadMigrateCodeStyle": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.cidr.known.project.marker": "true",
-    "RunOnceActivity.readMode.enableVisualFormatting": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "RunOnceActivity.west.config.association.type.startup.service": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "cf.first.check.clang-format": "false",
-    "cidr.known.project.marker": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "copilot.chat.legacySessionMetadata.migrated": "true",
-    "ctest.advertisement.all.test.configuration.is.created": "true",
-    "git-widget-placeholder": "cnn",
-    "git.auto.fetch.suggestion.counter": "1",
-    "last_opened_file_path": "/Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/shared_components/cam_com",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
-    "settings.editor.selected.configurable": "CPPToolchains",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;CMake Application.Monitor.executor&quot;: &quot;Run&quot;,
+    &quot;CMake Application.Upload &amp; Monitor.executor&quot;: &quot;Run&quot;,
+    &quot;CMake Application.flash.executor&quot;: &quot;Run&quot;,
+    &quot;CMake Application.monitor.executor&quot;: &quot;Run&quot;,
+    &quot;CidrDebugProfileConversion&quot;: &quot;true&quot;,
+    &quot;CidrDebugProfileConversion262&quot;: &quot;true&quot;,
+    &quot;Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.Visualisation Tests.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.flight_controller.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.flight_controller_test.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python.Visualise Corners.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.RadMigrateCodeStyle&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.west.config.association.type.startup.service&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
+    &quot;ctest.advertisement.all.test.configuration.is.created&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;cnn&quot;,
+    &quot;git.auto.fetch.suggestion.counter&quot;: &quot;1&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/shared_components/cam_com&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;CPPToolchains&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/shared_components/cam_com" />
@@ -581,13 +580,13 @@
       <recent name="$PROJECT_DIR$/components" />
     </key>
   </component>
-  <component name="RunManager" selected="CMake Application.Upload &amp; Monitor">
+  <component name="RunManager" selected="CMake Application.Monitor">
     <configuration default="true" type="CLionExternalRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
       <method v="2">
         <option name="CLION.EXTERNAL.BUILD" enabled="true" />
       </method>
     </configuration>
-    <configuration name="MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="flight_controller_test" CONFIG_NAME="Debug-Native-Tests" RUN_TARGET_PROJECT_NAME="flight_controller" RUN_TARGET_NAME="flight_controller_test" TEST_CLASS="MergeLineSegmentsTest" TEST_METHOD="unsupportedCornerOptionFallsBackToSharpCorners" TEST_MODE="SUITE_TEST">
+    <configuration name="MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test.CMake" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="flight_controller_test" CONFIG_NAME="Debug-Native-Tests" RUN_TARGET_PROJECT_NAME="flight_controller" RUN_TARGET_NAME="flight_controller_test" TEST_CLASS="MergeLineSegmentsTest" TEST_METHOD="unsupportedCornerOptionFallsBackToSharpCorners" TEST_MODE="SUITE_TEST">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
@@ -1922,59 +1921,59 @@
       </list>
     </recent_temporary>
   </component>
-  <component name="SelectedDebugProfileService"><![CDATA[{
-  "profileIdByStamp": [
+  <component name="SelectedDebugProfileService">{
+  &quot;profileIdByStamp&quot;: [
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "CMake Application.Upload & Monitor",
-        "cmake": "CMakeBuildProfile:Debug-ESP-IDF"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Upload &amp; Monitor&quot;,
+        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-ESP-IDF&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Google Test.flight_controller_test",
-        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.flight_controller_test&quot;,
+        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "CMake Application.Monitor",
-        "cmake": "CMakeBuildProfile:Debug-ESP-IDF"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Monitor&quot;,
+        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-ESP-IDF&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Google Test.Visualisation Tests",
-        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.Visualisation Tests&quot;,
+        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Python.Visualise Corners"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.Visualise Corners&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners",
-        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners&quot;,
+        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "CMake Application.Upload & Monitor",
-        "cmake": null
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Upload &amp; Monitor&quot;,
+        &quot;cmake&quot;: null
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     }
   ],
-  "modificationCount": 67
-}]]></component>
+  &quot;modificationCount&quot;: 67
+}</component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
       <changelist id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="" />
@@ -2155,16 +2154,6 @@
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/spiffs/spiffs" />
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/unity/unity" />
     </ignored-roots>
-    <MESSAGE value="update route metadata and update android placeholder to use cbor" />
-    <MESSAGE value="remote kotlin alias from generation" />
-    <MESSAGE value="prep cnn and camera recording" />
-    <MESSAGE value="fix compile" />
-    <MESSAGE value="fix tests" />
-    <MESSAGE value="rename bleRecorder to bleFlightBridge" />
-    <MESSAGE value="try ci/cd fix" />
-    <MESSAGE value="try ci/cd fix for ios app" />
-    <MESSAGE value="add conditional ci/cd" />
-    <MESSAGE value="update camera communication to get more detailed info" />
     <MESSAGE value="update path generation to allow corner settings" />
     <MESSAGE value="update path generation to allow for vertical lines" />
     <MESSAGE value="fix four corner point for vertical lines" />
@@ -2173,14 +2162,24 @@
     <MESSAGE value="update gitignore and workspace" />
     <MESSAGE value="update beyier curves to account for proper overshoot of control points" />
     <MESSAGE value="show route length and bugfixes" />
-    <MESSAGE value="fix ci/cd" />
     <MESSAGE value="fix clion project name" />
     <MESSAGE value="fix clion idf imports" />
     <MESSAGE value="update I2C camera communication, add cnn metadata to serializable" />
     <MESSAGE value="add camera connection state" />
     <MESSAGE value="refactor bluetooth management and fix bugs" />
     <MESSAGE value="add plane metadata with classifier info" />
-    <option name="LAST_COMMIT_MESSAGE" value="add plane metadata with classifier info" />
+    <MESSAGE value="fix sbus transistor orientation in schematic, increase resistors of sbus transistor" />
+    <MESSAGE value="more complex cnn results printed and sent" />
+    <MESSAGE value="fix battery connector order" />
+    <MESSAGE value="fix barometer size and level shifter pin spacing" />
+    <MESSAGE value="fix component spacing" />
+    <MESSAGE value="fix level shifter pin distance and fix routing" />
+    <MESSAGE value="export pcb as stl and test print" />
+    <MESSAGE value="update component spacing" />
+    <MESSAGE value="add lora32 v4 footprint (forward and backwards compatible with v3.2)" />
+    <MESSAGE value="add dependency scanning" />
+    <MESSAGE value="fix ci/cd" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix ci/cd" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

@@ -392,3 +392,4 @@ Four read-only checks: Heltec/Nano pinouts, other footprints and connectors, rou
 - **2026-12-09, item 46:** title blocks (Rev1.5, 2026-12-08) in schematic and board. ERC 0, DRC 0, 0 unconnected, 0 parity issues.
 - **2026-12-09, revision variables:** BOARD_REV / BOARD_DATE text variables drive title blocks and silkscreen; Tolerance field synced to the board footprints. ERC 0, DRC 0 (all three counters), 0 parity issues.
 - **2026-12-09, item 48 part A, item 47 accepted:** junk copper, rules, level-shifter socket models, V4 pin note. ERC 0, DRC 0 (all counters), 0 parity issues.
+- **2026-12-09, cockpit Makefile:** `make stl` / `make pcbstl` now export the populated PCB to `hardware/cockpit/stl/plane_pcb.stl` for test-fit prints; the manual exports `hardware/circuits/plane_pcb.stl` and `plane_pcb.3mf` removed from git (`git rm`, not committed).
