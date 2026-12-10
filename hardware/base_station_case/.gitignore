@@ -1,0 +1,6 @@
+.mounts.args
+plane_pcb_mounts.generated.scad
+plane_pcb_ports.generated.scad
+plane_pcb.generated.stl
+stl/
+.github
