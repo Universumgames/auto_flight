@@ -51,6 +51,31 @@ flight_controller_test:
       - flight_controller/build_native/report.xml
     expire_in: 1 week
 
+vision_controller_test:
+  stage: test
+  needs: []
+  rules:
+    - *run_always
+    - changes:
+        - "vision_controller/**/*"
+        - "shared_components/**/*"
+        - "cmake/**/*"
+        - "Makefile"
+        - ".gitlab-ci.yml"
+  image: debian:bookworm-slim
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends -qq cmake g++ make python3 libgtest-dev libgmock-dev nlohmann-json3-dev
+  script:
+    - make test_vision_controller
+  artifacts:
+    when: always
+    reports:
+      junit: vision_controller/build_native/report.xml
+    paths:
+      - vision_controller/build_native/report.xml
+    expire_in: 1 week
+
 # The vision_controller build runs the model C exporter with a plain python3, so test it on the
 # Python 3.15 (the version used locally) without installing anything; fails if model_artifact imports a non-stdlib module.
 model_export_test:

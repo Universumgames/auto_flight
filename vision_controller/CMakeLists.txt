@@ -8,12 +8,22 @@ set(ENV{KCONFIG_REPORT_VERBOSITY} quiet)
 add_compile_definitions(FLIGHT_DEVICE_TYPE_CAMERA=1)
 set(FLIGHT_DEVICE_TYPE_CAMERA 1)
 
-set(EXTRA_COMPONENT_DIRS components shared_components)
+# Force the native GoogleTest build even when an ESP-IDF env is active (e.g. CLion's test profile)
+option(VC_NATIVE_TESTS "Build the native GoogleTest suite instead of the ESP-IDF firmware" OFF)
 
-include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+if(DEFINED ENV{ESP_IDF_VERSION} AND NOT VC_NATIVE_TESTS)
+    set(EXTRA_COMPONENT_DIRS components shared_components)
 
-# Partially initialized designated initializers (e.g. ESP-IDF config structs) are intentional,
-# keep them as warnings instead of errors.
-idf_build_set_property(COMPILE_OPTIONS "-Wno-error=missing-field-initializers" APPEND)
+    include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 
-project(vision_controller)
+    # Partially initialized designated initializers (e.g. ESP-IDF config structs) are intentional,
+    # keep them as warnings instead of errors.
+    idf_build_set_property(COMPILE_OPTIONS "-Wno-error=missing-field-initializers" APPEND)
+
+    project(vision_controller)
+else()
+    # Global compile definition for all targets
+    add_compile_definitions(NATIVE_BUILD=1)
+    set(NATIVE_BUILD 1)
+    include(test/CMakeLists.txt)
+endif()

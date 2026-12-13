@@ -23,6 +23,9 @@ namespace GroundIntersectionBoundingBox {
          * Mount tilt uses the pitch rotation because it moves a straight-down ray towards the front.
          * @param forwardSlope how far the corner lies towards the nose per meter down (+ = top of image)
          * @param rightSlope how far the corner lies towards the right wing per meter down (+ = right of image)
+         * @param request the camera scan request, which contains the plane's orientation and position
+         * @param optics the camera optics, which contains the mount tilt
+         * @return a unit vector pointing from the camera to the corner in world coordinates
          */
         glm::vec3 cornerRayInWorld(float forwardSlope, float rightSlope,
                                    const CameraCommunication::ScanRequest& request, const CameraOptics& optics) {
@@ -40,7 +43,7 @@ namespace GroundIntersectionBoundingBox {
 
         /// Follow the ray from the camera down to the ground plane, which lies `height` meters below the camera.
         /// Returns the hit point in meters (x = north, y = east) relative to the point directly below the plane.
-        glm::vec2 intersectGround(const glm::vec3& ray, float height, float maxDistance) {
+        glm::vec2 intersectGround(const glm::vec3& ray, const float height, const float maxDistance) {
             const glm::vec2 horizontal{ray.x, ray.y};
 
             if (ray.z > MIN_DOWNWARD_COMPONENT) {
