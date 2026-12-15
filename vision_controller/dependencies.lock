@@ -71,7 +71,7 @@ dependencies:
       type: service
     version: 0.5.3
   espressif/esp-nn:
-    component_hash: 55d167047662a4dc5cc67981581d5e5a98bdca5be80253921dbc526130ff5317
+    component_hash: 8fbf80c68542745b9fe5b83f50f10c724b319fbb1e06becb78be7810ef54952a
     dependencies:
     - name: idf
       require: private
@@ -79,7 +79,7 @@ dependencies:
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 1.5.0
+    version: 1.6.0
   espressif/esp-tflite-micro:
     component_hash: bdb2625ed976d5b861177cdc295abc6738724f84f4c7c60fc58c721d2b30bed6
     dependencies:

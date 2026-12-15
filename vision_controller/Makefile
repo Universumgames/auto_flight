@@ -1,7 +1,19 @@
 IMAGE_DIR := $(or $(TMPDIR),/tmp)
 OPEN      := $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
 
-.PHONY: decode_jpeg encode_jpeg
+# The ESP-IDF Python venv ships pyserial: the active one if the IDF environment is sourced, else the newest installed
+PYTHON    ?= $(or $(IDF_PYTHON_ENV_PATH:%=%/bin/python),$(lastword $(sort $(wildcard $(HOME)/.espressif/tools/python/*/venv/bin/python))),python3)
+
+.PHONY: capture decode_jpeg encode_jpeg
+
+# Trigger a capture over the serial console, decode the printed base64 JPEG, save it to the temp dir and open it.
+# Close idf.py monitor first, it holds the port. Optional: PORT=/dev/cu.usbmodemXXXX (auto-detected otherwise),
+# CMD="infer -i" to also run the classifier, OUT=path.jpg, TIMEOUT=seconds.
+capture:
+	@out="$(or $(OUT),$(IMAGE_DIR)/frame_$$(date +%Y%m%d_%H%M%S).jpg)"; \
+	$(PYTHON) scripts/capture_jpeg.py "$$out" --port "$(PORT)" --command "$(or $(CMD),capture)" \
+		$(if $(TIMEOUT),--timeout $(TIMEOUT)) \
+		&& $(OPEN) "$$out"
 
 # Decode a JPEG printed by the `capture` / `infer -i` CLI commands. Paste the base64 (the BEGIN/END marker lines
 # may be included), input ends at the END marker or Ctrl-D. The image is saved to the temp dir and opened.

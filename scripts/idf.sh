@@ -6,4 +6,4 @@ if [ -z "$IDF_PATH" ]; then
     echo "idf.sh: IDF_PATH is not set - is the ESP-IDF toolchain environment active?" >&2
     exit 1
 fi
-exec python3 "$IDF_PATH/tools/idf.py" "$@"
+exec python "$IDF_PATH/tools/idf.py" "$@"
