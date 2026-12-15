@@ -676,7 +676,7 @@
   ],
   "text_variables": {
     "BOARD_DATE": "2026-12-09",
-    "BOARD_REV": "Rev1.6"
+    "BOARD_REV": "Rev1.6_1"
   },
   "tuning_profiles": {
     "meta": {

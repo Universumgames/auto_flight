@@ -344,6 +344,11 @@ Four read-only checks: Heltec/Nano pinouts, other footprints and connectors, rou
     - Not done (user: only part A): stale git files (`hardware/circuits/plane_pcb.stl`, `.3mf`, `.zip`, `plane.nets.json`, `plane.parts.json`), refdes renaming, optional capacitors / U2 base-emitter resistor, Power netclass. Notes only: magnetometer calibration, GT-U8 size, /5V under the GPS, motor_controller DEBUG defines.
     - Zones refilled. ERC 0; DRC 0 violations, 0 unconnected, 0 footprint errors; 0 parity.
 
+- [x] **49. Battery dividers draw 0.44 / 0.37 / 0.22 mA from the cells (found 2026-12-14)**
+  - **Problem:** 47k/10k dividers (8.25 kΩ source resistance) drain the pack noticeably whenever the balance lead is plugged in (see item 17). Pulling JP3 does not stop it: GND_MAIN then floats at the middle tap (≈8.4 V) and ≈74 µA still flows CELL3 → dividers → CELL1.
+  - **Trade-off:** ADS1115 input impedance at ±4.096 V is only typ. 6 MΩ common-mode / 15 MΩ differential, so the loading error grows with source resistance: ≈0.2 % (now), ≈0.9 % (220k/47k), ≈1.9 % (470k/100k, ≈80 mV per cell). C1–C3 (100 nF) keep the input steady at 220k/47k (τ ≈ 39 ms).
+  - Decision: (2026-12-14) R17/R19/R21 47k → 220k, R16/R18/R20 10k → 47k (1 %, 1206, same footprints) in schematic and board. Ratio 5.70 → 5.68; full 3S gives 2.22 V at the ADC (±4.096 V range unchanged). Drain now ≈94 / 79 / 47 µA. Firmware: `voltageDividerRatio = (220 + 47) / 47` in `shared_components/battery/Battery.hpp`; root README balance-lead note updated (storage advice stays). Revision BOARD_REV Rev1.6 → Rev1.6_1 (project text variable + board property). ERC 0; DRC 0 violations, 0 unconnected, 0 parity.
+
 ---
 
 ## Verified correct (no action)
@@ -393,3 +398,4 @@ Four read-only checks: Heltec/Nano pinouts, other footprints and connectors, rou
 - **2026-12-09, revision variables:** BOARD_REV / BOARD_DATE text variables drive title blocks and silkscreen; Tolerance field synced to the board footprints. ERC 0, DRC 0 (all three counters), 0 parity issues.
 - **2026-12-09, item 48 part A, item 47 accepted:** junk copper, rules, level-shifter socket models, V4 pin note. ERC 0, DRC 0 (all counters), 0 parity issues.
 - **2026-12-09, cockpit Makefile:** `make stl` / `make pcbstl` now export the populated PCB to `hardware/cockpit/stl/plane_pcb.stl` for test-fit prints; the manual exports `hardware/circuits/plane_pcb.stl` and `plane_pcb.3mf` removed from git (`git rm`, not committed).
+- **2026-12-14, item 49:** battery dividers 220k/47k, firmware ratio updated, BOARD_REV Rev1.6_1. ERC 0, DRC 0, 0 unconnected, 0 parity issues.

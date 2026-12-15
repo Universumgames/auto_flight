@@ -54,11 +54,12 @@ private:
     static constexpr uint32_t emptyVoltageMillivolts = 3500;
     static constexpr uint32_t fullVoltageMillivolts = 4200;
 
-    // Each AINx-to-GND channel goes through a 47k (top) / 10k (bottom) divider,
-    // so V_adc = V_tap * 10k / (47k + 10k); un-scale by (47k + 10k) / 10k.
-    static constexpr float voltageDividerRatio = (47.0f + 10.0f) / 10.0f;
+    // Each AINx-to-GND channel goes through a 220k (top) / 47k (bottom) divider
+    // (board Rev1.6_1; earlier boards used 47k / 10k = 5.7),
+    // so V_adc = V_tap * 47k / (220k + 47k); un-scale by (220k + 47k) / 47k.
+    static constexpr float voltageDividerRatio = (220.0f + 47.0f) / 47.0f;
 
-    // Full 3S pack (12.6V) gives 12.6V / 5.7 = 2.21V at the ADC, so +-4.096V
+    // Full 3S pack (12.6V) gives 12.6V / 5.68 = 2.22V at the ADC, so +-4.096V
     // is the smallest range that doesn't clip (+-2.048V would).
     static constexpr ads111x_gain_t adcGain = ADS111X_GAIN_4V096;
 
