@@ -28,6 +28,41 @@
 #define CAM_PIN_HREF    47
 #define CAM_PIN_PCLK    13
 
+/// Everything that belongs to one physical camera module: the sensor, the capture size and the lens.
+/// width/height must match frameSize, and frameSize must use the full sensor area (4:3 on both
+/// sensors), otherwise diagonalFovDeg no longer describes the image (16:9 sizes on the OV5640 crop).
+struct CameraModule {
+    const char* name;
+    uint16_t sensorPid;     ///< expected sensor ID, checked in Camera::init()
+    framesize_t frameSize;
+    int width;
+    int height;
+    float diagonalFovDeg;   ///< from the module/lens datasheet, not the sensor
+};
+
+// Module selected in Kconfig (Camera -> Camera module)
+#if CONFIG_CAMERA_MODULE_XIAO_OV2640
+inline constexpr CameraModule cameraModule{
+    .name = "XIAO ESP32S3 Sense OV2640",
+    .sensorPid = OV2640_PID,
+    .frameSize = FRAMESIZE_UXGA,
+    .width = 1600,
+    .height = 1200,
+    .diagonalFovDeg = 90.0f,
+};
+#elif CONFIG_CAMERA_MODULE_OV5640
+inline constexpr CameraModule cameraModule{
+    .name = "OV5640",
+    .sensorPid = OV5640_PID,
+    .frameSize = FRAMESIZE_QSXGA,
+    .width = 2560,
+    .height = 1920,
+    .diagonalFovDeg = 120.0f,
+};
+#else
+#error "No camera module selected in Kconfig (Camera -> Camera module)"
+#endif
+
 class Camera {
 public:
     Camera();
@@ -149,10 +184,10 @@ private:
         .ledc_channel = LEDC_CHANNEL_0,
 
         .pixel_format = PIXFORMAT_JPEG, //YUV422,GRAYSCALE,RGB565,JPEG
-        .frame_size = FRAMESIZE_UXGA,
+        .frame_size = cameraModule.frameSize,
         //QQVGA-UXGA, For ESP32, do not use sizes above QVGA when not JPEG. The performance of the ESP32-S series has improved a lot, but JPEG mode always gives better frame rates.
 
-        .jpeg_quality = 12, //0-63, for OV series camera sensors, lower number means higher quality
+        .jpeg_quality = CONFIG_CAMERA_JPEG_QUALITY, //0-63, for OV series camera sensors, lower number means higher quality
         .fb_count = 1, //When jpeg mode is used, if fb_count more than one, the driver will work in continuous mode.
         .grab_mode = CAMERA_GRAB_WHEN_EMPTY, //CAMERA_GRAB_LATEST. Sets when buffers should be filled
         .jpeg_buffer_size = 0 //Set to a custom size in bytes for JPEG mode, or 0 to use the default size
@@ -165,7 +200,7 @@ public:
     [[nodiscard]] std::array<Coordinate, 4> getFrustumCorners(const CameraCommunication::ScanRequest& request);
 
     [[nodiscard]] float getFOV() const {
-        return CONFIG_CAMERA_FOV;
+        return cameraModule.diagonalFovDeg;
     }
 
 private:

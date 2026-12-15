@@ -7,12 +7,30 @@ the flight controller as the four corners of `ScanResult::area`.
 
 ## Configuration (Kconfig)
 
-| Option                    | Default | Meaning                                                              |
-|---------------------------|---------|----------------------------------------------------------------------|
-| `CAMERA_FOV`              | 90      | **Diagonal** field of view in degrees                                |
-| `CAMERA_MOUNT_TILT`       | 30      | Degrees the camera is tilted forward from looking straight down      |
-| `CAMERA_MAX_DISTANCE`     | 20      | Meters; ground corners farther away than this are clamped            |
-| `CAMERA_RESOLUTION_X / Y` | 640/480 | Image size, used to split the diagonal FOV into horizontal/vertical  |
+| Option                | Default           | Meaning                                                         |
+|-----------------------|-------------------|-----------------------------------------------------------------|
+| `CAMERA_MODULE`       | XIAO OV2640       | Fitted camera module; selects sensor, capture size and lens FOV |
+| `CAMERA_JPEG_QUALITY` | 16                | JPEG compression 0–63, lower is better quality and larger files |
+| `CAMERA_MOUNT_TILT`   | 30                | Degrees the camera is tilted forward from looking straight down |
+| `CAMERA_MAX_DISTANCE` | 20                | Meters; ground corners farther away than this are clamped       |
+
+### Camera modules
+
+The properties of each module live in `cameraModule` in `Camera.hpp`, not in Kconfig, because
+they come as a set: the sensor, the capture size and the lens FOV.
+
+| Module                    | Sensor | Capture size      | Diagonal FOV         |
+|---------------------------|--------|-------------------|----------------------|
+| XIAO ESP32S3 Sense OV2640 | OV2640 | UXGA 1600x1200    | 90°                  |
+| OV5640                    | OV5640 | QSXGA 2560x1920   | 120°                 |
+
+`Camera::init()` checks the sensor ID reported over SCCB against the selected module and fails
+if they differ, since a wrong FOV would silently give a wrong ground footprint. The capture size
+must use the whole sensor (4:3 on both sensors). On the OV5640, 16:9 sizes crop the sensor and
+no longer match the lens FOV.
+
+To add a module: add a `CAMERA_MODULE_*` entry to the Kconfig choice and a matching
+`cameraModule` block in `Camera.hpp`.
 
 ## Ground footprint: what the camera sees
 
@@ -26,6 +44,10 @@ position, height above ground, heading, roll and pitch.
 
 Every image corner is a ray that leaves the camera. We figure out in which
 direction that ray points in the real world and where it hits the ground.
+This is the flat-earth target geolocation method for small UAVs [8], [1, ch. 13],
+applied to the four image corners instead of a single target pixel; the same
+direct georeferencing of whole images from pose and mounting is used in
+current UAS practice [9].
 
 ```
             camera
@@ -57,7 +79,7 @@ $(u, v)$ (measured from the image center, scaled so the image edge sits at
 $\tan(\text{half FOV})$) lies on the ray $(u, v, 1)$. So we only need the
 tangent of half the FOV in both directions.
 
-`CAMERA_FOV` is the diagonal FOV, which is how lens datasheets usually give
+The module's `diagonalFovDeg` is the diagonal FOV, which is how lens datasheets usually give
 it [3]. The image diagonal is split into width and height with Pythagoras.
 Because the tangent scales linearly across the flat sensor, we can split
 the tangent the same way:
@@ -114,7 +136,7 @@ That is exactly what raising the nose does, so it uses the same rotation.
 
 The camera sits $h$ meters above the ground. The ray
 $\vec r_{\text{world}} = (n, e, d)$ goes $d$ meters down per step, so it
-needs $t = h / d$ steps to reach the ground [5]:
+needs $t = h / d$ steps to reach the ground [5], [8]:
 
 $$
 t = \frac{h}{d}, \qquad
@@ -189,3 +211,17 @@ clamped to 20 m).
    Movable Type Scripts: <https://www.movable-type.co.uk/scripts/latlong.html>
 7. H. Moritz, "Geodetic Reference System 1980", *Journal of Geodesy* 74,
    2000, pp. 128–133 (mean earth radius $R_1 = 6\,371\,008.8$ m).
+8. D. B. Barber, J. D. Redding, T. W. McLain, R. W. Beard, C. N. Taylor,
+   "Vision-based Target Geo-location using a Fixed-wing Miniature Air
+   Vehicle", *Journal of Intelligent and Robotic Systems* 47(4), 2006,
+   pp. 361–382. <https://doi.org/10.1007/s10846-006-9088-7>
+   (ray through an image pixel rotated from camera to NED frame and
+   intersected with flat ground; earlier version: J. D. Redding et al.,
+   *Proc. American Control Conference*, 2006, pp. 2862–2867,
+   <https://doi.org/10.1109/ACC.2006.1657153>).
+9. C. A. M. Correia, F. A. A. Andrade, A. Sivertsen, I. P. Guedes,
+   M. F. Pinto, A. G. Manhães, D. B. Haddad, "Comprehensive Direct
+   Georeferencing of Aerial Images for Unmanned Aerial Systems
+   Applications", *Sensors* 22(2), 604, 2022.
+   <https://doi.org/10.3390/s22020604> (direct georeferencing of UAV
+   images from camera parameters, mounting and attitude).

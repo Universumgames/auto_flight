@@ -1,10 +1,30 @@
 menu "Camera"
 
-    config CAMERA_FOV
-        int "Camera Field of View (FOV)"
-        default 90
+    choice CAMERA_MODULE
+        prompt "Camera module"
+        default CAMERA_MODULE_XIAO_OV2640
         help
-          Set the diagonal field of view for the camera in degrees. This determines how wide the camera can see.
+          The camera module fitted to the board. Its sensor, capture size and lens field of view
+          are defined in Camera.hpp (cameraModule). Init fails if the sensor that answers on SCCB
+          does not match the selected module.
+
+        config CAMERA_MODULE_XIAO_OV2640
+            bool "XIAO ESP32S3 Sense OV2640 (UXGA 1600x1200)"
+            depends on OV2640_SUPPORT
+
+        config CAMERA_MODULE_OV5640
+            bool "OV5640 (QSXGA 2560x1920)"
+            depends on OV5640_SUPPORT
+    endchoice
+
+    config CAMERA_JPEG_QUALITY
+        int "JPEG quality"
+        default 16
+        range 0 63
+        help
+          JPEG compression of the sensor, lower means higher quality and larger frames.
+          The driver's JPEG frame buffer holds width * height / 5 bytes; a frame larger than that
+          is cut off (cam_hal: NO-EOI) and the capture fails. Raise this value if that happens.
 
     config CAMERA_MOUNT_TILT
         int "Camera Mount Tilt"
@@ -19,17 +39,5 @@ menu "Camera"
         help
           Set the maximum distance the camera can capture in meters. This is useful for limiting the range of the camera.
           Ground corners farther away than this (e.g. close to the horizon) are clamped to this distance.
-
-    config CAMERA_RESOLUTION_X
-        int "Camera Resolution X"
-        default 640
-        help
-          Set the horizontal resolution of the camera in pixels.
-
-    config CAMERA_RESOLUTION_Y
-        int "Camera Resolution Y"
-        default 480
-        help
-          Set the vertical resolution of the camera in pixels.
 
 endmenu

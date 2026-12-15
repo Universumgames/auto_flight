@@ -27,6 +27,24 @@ esp_err_t Camera::init() {
         return err;
     }
 
+    // The FOV and frame size of the selected module belong to one sensor; a different one would
+    // make the ground footprint wrong without any other visible error.
+    const sensor_t* sensor = esp_camera_sensor_get();
+    if (sensor == nullptr) {
+        ESP_LOGE(TAG, "Camera sensor not available after init");
+        esp_camera_deinit();
+        return ESP_ERR_INVALID_STATE;
+    }
+    if (sensor->id.PID != cameraModule.sensorPid) {
+        ESP_LOGE(TAG, "Detected sensor PID 0x%04x, but Kconfig selects module %s (PID 0x%04x)",
+                 sensor->id.PID, cameraModule.name, cameraModule.sensorPid);
+        esp_camera_deinit();
+        return ESP_ERR_NOT_SUPPORTED;
+    }
+    ESP_LOGI(TAG, "Camera module %s (PID 0x%04x, %dx%d, %.0f deg diagonal FOV) initialized",
+             cameraModule.name, sensor->id.PID, cameraModule.width, cameraModule.height,
+             static_cast<double>(cameraModule.diagonalFovDeg));
+
     return ESP_OK;
 }
 
@@ -60,10 +78,10 @@ void Camera::processImage(const camera_fb_t* frame, const std::function<void(Fra
 }
 
 std::array<Coordinate, 4> Camera::getFrustumCorners(const CameraCommunication::ScanRequest& request) {
-    const GroundIntersectionBoundingBox::CameraOptics optics{
-        .diagonalFovDeg = static_cast<float>(CONFIG_CAMERA_FOV),
-        .imageWidth = CONFIG_CAMERA_RESOLUTION_X,
-        .imageHeight = CONFIG_CAMERA_RESOLUTION_Y,
+    static constexpr GroundIntersectionBoundingBox::CameraOptics optics{
+        .diagonalFovDeg = cameraModule.diagonalFovDeg,
+        .imageWidth = cameraModule.width,
+        .imageHeight = cameraModule.height,
         .mountTiltDeg = static_cast<float>(CONFIG_CAMERA_MOUNT_TILT),
         .maxGroundDistance = static_cast<float>(CONFIG_CAMERA_MAX_DISTANCE)
     };
