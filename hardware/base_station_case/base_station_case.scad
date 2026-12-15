@@ -47,12 +47,12 @@ sma_z    = 8.5;             // centre above the PCB top (nut stays above the H6 
 sma_nut  = 9.2;             // nut across corners, only for the clearance check
 
 /* [Display window (lid)] */
-// window over the OLED, in the display's own frame (x = long side). The model
-// only knows the glass (26.7 x 19.3); the 0.96" panel's active area is about
-// 21.7 x 10.9, so the default leaves ~1.5-2 mm margin around it. Shift it
-// with display_offset if the active area is off-centre on your board.
-display_win     = [25, 15];
-display_offset  = [0, 0];
+// window over the OLED, placed in the lid's top view (USB-C side = left):
+// display_corner = distance of the window's bottom-left corner from the
+// outer left (-X) and bottom (-Y) edges of the case, display_win = its size
+// (x, y). Both are measured on the narrow side of the bevel (lid underside).
+display_corner  = [18, 18];
+display_win     = [33, 18];
 display_r       = 1;
 display_chamfer = 1.5;      // outward bevel at the top face for a wider viewing angle
 
@@ -141,8 +141,9 @@ module usb_cut(grow = 0, start = 1) {
 
 // window through the lid plate over the display, bevelled outward
 module display_window() {
-    translate([disp_pos[0], disp_pos[1], wall_h - 0.01]) rotate([0, 0, disp[5]])
-        translate(display_offset) hull() {
+    translate([-outer[0] / 2 + display_corner[0] + display_win[0] / 2,
+               -outer[1] / 2 + display_corner[1] + display_win[1] / 2, wall_h - 0.01])
+        hull() {
             linear_extrude(0.01) rrect(display_win, display_r);
             translate([0, 0, lid_t + 0.01]) linear_extrude(0.01)
                 offset(delta = display_chamfer) rrect(display_win, display_r);
