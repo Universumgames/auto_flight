@@ -6,6 +6,7 @@
 #include "LoRa_Communication.hpp"
 #ifdef FLIGHT_DEVICE_TYPE_PLANE
 #include "MotorComMaster.hpp"
+#include "Gyroscope.hpp"
 #include "Magnetometer.hpp"
 #endif
 #include <cmath>
@@ -29,7 +30,7 @@ void Flight_Communication::sendPosition() {
 void Flight_Communication::sendSensorUpdate() {
     float pressure = Barometer.getPressure();
 #ifdef FLIGHT_DEVICE_TYPE_PLANE
-    int heading = static_cast<int>(std::lround(Magnetometer.getHeading()));
+    int heading = static_cast<int>(std::lround(Magnetometer.getHeading(Gyroscope.getGroundAngle())));
     float altitude = BarometerClass::calculateAltitude(FlightStorage.getBasePressure(), pressure);
     int batteryPercent = FlightStorage.getPlaneBatteryPercentage();
 #else

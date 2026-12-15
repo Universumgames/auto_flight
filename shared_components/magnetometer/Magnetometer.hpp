@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <esp_err.h>
 
+#include "GyroscopeAngles.hpp"
+
 // The sensor driver is selected via Kconfig (Component config -> Magnetometer),
 // which defines exactly one of the CONFIG_MAGNETOMETER_DRIVER_* macros.
 #if defined(CONFIG_MAGNETOMETER_DRIVER_HMC5883L)
@@ -47,10 +49,13 @@ public:
     // marker value the sensor writes into an overflowing axis register
     bool isOverflow();
 
+    // Offset-corrected field in airframe axes: x nose, y left, z up.
+    // Returns the previous reading if the sensor can't be read
     MagnetometerData readData();
 
-    // Returns compass heading in degrees [0, 360), 0 = magnetic north
-    float getHeading();
+    // Returns the tilt-compensated compass heading in degrees [0, 360), 0 = magnetic north, 90 = east.
+    // angle: the current, unsmoothed roll/pitch
+    float getHeading(const GroundAngle& angle);
 
 private:
     // Driver specific parts, implemented once per CONFIG_MAGNETOMETER_DRIVER_*
@@ -76,6 +81,7 @@ private:
 #endif
     MagnetometerRawData lastRaw = {};
     bool haveLastRaw = false;
+    MagnetometerData lastData = {};
     uint16_t identicalReadingCount = 0;
     static constexpr uint16_t MAX_IDENTICAL_READINGS = 40; // ~2s at 20Hz poll rate
 };

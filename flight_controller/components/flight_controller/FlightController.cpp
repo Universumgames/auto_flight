@@ -107,12 +107,15 @@ void FlightControllerClass::flightTaskEntry(void* param) {
         auto groundPressure = FlightStorage.getBasePressure();
         auto currentAltitude = altitudeAverage.push(BarometerClass::calculateAltitude(groundPressure, pressure));
         auto planeAngle = Gyroscope.getGroundAngle();
+        // before smoothing, so that the attitude belongs to the same moment as the magnetometer reading
+        auto compassHeading = headingAverage.push(Magnetometer.getHeading(planeAngle));
         planeAngle.roll = rollAverage.push(planeAngle.roll);
         planeAngle.pitch = pitchAverage.push(planeAngle.pitch);
-        auto compassHeading = headingAverage.push(Magnetometer.getHeading());
 
         //ESP_LOGI("GNDANG", "roll: %f, pitch: %f, yaw deg: %f", planeAngle.roll, planeAngle.pitch, planeAngle.yaw);
         //ESP_LOGI("MAGN", "x: %.1f mG, y: %.1f mG, z: %.1f mG, heading: %.1f deg, ready: %d, overflow: %d", magnetHeading.x, magnetHeading.y, magnetHeading.z, compassHeading, Magnetometer.isAvailable(), Magnetometer.isOverflow());
+
+        ESP_LOGI("ATTITUDE", "roll: %.2f deg, pitch: %.2f deg, heading: %.2f deg", planeAngle.roll, planeAngle.pitch, compassHeading);
 
         updateConnectionStates();
 
@@ -358,10 +361,11 @@ std::optional<ScanResult> FlightControllerClass::checkArea(float height, Coordin
     }
     case CameraCommunication::ScanResultStatus::WAITING: {
         ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Camera is waiting, sending scan request");
+        const auto groundAngle = Gyroscope.getGroundAngle();
         CameraCommunication::ScanRequest request{
             .position = currentPosition,
-            .groundAngle = Gyroscope.getGroundAngle(),
-            .heading = Magnetometer.getHeading(),
+            .groundAngle = groundAngle,
+            .heading = Magnetometer.getHeading(groundAngle),
             .heightAboveGround = height
         };
         CameraComMaster.requestScan(request);

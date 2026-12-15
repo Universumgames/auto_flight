@@ -34,61 +34,34 @@
       <config projectName="flight_controller" targetName="bootloader-flash" />
       <config projectName="flight_controller" targetName="__idf_espressif__mpu6050" />
       <config projectName="flight_controller" targetName="encrypted-bootloader-flash" />
-      <config projectName="flight_controller" targetName="__idf_esp_driver_tsens" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_cam" />
       <config projectName="flight_controller" targetName="efuse_test_table" />
-      <config projectName="flight_controller" targetName="__idf_esp_stdio" />
       <config projectName="flight_controller" targetName="__idf_soc" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_dma" />
       <config projectName="flight_controller" targetName="__idf_esp_https_ota" />
       <config projectName="flight_controller" targetName="__idf_battery" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_sd" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_mspi" />
       <config projectName="flight_controller" targetName="__idf_flight_data" />
-      <config projectName="flight_controller" targetName="__idf_motor_com" />
       <config projectName="flight_controller" targetName="__idf_esp_blockdev_util" />
       <config projectName="flight_controller" targetName="RadioLib" />
-      <config projectName="flight_controller" targetName="__idf_driver" />
       <config projectName="flight_controller" targetName="__idf_esp_driver_rmt" />
       <config projectName="flight_controller" targetName="__ldgen_output_sections.ld" />
-      <config projectName="flight_controller" targetName="__idf_esp_driver_spi" />
       <config projectName="flight_controller" targetName="__idf_esp_timer" />
       <config projectName="flight_controller" targetName="config-report" />
-      <config projectName="flight_controller" targetName="__idf_pthread" />
-      <config projectName="flight_controller" targetName="__idf_esp-idf-lib__ads111x" />
-      <config projectName="flight_controller" targetName="__idf_esp_partition" />
-      <config projectName="flight_controller" targetName="mbedx509" />
-      <config projectName="flight_controller" targetName="__idf_log" />
-      <config projectName="flight_controller" targetName="__idf_lora_com" />
-      <config projectName="flight_controller" targetName="__idf_espressif__i2c_bus" />
-      <config projectName="flight_controller" targetName="__idf_esp_driver_gpio" />
       <config projectName="flight_controller" targetName="__idf_esp_http_client" />
       <config projectName="flight_controller" targetName="__idf_esp_driver_gptimer" />
-      <config projectName="flight_controller" targetName="__idf_bootloader_support" />
       <config projectName="flight_controller" targetName="__idf_console" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_lcd" />
       <config projectName="flight_controller" targetName="__idf_motor_com_master" />
-      <config projectName="flight_controller" targetName="__idf_esp_ringbuf" />
       <config projectName="flight_controller" targetName="__idf_esp_adc" />
-      <config projectName="flight_controller" targetName="__idf_math_helper" />
       <config projectName="flight_controller" targetName="__idf_esp_gdbstub" />
-      <config projectName="flight_controller" targetName="__idf_protocomm" />
-      <config projectName="flight_controller" targetName="__idf_esp-idf-lib__hmc5883l" />
       <config projectName="flight_controller" targetName="flight_controller_test" />
       <config projectName="flight_controller" targetName="dfu-list" />
       <config projectName="flight_controller" targetName="idf_component_minmea" />
       <config projectName="flight_controller" targetName="__idf_esp_driver_sdmmc" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_i2c" />
-      <config projectName="flight_controller" targetName="efuse_common_table" />
       <config projectName="flight_controller" targetName="__idf_espressif__bme280" />
-      <config projectName="flight_controller" targetName="sections_ld_in_preprocess" />
       <config projectName="flight_controller" targetName="__idf_esp_system" />
-      <config projectName="flight_controller" targetName="encrypted-flash" />
-      <config projectName="flight_controller" targetName="tfpsacrypto-apidoc" />
       <config projectName="flight_controller" targetName="__idf_esp_phy" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_i2s" />
-      <config projectName="flight_controller" targetName="everest" />
-      <config projectName="flight_controller" targetName="__idf_gyroscope" />
       <config projectName="flight_controller" targetName="__idf_hal" />
       <config projectName="flight_controller" targetName="app-flash" />
       <config projectName="flight_controller" targetName="_project_elf_src" />
@@ -96,49 +69,23 @@
       <config projectName="flight_controller" targetName="idf_component_lora_com" />
       <config projectName="flight_controller" targetName="__idf_wear_levelling" />
       <config projectName="flight_controller" targetName="size-components" />
-      <config projectName="flight_controller" targetName="__idf_freertos" />
       <config projectName="flight_controller" targetName="memory_ld_in_preprocess" />
       <config projectName="flight_controller" targetName="__idf_aircraft_math_physics" />
       <config projectName="flight_controller" targetName="__idf_magnetometer" />
-      <config projectName="flight_controller" targetName="pqcp" />
-      <config projectName="flight_controller" targetName="__idf_cmock" />
       <config projectName="flight_controller" targetName="idf_component_flight_controller" />
-      <config projectName="flight_controller" targetName="refresh-config" />
-      <config projectName="flight_controller" targetName="__idf_esp_driver_sd_intf" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_mcpwm" />
       <config projectName="flight_controller" targetName="__idf_lwip" />
       <config projectName="flight_controller" targetName="flight_com_ble_protocol" />
       <config projectName="flight_controller" targetName="__idf_esp_driver_ledc" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_touch_sens" />
-      <config projectName="flight_controller" targetName="__idf_cxx" />
       <config projectName="flight_controller" targetName="save-defconfig" />
-      <config projectName="flight_controller" targetName="idf_component_motor_com_master" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_pcnt" />
-      <config projectName="flight_controller" targetName="idf_component_aircraft_math_physics" />
       <config projectName="flight_controller" targetName="__idf_nvs_sec_provider" />
       <config projectName="flight_controller" targetName="__idf_esp_wifi" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_ana_conv" />
-      <config projectName="flight_controller" targetName="tfpsacrypto" />
       <config projectName="flight_controller" targetName="idf_component_flight_com" />
       <config projectName="flight_controller" targetName="__idf_espressif__gmf_core" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_uart" />
-      <config projectName="flight_controller" targetName="__idf_esp_hid" />
-      <config projectName="flight_controller" targetName="__idf_esp_driver_sdm" />
-      <config projectName="flight_controller" targetName="partition_table" />
       <config projectName="flight_controller" targetName="__idf_esp_mm" />
-      <config projectName="flight_controller" targetName="__idf_esp_app_format" />
-      <config projectName="flight_controller" targetName="__idf_esp_driver_twai" />
-      <config projectName="flight_controller" targetName="idf_component_homog2d" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_timg" />
       <config projectName="flight_controller" targetName="__idf_esp_driver_touch_sens" />
-      <config projectName="flight_controller" targetName="__idf_esp_driver_i2s" />
-      <config projectName="flight_controller" targetName="__idf_esp_bootloader_format" />
-      <config projectName="flight_controller" targetName="platform" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_gpspi" />
       <config projectName="flight_controller" targetName="mbedtls-apidoc" />
-      <config projectName="flight_controller" targetName="gen_project_binary" />
-      <config projectName="flight_controller" targetName="size-files" />
-      <config projectName="flight_controller" targetName="idf_component_camera_com_master" />
       <config projectName="flight_controller" targetName="__idf_minmea" />
       <config projectName="flight_controller" targetName="idf_component_flight_data" />
       <config projectName="flight_controller" targetName="__idf_esp-tls" />
@@ -148,97 +95,151 @@
       <config projectName="flight_controller" targetName="__idf_esp_driver_i2c" />
       <config projectName="flight_controller" targetName="dfu" />
       <config projectName="flight_controller" targetName="__idf_esp_http_server" />
-      <config projectName="flight_controller" targetName="__idf_nvs_flash" />
       <config projectName="flight_controller" targetName="efuse-common-table" />
-      <config projectName="flight_controller" targetName="partition_table-flash" />
       <config projectName="flight_controller" targetName="app" />
       <config projectName="flight_controller" targetName="encrypted-partition-table-flash" />
-      <config projectName="flight_controller" targetName="confserver" />
       <config projectName="flight_controller" targetName="show-efuse-table" />
       <config projectName="flight_controller" targetName="__idf_camera_com_master" />
       <config projectName="flight_controller" targetName="__idf_esp_psram" />
-      <config projectName="flight_controller" targetName="__idf_flight_com" />
       <config projectName="flight_controller" targetName="__idf_device_id" />
       <config projectName="flight_controller" targetName="flash" />
       <config projectName="flight_controller" targetName="encrypted-app-flash" />
       <config projectName="flight_controller" targetName="__idf_xtensa" />
-      <config projectName="flight_controller" targetName="extras" />
-      <config projectName="flight_controller" targetName="__idf_esp_driver_sdspi" />
-      <config projectName="flight_controller" targetName="__idf_spi_flash" />
-      <config projectName="flight_controller" targetName="idf_component_device_id" />
       <config projectName="flight_controller" targetName="__idf_rt" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_pmu" />
-      <config projectName="flight_controller" targetName="idf_component_math_helper" />
-      <config projectName="flight_controller" targetName="partition-table" />
       <config projectName="flight_controller" targetName="__idf_esp_rom" />
       <config projectName="flight_controller" targetName="__idf_lvgl__lvgl" />
       <config projectName="flight_controller" targetName="custom_bundle" />
       <config projectName="flight_controller" targetName="__idf_qmc5883p_eil" />
-      <config projectName="flight_controller" targetName="uf2" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_twai" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_wdt" />
-      <config projectName="flight_controller" targetName="__idf_fatfs" />
       <config projectName="flight_controller" targetName="mbedtls" />
       <config projectName="flight_controller" targetName="dfu-flash" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_security" />
-      <config projectName="flight_controller" targetName="merge-bin" />
       <config projectName="flight_controller" targetName="__idf_oled_display" />
-      <config projectName="flight_controller" targetName="__idf_tcp_transport" />
-      <config projectName="flight_controller" targetName="p256-m" />
-      <config projectName="flight_controller" targetName="__idf_duruofu__qmc5883p" />
       <config projectName="flight_controller" targetName="__idf_esp_libc" />
       <config projectName="flight_controller" targetName="__idf_efuse" />
       <config projectName="flight_controller" targetName="idf_component_cam_com" />
       <config projectName="flight_controller" targetName="__idf_esp_https_server" />
+      <config projectName="flight_controller" targetName="builtin" />
+      <config projectName="flight_controller" targetName="__idf_cam_com" />
+      <config projectName="flight_controller" targetName="__idf_i2c_manager" />
+      <config projectName="flight_controller" targetName="idf_component_glm" />
+      <config projectName="flight_controller" targetName="__idf_unity" />
+      <config projectName="flight_controller" targetName="__idf_esp_netif" />
+      <config projectName="flight_controller" targetName="size" />
+      <config projectName="flight_controller" targetName="bootloader" folderName="ExternalProjectTargets/bootloader" />
+      <config projectName="flight_controller" targetName="idf_component_gyroscope" />
+      <config projectName="flight_controller" targetName="__idf_esp_driver_dma" />
+      <config projectName="flight_controller" targetName="__idf_esp_coex" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_ledc" />
+      <config projectName="flight_controller" targetName="__idf_esp_driver_cam" />
+      <config projectName="flight_controller" targetName="idf_component_route_planner" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_usb" />
+      <config projectName="flight_controller" targetName="__idf_main" />
+      <config projectName="flight_controller" targetName="__idf_sdmmc" />
+      <config projectName="flight_controller" targetName="efuse_custom_table" />
+      <config projectName="flight_controller" targetName="__idf_vfs" />
+      <config projectName="flight_controller" targetName="__idf_flight_controller" />
+      <config projectName="flight_controller" targetName="__idf_esp_lcd" />
+      <config projectName="flight_controller" targetName="__idf_gps" />
+      <config projectName="flight_controller" targetName="__idf_esp_driver_tsens" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_cam" />
+      <config projectName="flight_controller" targetName="__idf_esp_stdio" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_dma" />
+      <config projectName="flight_controller" targetName="__idf_motor_com" />
+      <config projectName="flight_controller" targetName="__idf_driver" />
+      <config projectName="flight_controller" targetName="__idf_esp_driver_spi" />
+      <config projectName="flight_controller" targetName="__idf_pthread" />
+      <config projectName="flight_controller" targetName="__idf_esp-idf-lib__ads111x" />
+      <config projectName="flight_controller" targetName="__idf_esp_partition" />
+      <config projectName="flight_controller" targetName="mbedx509" />
+      <config projectName="flight_controller" targetName="__idf_log" />
+      <config projectName="flight_controller" targetName="__idf_lora_com" />
+      <config projectName="flight_controller" targetName="__idf_espressif__i2c_bus" />
+      <config projectName="flight_controller" targetName="__idf_esp_driver_gpio" />
+      <config projectName="flight_controller" targetName="__idf_bootloader_support" />
+      <config projectName="flight_controller" targetName="__idf_esp_ringbuf" />
+      <config projectName="flight_controller" targetName="__idf_math_helper" />
+      <config projectName="flight_controller" targetName="__idf_protocomm" />
+      <config projectName="flight_controller" targetName="__idf_esp-idf-lib__hmc5883l" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_i2c" />
+      <config projectName="flight_controller" targetName="efuse_common_table" />
+      <config projectName="flight_controller" targetName="sections_ld_in_preprocess" />
+      <config projectName="flight_controller" targetName="encrypted-flash" />
+      <config projectName="flight_controller" targetName="tfpsacrypto-apidoc" />
+      <config projectName="flight_controller" targetName="everest" />
+      <config projectName="flight_controller" targetName="__idf_gyroscope" />
+      <config projectName="flight_controller" targetName="__idf_freertos" />
+      <config projectName="flight_controller" targetName="pqcp" />
+      <config projectName="flight_controller" targetName="__idf_cmock" />
+      <config projectName="flight_controller" targetName="refresh-config" />
+      <config projectName="flight_controller" targetName="__idf_esp_driver_sd_intf" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_mcpwm" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_touch_sens" />
+      <config projectName="flight_controller" targetName="__idf_cxx" />
+      <config projectName="flight_controller" targetName="idf_component_motor_com_master" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_pcnt" />
+      <config projectName="flight_controller" targetName="idf_component_aircraft_math_physics" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_ana_conv" />
+      <config projectName="flight_controller" targetName="tfpsacrypto" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_uart" />
+      <config projectName="flight_controller" targetName="__idf_esp_hid" />
+      <config projectName="flight_controller" targetName="__idf_esp_driver_sdm" />
+      <config projectName="flight_controller" targetName="partition_table" />
+      <config projectName="flight_controller" targetName="__idf_esp_app_format" />
+      <config projectName="flight_controller" targetName="__idf_esp_driver_twai" />
+      <config projectName="flight_controller" targetName="idf_component_homog2d" />
+      <config projectName="flight_controller" targetName="__idf_esp_driver_i2s" />
+      <config projectName="flight_controller" targetName="__idf_esp_bootloader_format" />
+      <config projectName="flight_controller" targetName="platform" />
+      <config projectName="flight_controller" targetName="gen_project_binary" />
+      <config projectName="flight_controller" targetName="size-files" />
+      <config projectName="flight_controller" targetName="idf_component_camera_com_master" />
+      <config projectName="flight_controller" targetName="__idf_nvs_flash" />
+      <config projectName="flight_controller" targetName="partition_table-flash" />
+      <config projectName="flight_controller" targetName="confserver" />
+      <config projectName="flight_controller" targetName="__idf_flight_com" />
+      <config projectName="flight_controller" targetName="extras" />
+      <config projectName="flight_controller" targetName="__idf_esp_driver_sdspi" />
+      <config projectName="flight_controller" targetName="__idf_spi_flash" />
+      <config projectName="flight_controller" targetName="idf_component_device_id" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_pmu" />
+      <config projectName="flight_controller" targetName="idf_component_math_helper" />
+      <config projectName="flight_controller" targetName="partition-table" />
+      <config projectName="flight_controller" targetName="uf2" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_wdt" />
+      <config projectName="flight_controller" targetName="__idf_fatfs" />
+      <config projectName="flight_controller" targetName="__idf_esp_hal_security" />
+      <config projectName="flight_controller" targetName="merge-bin" />
+      <config projectName="flight_controller" targetName="__idf_tcp_transport" />
+      <config projectName="flight_controller" targetName="p256-m" />
+      <config projectName="flight_controller" targetName="__idf_duruofu__qmc5883p" />
       <config projectName="flight_controller" targetName="__idf_mbedtls" />
       <config projectName="flight_controller" targetName="__idf_esp_driver_mcpwm" />
-      <config projectName="flight_controller" targetName="builtin" />
       <config projectName="flight_controller" targetName="partition-table-flash" />
-      <config projectName="flight_controller" targetName="__idf_cam_com" />
       <config projectName="flight_controller" targetName="__idf_esp_local_ctrl" />
       <config projectName="flight_controller" targetName="__idf_spiffs" />
       <config projectName="flight_controller" targetName="utilities" />
       <config projectName="flight_controller" targetName="__idf_esp_security" />
       <config projectName="flight_controller" targetName="menuconfig" />
       <config projectName="flight_controller" targetName="__idf_route_planner" />
-      <config projectName="flight_controller" targetName="__idf_i2c_manager" />
-      <config projectName="flight_controller" targetName="idf_component_glm" />
-      <config projectName="flight_controller" targetName="__idf_unity" />
-      <config projectName="flight_controller" targetName="__idf_esp_netif" />
       <config projectName="flight_controller" targetName="__idf_perfmon" />
-      <config projectName="flight_controller" targetName="size" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_rmt" />
       <config projectName="flight_controller" targetName="__idf_esp_driver_usb_serial_jtag" />
-      <config projectName="flight_controller" targetName="idf_component_gyroscope" />
       <config projectName="flight_controller" targetName="show_efuse_table" />
       <config projectName="flight_controller" targetName="__idf_esp_eth" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_gpio" />
       <config projectName="flight_controller" targetName="app_check_size" />
-      <config projectName="flight_controller" targetName="__idf_esp_driver_dma" />
-      <config projectName="flight_controller" targetName="__idf_esp_coex" />
       <config projectName="flight_controller" targetName="__idf_esp_pm" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_ledc" />
-      <config projectName="flight_controller" targetName="__idf_esp_driver_cam" />
-      <config projectName="flight_controller" targetName="idf_component_route_planner" />
-      <config projectName="flight_controller" targetName="__idf_esp_hal_usb" />
       <config projectName="flight_controller" targetName="__idf_heap" />
-      <config projectName="flight_controller" targetName="__idf_main" />
       <config projectName="flight_controller" targetName="__idf_jgromes__radiolib" />
-      <config projectName="flight_controller" targetName="__idf_sdmmc" />
       <config projectName="flight_controller" targetName="__idf_esp_hw_support" />
       <config projectName="flight_controller" targetName="erase-flash" />
-      <config projectName="flight_controller" targetName="efuse_custom_table" />
       <config projectName="flight_controller" targetName="__idf_app_update" />
-      <config projectName="flight_controller" targetName="__idf_vfs" />
-      <config projectName="flight_controller" targetName="__idf_flight_controller" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_systimer" />
       <config projectName="flight_controller" targetName="__idf_esp-idf-lib__i2cdev" />
       <config projectName="flight_controller" targetName="__idf_esp_driver_uart" />
-      <config projectName="flight_controller" targetName="__idf_esp_lcd" />
       <config projectName="flight_controller" targetName="efuse-custom-table" />
       <config projectName="flight_controller" targetName="partition_table_bin" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_clock" />
-      <config projectName="flight_controller" targetName="__idf_gps" />
     </generated>
   </component>
   <component name="CMakeSettings">
@@ -247,11 +248,23 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="fix ci/cd">
+    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/.idea/runConfigurations/attitude_view.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/runConfigurations/mag_calibrate.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../README_de.md" beforeDir="false" afterPath="$PROJECT_DIR$/../README_de.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/flight_controller.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/flight_controller.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../hardware/circuits/plane_pcb/FIXES_TODO.md" beforeDir="false" afterPath="$PROJECT_DIR$/../hardware/circuits/plane_pcb/FIXES_TODO.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/gps/Kconfig" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/gps/Kconfig" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dependencies.lock" beforeDir="false" afterPath="$PROJECT_DIR$/dependencies.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/gyroscope/Gyroscope.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/gyroscope/Gyroscope.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/gyroscope/GyroscopeAngles.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/gyroscope/GyroscopeAngles.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/magnetometer/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/magnetometer/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/magnetometer/Magnetometer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/magnetometer/Magnetometer.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/magnetometer/Magnetometer.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/magnetometer/Magnetometer.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/magnetometer/idf_component.yml" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/magnetometer/idf_component.yml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -410,7 +423,10 @@
     <setting file="file://$PROJECT_DIR$/shared_components/magnetometer/Magnetometer.cpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/shared_components/magnetometer/Magnetometer.hpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../shared_components/duruofu__qmc5883p/qmc5883p.c" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/flight_com/packet_codec_test.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/flight_controller/FlightController.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/battery/Battery.hpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/gyroscope/Gyroscope.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/vision_controller/components/camera/Camera.cpp" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="McpProjectServerCommands">
     <commands />
@@ -418,23 +434,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0216580678786802" />
-      <entry key="MS500" value="1.6507251935855476" />
-      <entry key="S2" value="3.2678906309079605" />
-      <entry key="S5" value="4.156914781630558" />
-      <entry key="S10" value="4.547847540597588" />
-      <entry key="S30" value="4.841857674894995" />
-      <entry key="S60" value="4.919958728055122" />
-      <entry key="M2" value="4.959733866528932" />
-      <entry key="M5" value="4.994813437263666" />
-      <entry key="M10" value="5.354877401143721" />
-      <entry key="M15" value="6.159548402766117" />
-      <entry key="M30" value="8.7361882110795" />
-      <entry key="H1" value="11.696911654369206" />
-      <entry key="H2" value="13.985545440639347" />
-      <entry key="H4" value="16.583864073826888" />
-      <entry key="D1" value="99.93221886929271" />
-      <entry key="W1" value="1198.7389639690884" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0" />
+      <entry key="S60" value="1.0000000000000004" />
+      <entry key="M2" value="1.0000001496546485" />
+      <entry key="M5" value="1.0189468348127777" />
+      <entry key="M10" value="1.9600220367946535" />
+      <entry key="M15" value="4.602643693564538" />
+      <entry key="M30" value="14.996789478997144" />
+      <entry key="H1" value="29.44102549397868" />
+      <entry key="H2" value="42.08746220341622" />
+      <entry key="H4" value="51.59144526086646" />
+      <entry key="D1" value="140.0714712215241" />
+      <entry key="W1" value="1237.8781306220453" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -444,35 +460,35 @@
       <entry key="S10" value="0.0" />
       <entry key="S30" value="0.0" />
       <entry key="S60" value="0.0" />
-      <entry key="M2" value="1.7E-322" />
-      <entry key="M5" value="5.081683308910172E-129" />
-      <entry key="M10" value="1.5936959040150035E-64" />
-      <entry key="M15" value="5.026223184360165E-43" />
-      <entry key="M30" value="1.585252471300131E-21" />
-      <entry key="H1" value="8.917023014232093E-11" />
-      <entry key="H2" value="2.1751191609187706E-5" />
-      <entry key="H4" value="0.011787753752092815" />
-      <entry key="D1" value="8.73124222881129" />
-      <entry key="W1" value="223.17208169189263" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="1.8653901707775834E-132" />
+      <entry key="M10" value="3.0534196795224776E-66" />
+      <entry key="M15" value="3.598839387820695E-44" />
+      <entry key="M30" value="4.241883989004623E-22" />
+      <entry key="H1" value="4.6126453179560026E-11" />
+      <entry key="H2" value="1.5644012026877163E-5" />
+      <entry key="H4" value="0.009996859727770925" />
+      <entry key="D1" value="8.494701596621788" />
+      <entry key="W1" value="222.29816480677397" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.007153227235349" />
-      <entry key="MS500" value="1.6438101204241782" />
-      <entry key="S2" value="3.263705616959098" />
-      <entry key="S5" value="4.154681870930545" />
-      <entry key="S10" value="4.546606479405379" />
-      <entry key="S30" value="4.841412551380088" />
-      <entry key="S60" value="4.919731977486311" />
-      <entry key="M2" value="4.959619423563854" />
-      <entry key="M5" value="4.9947672555133025" />
-      <entry key="M10" value="5.354851930308401" />
-      <entry key="M15" value="6.159527862322606" />
-      <entry key="M30" value="8.736172237471767" />
-      <entry key="H1" value="11.69690038999694" />
-      <entry key="H2" value="13.98556029268203" />
-      <entry key="H4" value="16.595646548128872" />
-      <entry key="D1" value="108.66325479773845" />
-      <entry key="W1" value="1421.9101080966564" />
+      <entry key="MS100" value="0.6461764153187461" />
+      <entry key="MS500" value="0.9163686446753514" />
+      <entry key="S2" value="0.9784025031628331" />
+      <entry key="S5" value="0.9913043730981023" />
+      <entry key="S10" value="0.9956426934890359" />
+      <entry key="S30" value="0.9985454498058832" />
+      <entry key="S60" value="0.9992724602458952" />
+      <entry key="M2" value="0.9996363135806079" />
+      <entry key="M5" value="1.0188008399574657" />
+      <entry key="M10" value="1.9599379875291347" />
+      <entry key="M15" value="4.602567139743401" />
+      <entry key="M30" value="14.996711864375982" />
+      <entry key="H1" value="29.440960362405544" />
+      <entry key="H2" value="42.08743411674684" />
+      <entry key="H4" value="51.6014153565629" />
+      <entry key="D1" value="148.5659679241987" />
+      <entry key="W1" value="1460.1753609259833" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -522,49 +538,51 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;CMake Application.Monitor.executor&quot;: &quot;Run&quot;,
-    &quot;CMake Application.Upload &amp; Monitor.executor&quot;: &quot;Run&quot;,
-    &quot;CMake Application.flash.executor&quot;: &quot;Run&quot;,
-    &quot;CMake Application.monitor.executor&quot;: &quot;Run&quot;,
-    &quot;CidrDebugProfileConversion&quot;: &quot;true&quot;,
-    &quot;CidrDebugProfileConversion262&quot;: &quot;true&quot;,
-    &quot;Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners.executor&quot;: &quot;Run&quot;,
-    &quot;Google Test.Visualisation Tests.executor&quot;: &quot;Run&quot;,
-    &quot;Google Test.flight_controller.executor&quot;: &quot;Run&quot;,
-    &quot;Google Test.flight_controller_test.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python.Visualise Corners.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.RadMigrateCodeStyle&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.west.config.association.type.startup.service&quot;: &quot;true&quot;,
-    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
-    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
-    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
-    &quot;ctest.advertisement.all.test.configuration.is.created&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;cnn&quot;,
-    &quot;git.auto.fetch.suggestion.counter&quot;: &quot;1&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/shared_components/cam_com&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;CPPToolchains&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "CMake Application.Monitor.executor": "Run",
+    "CMake Application.Upload & Monitor.executor": "Run",
+    "CMake Application.flash.executor": "Run",
+    "CMake Application.monitor.executor": "Run",
+    "CidrDebugProfileConversion": "true",
+    "CidrDebugProfileConversion262": "true",
+    "Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners.executor": "Run",
+    "Google Test.Visualisation Tests.executor": "Run",
+    "Google Test.flight_controller.executor": "Run",
+    "Google Test.flight_controller_test.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python.Visualise Corners.executor": "Run",
+    "Python.attitude_view.executor": "Run",
+    "Python.mag_calibrate.executor": "Run",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.RadMigrateCodeStyle": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "RunOnceActivity.west.config.association.type.startup.service": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "copilot.chat.legacySessionMetadata.migrated": "true",
+    "ctest.advertisement.all.test.configuration.is.created": "true",
+    "git-widget-placeholder": "cnn",
+    "git.auto.fetch.suggestion.counter": "1",
+    "last_opened_file_path": "/Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/shared_components/cam_com",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
+    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/shared_components/cam_com" />
@@ -574,18 +592,14 @@
       <recent name="$PROJECT_DIR$/main" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/scripts" />
       <recent name="$PROJECT_DIR$/shared_components" />
       <recent name="$PROJECT_DIR$/shared_components/flight_data" />
       <recent name="$PROJECT_DIR$/shared_components/flight_com" />
       <recent name="$PROJECT_DIR$/components" />
     </key>
   </component>
-  <component name="RunManager" selected="CMake Application.Monitor">
-    <configuration default="true" type="CLionExternalRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
-      <method v="2">
-        <option name="CLION.EXTERNAL.BUILD" enabled="true" />
-      </method>
-    </configuration>
+  <component name="RunManager" selected="Python.attitude_view">
     <configuration name="MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test.CMake" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="flight_controller_test" CONFIG_NAME="Debug-Native-Tests" RUN_TARGET_PROJECT_NAME="flight_controller" RUN_TARGET_NAME="flight_controller_test" TEST_CLASS="MergeLineSegmentsTest" TEST_METHOD="unsupportedCornerOptionFallsBackToSharpCorners" TEST_MODE="SUITE_TEST">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
@@ -1312,6 +1326,11 @@
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
     </configuration>
+    <configuration default="true" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="app-flash" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="app-flash" CONFIG_NAME="Debug-ESP-IDF">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
@@ -1914,66 +1933,89 @@
       <item itemvalue="Google Test.Visualisation Tests" />
       <item itemvalue="Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners" />
       <item itemvalue="Python.Visualise Corners" />
+      <item itemvalue="Python.attitude_view" />
+      <item itemvalue="Python.mag_calibrate" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.mag_calibrate" />
+        <item itemvalue="Python.attitude_view" />
         <item itemvalue="Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners" />
       </list>
     </recent_temporary>
   </component>
-  <component name="SelectedDebugProfileService">{
-  &quot;profileIdByStamp&quot;: [
+  <component name="SelectedDebugProfileService"><![CDATA[{
+  "profileIdByStamp": [
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Upload &amp; Monitor&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-ESP-IDF&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "CMake Application.Upload & Monitor",
+        "cmake": "CMakeBuildProfile:Debug-ESP-IDF"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.flight_controller_test&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Google Test.flight_controller_test",
+        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Monitor&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-ESP-IDF&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Python.mag_calibrate"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.Visualisation Tests&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "CMake Application.Monitor",
+        "cmake": "CMakeBuildProfile:Debug-ESP-IDF"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.Visualise Corners&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Google Test.Visualisation Tests",
+        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Python.Visualise Corners"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Upload &amp; Monitor&quot;,
-        &quot;cmake&quot;: null
+      "first": {
+        "##RUN_CONFIGURATION##": "Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners",
+        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+    },
+    {
+      "first": {
+        "##RUN_CONFIGURATION##": "CMake Application.Upload & Monitor",
+        "cmake": null
+      },
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+    },
+    {
+      "first": {
+        "##RUN_CONFIGURATION##": "CMake Application.Monitor",
+        "cmake": null
+      },
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+    },
+    {
+      "first": {
+        "##RUN_CONFIGURATION##": "Python.attitude_view"
+      },
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     }
   ],
-  &quot;modificationCount&quot;: 67
-}</component>
+  "modificationCount": 74
+}]]></component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
       <changelist id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="" />
@@ -2154,10 +2196,6 @@
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/spiffs/spiffs" />
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/unity/unity" />
     </ignored-roots>
-    <MESSAGE value="update path generation to allow corner settings" />
-    <MESSAGE value="update path generation to allow for vertical lines" />
-    <MESSAGE value="fix four corner point for vertical lines" />
-    <MESSAGE value="split ground angles into separate file to allow native builds" />
     <MESSAGE value="add route planner unit tests and visual control" />
     <MESSAGE value="update gitignore and workspace" />
     <MESSAGE value="update beyier curves to account for proper overshoot of control points" />
@@ -2179,7 +2217,11 @@
     <MESSAGE value="add lora32 v4 footprint (forward and backwards compatible with v3.2)" />
     <MESSAGE value="add dependency scanning" />
     <MESSAGE value="fix ci/cd" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix ci/cd" />
+    <MESSAGE value="fix resistor values for voltage dividers" />
+    <MESSAGE value="add support for more camera types and fix image size" />
+    <MESSAGE value="fix base station case lid" />
+    <MESSAGE value="fix minor issues" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix minor issues" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

@@ -16,4 +16,11 @@ menu "Magnetometer"
             bool "QMC5883P (qmc5883p_eil)"
     endchoice
 
+    config MAGNETOMETER_LOG_RAW
+        bool "Log raw magnetometer readings"
+        default n
+        help
+            Logs every reading in sensor axes. Needed to measure the hard iron
+            offset with scripts/mag_calibrate.py, leave it off otherwise.
+
 endmenu

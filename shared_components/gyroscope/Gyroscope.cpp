@@ -17,6 +17,15 @@ GyroscopeClass& Gyroscope = GyroscopeClass::getInstance();
         return; \
     }
 
+// Rotates a raw sensor vector into the airframe frame every consumer uses: x nose, y left, z up.
+// The board is mounted chip-side up, rotated 90 deg: sensor X points to the left wing, sensor Y to the tail.
+// Determined by tilting the airframe, so it has to be redone when the board is mounted differently.
+static void sensorToAirframe(float& x, float& y, float&) {
+    const float sensorX = x;
+    x = -y;
+    y = sensorX;
+}
+
 GyroscopeClass* GyroscopeClass::getInstancePtr() {
     if (!gyroscopeInstance) {
         gyroscopeInstance = new GyroscopeClass();
@@ -67,9 +76,7 @@ mpu6050_acce_value_t GyroscopeClass::getAccImmediate() {
     err = mpu6050_get_acce(gyroscopeHandle, &acce);
     I2C_ERROR_LOG("Gyroscope", "immediate accelerometer read failed", err);
 
-    // matches the Y/Z flip applied in gyroReadTask
-    acce.acce_y *= -1;
-    acce.acce_z *= -1;
+    sensorToAirframe(acce.acce_x, acce.acce_y, acce.acce_z);
     return acce;
 }
 
@@ -83,7 +90,7 @@ GyroscopeClass::GroundAngle GyroscopeClass::getGroundAngle() {
     const float y = acc.acce_y - accYBiasG;
     const float z = acc.acce_z - accZBiasG;
     auto rollRad = std::atan2(y, z);
-    auto pitchRad = std::atan2(-x, std::sqrt(y * y + z * z));
+    auto pitchRad = std::atan2(x, std::sqrt(y * y + z * z));
     return {
         static_cast<float>(rollRad * (180.0f / M_PI)),
         static_cast<float>(pitchRad * (180.0f / M_PI))
@@ -101,14 +108,10 @@ void GyroscopeClass::gyroReadTask() {
         mpu6050_get_gyro(gyroscopeHandle, &gyroBuffer[ringBufferIndex]);
         mpu6050_get_acce(gyroscopeHandle, &accBuffer[ringBufferIndex]);
 
-        // The MPU6050 is mounted chip-side down with its X axis still aligned
-        // to the nose, i.e. rotated 180 deg about X relative to the sensor's
-        // datasheet (chip-up) frame. That rotation leaves X unchanged and
-        // flips the sign of Y and Z, so correct it here once for every consumer.
-        gyroBuffer[ringBufferIndex].gyro_y *= -1;
-        gyroBuffer[ringBufferIndex].gyro_z *= -1;
-        accBuffer[ringBufferIndex].acce_y *= -1;
-        accBuffer[ringBufferIndex].acce_z *= -1;
+        auto& gyro = gyroBuffer[ringBufferIndex];
+        auto& acce = accBuffer[ringBufferIndex];
+        sensorToAirframe(gyro.gyro_x, gyro.gyro_y, gyro.gyro_z);
+        sensorToAirframe(acce.acce_x, acce.acce_y, acce.acce_z);
 
         int64_t now = esp_timer_get_time();
         float dt = (now - lastTime) / 1000000.0f;
@@ -137,7 +140,8 @@ void GyroscopeClass::measureGyroBias() {
     for (int i = 0; i < measurements; i++) {
         mpu6050_gyro_value_t gyro;
         mpu6050_get_gyro(gyroscopeHandle, &gyro);
-        biasZ += -gyro.gyro_z; // matches the Y/Z flip applied in gyroReadTask
+        sensorToAirframe(gyro.gyro_x, gyro.gyro_y, gyro.gyro_z);
+        biasZ += gyro.gyro_z;
         vTaskDelay(pdMS_TO_TICKS(5));
     }
 
@@ -158,9 +162,7 @@ void GyroscopeClass::calibrateLevelOffset() {
     for (int i = 0; i < measurements; i++) {
         mpu6050_acce_value_t acce;
         mpu6050_get_acce(gyroscopeHandle, &acce);
-        // matches the Y/Z flip applied in gyroReadTask
-        acce.acce_y *= -1;
-        acce.acce_z *= -1;
+        sensorToAirframe(acce.acce_x, acce.acce_y, acce.acce_z);
 
         xSum += acce.acce_x;
         ySum += acce.acce_y;
@@ -179,7 +181,16 @@ void GyroscopeClass::calibrateLevelOffset() {
     // that much zero-g error - so reject and skip calibration rather than baking in a
     // one-off tilt as the new "zero".
     const float impliedRollDeg = std::atan2(measuredYBias, 1.0f) * (180.0f / M_PI);
-    const float impliedPitchDeg = std::atan2(-measuredXBias, 1.0f) * (180.0f / M_PI);
+    const float impliedPitchDeg = std::atan2(measuredXBias, 1.0f) * (180.0f / M_PI);
+
+    // A Z reading far from +1g means the axis mapping is wrong (an upside down mapping gives a bias of -2g), which
+    // would otherwise be calibrated away and only show up as too small angles
+    constexpr float MAX_PLAUSIBLE_Z_BIAS_G = 0.5f;
+    if (std::fabs(measuredZBias) > MAX_PLAUSIBLE_Z_BIAS_G) {
+        ESP_LOGE("Gyroscope", "Z axis reads %.2fg instead of +1g - board mounted differently than "
+                 "sensorToAirframe() expects, or airframe not level; skipping calibration", measuredZBias + 1.0f);
+        return;
+    }
 
     constexpr float MAX_PLAUSIBLE_BIAS_DEG = 45.0f;
     if (std::fabs(impliedRollDeg) > MAX_PLAUSIBLE_BIAS_DEG || std::fabs(impliedPitchDeg) > MAX_PLAUSIBLE_BIAS_DEG) {

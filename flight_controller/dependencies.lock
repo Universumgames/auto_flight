@@ -179,6 +179,8 @@ dependencies:
     dependencies:
     - name: idf
       version: '>=4.1.0'
+    - name: gyroscope
+      path: ../gyroscope
     source:
       path: ../shared_components/magnetometer
       type: local
@@ -221,6 +223,6 @@ direct_dependencies:
 - magnetometer
 - motor_com_master
 - waveshare/esp_oled_ssd1315
-manifest_hash: c80d28ea851a6e9dd7e447301b6bd7250536c1321c2a1b49971c9ee3e51c487e
+manifest_hash: 250e891764dedb4f5287544eae5bc189570e4db7807f18616714596250aee5cf
 target: esp32s3
 version: 3.0.0

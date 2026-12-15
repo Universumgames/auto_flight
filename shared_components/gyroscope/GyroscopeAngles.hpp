@@ -5,6 +5,7 @@
 
 // roll/pitch in degrees, with the boot-time level-calibration bias
 // already removed - 0 means "level as calibrated", not "raw IMU zero".
+// roll: right wing down is positive, pitch: nose up is positive.
 struct GroundAngle {
     float roll, pitch;
 };

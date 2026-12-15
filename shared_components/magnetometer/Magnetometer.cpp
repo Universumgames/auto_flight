@@ -1,12 +1,17 @@
 #include "Magnetometer.hpp"
 
+#include "CompassHeading.hpp"
 #include "esp_log.h"
 #include "i2c_manager.hpp"
-#include <cmath>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
 static const char* TAG_MAGNETOMETER = "Magnetometer";
+
+// Constant field of magnetized parts on the airframe (hard iron) in mG, in sensor axes as logged by readData().
+// Measure with scripts/mag_calibrate.py (needs CONFIG_MAGNETOMETER_LOG_RAW), again whenever the sensor or anything magnetic near it is moved.
+// Measured 2026-12-15 with the sensor in its mount and the battery connected, motor off.
+static constexpr MagnetometerData HARD_IRON_OFFSET = {318.0f, 28.0f, -5.0f};
 
 static MagnetometerClass* magnetometerInstance = nullptr;
 
@@ -59,13 +64,22 @@ MagnetometerData MagnetometerClass::readData() {
 
     checkForStaleData(raw, err == ESP_OK);
 
-    // Board is mounted chip-side down with X still aligned to the nose (180 deg
-    // rotation about X relative to the sensor's native frame), same as the
-    // MPU6050 on this combo board - flip Y and Z to match, see Gyroscope.cpp.
-    data.y *= -1;
-    data.z *= -1;
+    // A failed read leaves zeros, which would turn into an arbitrary heading, so keep the previous reading
+    if (err != ESP_OK) return lastData;
 
-    return data;
+#ifdef CONFIG_MAGNETOMETER_LOG_RAW
+    // Parsed by scripts/mag_calibrate.py
+    ESP_LOGI(TAG_MAGNETOMETER, "sensor axes: x: %.1f mG, y: %.1f mG, z: %.1f mG", data.x, data.y, data.z);
+#endif
+
+    // The board is mounted chip-side down with X pointing to the tail, so sensor Y points to the left wing and
+    // sensor Z down. Convert to the same airframe axes as Gyroscope.cpp: x nose, y left, z up.
+    lastData = {
+        -(data.x - HARD_IRON_OFFSET.x),
+        data.y - HARD_IRON_OFFSET.y,
+        -(data.z - HARD_IRON_OFFSET.z)
+    };
+    return lastData;
 }
 
 void MagnetometerClass::checkForStaleData(const MagnetometerRawData& raw, bool readOk) {
@@ -94,11 +108,9 @@ void MagnetometerClass::checkForStaleData(const MagnetometerRawData& raw, bool r
     }
 }
 
-float MagnetometerClass::getHeading() {
-    auto data = readData();
-    float heading = atan2f(data.y, data.x) * (180.0f / M_PI);
-    if (heading < 0.0f) heading += 360.0f;
-    return heading;
+float MagnetometerClass::getHeading(const GroundAngle& angle) {
+    const auto data = readData();
+    return compassHeading(data.x, data.y, data.z, angle);
 }
 
 #if defined(CONFIG_MAGNETOMETER_DRIVER_HMC5883L)
