@@ -9,6 +9,12 @@ dependencies:
       path: ../shared_components/barometer
       type: local
     version: '*'
+  camera_com_master:
+    dependencies: []
+    source:
+      path: components/camera_com_master
+      type: local
+    version: '*'
   device_id:
     dependencies:
     - name: idf
@@ -24,23 +30,12 @@ dependencies:
       type: local
     version: 1.1.14
   esp-idf-lib/esp_idf_lib_helpers:
-    component_hash: 689853bb8993434f9556af0f2816e808bf77b5d22100144b21f3519993daf237
+    component_hash: 2b46288d7500846fe9f5ca7bfa2597067de9e38d94fb0d6ff834639ab02734ba
     dependencies: []
     source:
       registry_url: https://components.espressif.com/
       type: service
-    targets:
-    - esp32
-    - esp32c2
-    - esp32c3
-    - esp32c5
-    - esp32c6
-    - esp32c61
-    - esp32h2
-    - esp32p4
-    - esp32s2
-    - esp32s3
-    version: 1.4.0
+    version: 1.4.2
   esp-idf-lib/i2cdev:
     component_hash: 9e22a91420695242ceac2c00788820ae45826224d38ef003a1a894367c55ede4
     dependencies:
@@ -128,6 +123,12 @@ dependencies:
       path: ../shared_components/flight_data
       type: local
     version: '*'
+  glm:
+    dependencies: []
+    source:
+      path: ../shared_components/glm
+      type: local
+    version: 1.0.3
   gps:
     dependencies:
     - name: idf
@@ -150,7 +151,7 @@ dependencies:
   idf:
     source:
       type: idf
-    version: 6.1.0
+    version: 6.1.1
   jgromes/radiolib:
     dependencies: []
     source:
@@ -178,6 +179,8 @@ dependencies:
     dependencies:
     - name: idf
       version: '>=4.1.0'
+    - name: gyroscope
+      path: ../gyroscope
     source:
       path: ../shared_components/magnetometer
       type: local
@@ -200,6 +203,7 @@ dependencies:
     version: 2.0.0
 direct_dependencies:
 - barometer
+- camera_com_master
 - device_id
 - esp-idf-lib/ads111x
 - esp-idf-lib/esp_idf_lib_helpers
@@ -209,6 +213,7 @@ direct_dependencies:
 - espressif/i2c_bus
 - espressif/mpu6050
 - flight_data
+- glm
 - gps
 - gyroscope
 - idf
@@ -218,6 +223,6 @@ direct_dependencies:
 - magnetometer
 - motor_com_master
 - waveshare/esp_oled_ssd1315
-manifest_hash: d291011d417edd552e7a4bb4bf31f144c837f83e40ea7749ab6152197d4dfca5
+manifest_hash: 250e891764dedb4f5287544eae5bc189570e4db7807f18616714596250aee5cf
 target: esp32s3
 version: 3.0.0

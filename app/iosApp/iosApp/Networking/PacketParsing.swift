@@ -34,11 +34,11 @@ enum PacketParsing {
         _ packet: wire.PositionUpdate
     ) {
         if packet.sourceId == SharedLogic.BASE_ID {
-            AppState.shared.basePosition = packet.position
+            AppState.shared.basePosition = packet.position.validOrNull()
             AppState.shared.basePositionUpdateTime = packet.timestamp
         } else {
             let plane = self.plane(AppState.shared, id: packet.sourceId)
-            plane.position = packet.position
+            plane.position = packet.position.validOrNull()
             plane.positionUpdateTime = packet.timestamp
         }
     }
@@ -56,6 +56,7 @@ enum PacketParsing {
             plane.gpsConnection = packet.gps
             plane.barometerConnection = packet.barometer
             plane.motorComConnection = packet.motorControl
+            plane.cameraComConnection = packet.camera
             plane.magnetometerConnection = packet.magnetometer
             plane.accelerometerConnection = packet.accelerometer
             plane.batteryConnection = packet.battery
@@ -77,7 +78,7 @@ enum PacketParsing {
         } else {
             let plane = self.plane(current, id: packet.sourceId)
             plane.pressure = Double(packet.pressure)
-            // plane.calculatedAltitude = Double(packet.altitude)
+            plane.calculatedAltitude = Double(packet.altitude)
             plane.heading = Double(packet.heading)
             plane.batteryPercentage = Int(packet.batteryPercent)
         }
@@ -115,6 +116,28 @@ enum PacketParsing {
             return
         }
         let plane = self.plane(current, id: packet.sourceId)
-        plane.nextRouteWaypoint = packet.nextWaypoint
+        plane.nextRouteWaypoint = toCoordinate(packet.nextWaypoint)
+    }
+    
+    static func applyCNNMetadataPacket(
+        _ current: AppState,
+        _ packet: wire.CNNClassifierMetadata
+    ){
+        if packet.sourceId == SharedLogic.BASE_ID {
+            return
+        }
+        let plane = self.plane(current, id: packet.sourceId)
+        plane.cnnClassifierInfo = packet
+    }
+    
+    static func applyBasicCNNMetadataPacket(
+        _ current: AppState,
+        _ packet: wire.BasicCNNClassifierMetadata
+    ){
+        if packet.sourceId == SharedLogic.BASE_ID {
+            return
+        }
+        let plane = self.plane(current, id: packet.sourceId)
+        Log.state.fault("NOT IMPLEMENTED: apply basic CNN metadata packet for plane \(packet.sourceId, privacy: .public)")
     }
 }

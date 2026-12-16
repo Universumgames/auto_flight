@@ -91,9 +91,11 @@ TEST(PacketCodecTest, plannedRouteRoundTrips) {
 }
 
 TEST(PacketCodecTest, componentStatusRoundTrips) {
+    // gps, barometer, motorControl, camera, magnetometer, accelerometer, battery
     const ComponentStatus original(555, ConnectionState::CONNECTED, ConnectionState::CONNECTING,
                                    ConnectionState::CONNECTED, ConnectionState::CONNECTING,
-                                   ConnectionState::CONNECTED, ConnectionState::CONNECTED, true, FlightState::FLYING);
+                                   ConnectionState::CONNECTING, ConnectionState::CONNECTED,
+                                   ConnectionState::CONNECTING, true, FlightState::FLYING);
     const auto decoded = roundTrip(original);
     ASSERT_NE(decoded, nullptr);
     const auto* status = dynamic_cast<ComponentStatus*>(decoded.get());
@@ -101,8 +103,10 @@ TEST(PacketCodecTest, componentStatusRoundTrips) {
     EXPECT_EQ(status->gps, ConnectionState::CONNECTED);
     EXPECT_EQ(status->barometer, ConnectionState::CONNECTING);
     EXPECT_EQ(status->motorControl, ConnectionState::CONNECTED);
+    EXPECT_EQ(status->camera, ConnectionState::CONNECTING);
     EXPECT_EQ(status->magnetometer, ConnectionState::CONNECTING);
     EXPECT_EQ(status->accelerometer, ConnectionState::CONNECTED);
+    EXPECT_EQ(status->battery, ConnectionState::CONNECTING);
     EXPECT_TRUE(status->manualOverride);
     EXPECT_EQ(status->flightState, FlightState::FLYING);
 }

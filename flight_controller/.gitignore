@@ -79,3 +79,4 @@ Desktop.ini
 
 # CLion
 cmake-build-*/
+/route_planner_paths.json

@@ -22,10 +22,11 @@ public:
     /// other getters if the sense board may not be connected.
     [[nodiscard]] bool isAvailable() const;
 
-    // The 4S pack is sensed through its balance leads: AIN0 taps B- to cell1+,
-    // AIN1 taps to cell2+, AIN2 to cell3+, AIN3 to cell4+/pack+. Each channel
+    // The 3S pack is sensed through its balance leads: AIN2 reads B- to cell1+,
+    // AIN1 to cell2+ and AIN0 to cell3+/pack+ (AIN3 is unused). Each channel
     // therefore reads the *cumulative* voltage from pack negative, so the
-    // per-cell voltage is the difference between successive channels.
+    // per-cell voltage is the difference between successive taps.
+    // See channelMux in Battery.cpp.
     /// Voltage of each individual cell in millivolts, index 0 = cell nearest B-.
     std::array<int, MAX_BATTERY_CELL_COUNT> getCellVoltagesMillivolts();
 
@@ -53,9 +54,14 @@ private:
     static constexpr uint32_t emptyVoltageMillivolts = 3500;
     static constexpr uint32_t fullVoltageMillivolts = 4200;
 
-    // Each AINx-to-GND channel goes through a 47k (top) / 10k (bottom) divider,
-    // so V_adc = V_tap * 10k / (47k + 10k); un-scale by (47k + 10k) / 10k.
-    static constexpr float voltageDividerRatio = (47.0f + 10.0f) / 10.0f;
+    // Each AINx-to-GND channel goes through a 220k (top) / 47k (bottom) divider
+    // (board Rev1.6_1; earlier boards used 47k / 10k = 5.7),
+    // so V_adc = V_tap * 47k / (220k + 47k); un-scale by (220k + 47k) / 47k.
+    static constexpr float voltageDividerRatio = (220.0f + 47.0f) / 47.0f;
+
+    // Full 3S pack (12.6V) gives 12.6V / 5.68 = 2.22V at the ADC, so +-4.096V
+    // is the smallest range that doesn't clip (+-2.048V would).
+    static constexpr ads111x_gain_t adcGain = ADS111X_GAIN_4V096;
 
     // Conversions can take a few ms; bound the busy-poll so a stuck/disconnected
     // ADC can't hang whoever is reading the battery state.

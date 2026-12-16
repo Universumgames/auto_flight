@@ -3,15 +3,18 @@
 package de.universegame.auto_flight.app
 
 import de.universegame.auto_flight.app.wire.ComponentStatus
+import de.universegame.auto_flight.app.wire.CoveredQuadrilateral
 import de.universegame.auto_flight.app.wire.DataRequestPacket
 import de.universegame.auto_flight.app.wire.FlightPacket
 import de.universegame.auto_flight.app.wire.FrontendPacket
 import de.universegame.auto_flight.app.wire.FrontendPackets
+import de.universegame.auto_flight.app.wire.LaneAlignment
 import de.universegame.auto_flight.app.wire.PacketType
 import de.universegame.auto_flight.app.wire.PlannedAreaPacket
 import de.universegame.auto_flight.app.wire.PlannedRoutePacket
 import de.universegame.auto_flight.app.wire.PositionUpdate
 import de.universegame.auto_flight.app.wire.RouteAlgorithm
+import de.universegame.auto_flight.app.wire.RouteCornerOption
 import de.universegame.auto_flight.app.wire.RouteMetaData
 import de.universegame.auto_flight.app.wire.RouteSettings
 import de.universegame.auto_flight.app.wire.RouteType
@@ -114,7 +117,7 @@ class PacketParserTest {
 
     @Test
     fun appliesAreaRouteAndFlightData() {
-        val settings = RouteSettings(RouteAlgorithm.BOUSTROPHEDON, 30)
+        val settings = RouteSettings(RouteAlgorithm.BOUSTROPHEDON, 30, RouteCornerOption.NONE, LaneAlignment.HORIZONTAL)
         val area = listOf(Coordinate(51.1, 6.1), Coordinate(51.2, 6.2), Coordinate(51.3, 6.1))
         val route = listOf(Coordinate(51.1, 6.1), Coordinate(51.2, 6.2))
 
@@ -127,7 +130,7 @@ class PacketParserTest {
             state,
         )
         parse(
-            FlightPacket(id = planeId, state = FlightState.FLYING, nextWaypointIndex = 1uL, nextWaypoint = route[1], targetAltitude = 80f),
+            FlightPacket(id = planeId, state = FlightState.FLYING, nextWaypointIndex = 1uL, nextWaypoint = route[1], targetAltitude = 80f, lastCheckedArea = CoveredQuadrilateral(area)),
             state,
         )
 

@@ -189,7 +189,7 @@ void LoRa_CommunicationClass::begin() {
         BaseType_t created = xTaskCreate(
             &LoRa_CommunicationClass::callbackWorkerEntry,
             "lora_callback_worker",
-            4096,
+            CONFIG_LORA_CALLBACK_TASK_STACK_SIZE,
             this,
             tskIDLE_PRIORITY + 1,
             &callbackWorkerHandle

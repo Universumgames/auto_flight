@@ -8,7 +8,7 @@ config GPS_PIN_RX
 
 config GPS_PIN_TX
     int "GPS TX pin"
-    default 6
+    default 38
     help
       Set the GPIO pin number for the GPS TX (transmit) line. This is the pin that will send data to the GPS module.
 

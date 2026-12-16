@@ -11,6 +11,12 @@ plugins {
 // shared_components/flight_com (same generator CMake uses for the C++ header and Xcode for the Swift file).
 // Hooked into commonMain below via srcDir(task), so every Kotlin compilation depends on it.
 val flightComDir = layout.projectDirectory.dir("../../shared_components/flight_com")
+// The Gradle daemon (and CI runners / Xcode build phases) may not inherit the login shell's PATH,
+// so a bare "python3" isn't always found. $PYTHON3 overrides; otherwise try the usual install locations.
+val python3: String = System.getenv("PYTHON3")
+    ?: listOf("/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3")
+        .firstOrNull { file(it).canExecute() }
+    ?: "python3"
 val generatedBleProtocolDir = layout.buildDirectory.dir("generated/bleProtocol/kotlin")
 val generateBleProtocol = tasks.register<Exec>("generateBleProtocol") {
     group = "build"
@@ -26,7 +32,7 @@ val generateBleProtocol = tasks.register<Exec>("generateBleProtocol") {
     val outFile = outDir.resolve("de/universegame/auto_flight/app/wire/BleProtocol.generated.kt")
     doFirst { outDir.deleteRecursively() } // drop stale output, e.g. after a package move
     commandLine(
-        "python3", script.asFile.absolutePath,
+        python3, script.asFile.absolutePath,
         "--schema", schema.asFile.absolutePath,
         "--out-kotlin", outFile.absolutePath,
     )
@@ -48,7 +54,7 @@ val generatePackets = tasks.register<Exec>("generatePackets") {
     val outDir = generatedPacketsDir.get().asFile
     doFirst { outDir.deleteRecursively() } // drop stale output, e.g. after a package move
     commandLine(
-        "python3", script.asFile.absolutePath,
+        python3, script.asFile.absolutePath,
         "--schema", schema.asFile.absolutePath,
         "--out-kotlin", outDir.resolve("de/universegame/auto_flight/app/wire").absolutePath,
     )
@@ -141,10 +147,11 @@ kotlin {
             // Not used by any of our own code - present solely because Swift Export's
             // generated `KotlinCoroutineSupport` shim unconditionally references
             // kotlinx-coroutines-core and fails to build without it on the classpath.
-            // 1.9.0 is the newest version verified to export cleanly by itself; do not
-            // bump without re-running `xcodebuild` against app/iosApp to confirm it still
-            // works (see the comment above).
-            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+            // Older Kotlin versions only exported cleanly with coroutines 1.9.0; since Kotlin
+            // 2.4.21 the catalog version (1.11.0, also 1.10.2) is verified via `xcodebuild`
+            // (simulator + device). Re-run `xcodebuild` against app/iosApp after bumping
+            // Kotlin or coroutines to confirm it still works (see the comment above).
+            implementation(libs.kotlinx.coroutines.core)
         }
     }
 }

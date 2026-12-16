@@ -5,6 +5,13 @@
 using namespace h2d;
 
 namespace GeometryHelper{
+    /**
+     * Get the intersection points of the shape with the line defined by p1 and p2. If there are multiple intersections, the most outer points are returned.
+     * @param shape The shape to check for intersection, defined as a list of coordinates (longitude, latitude) that form a closed polygon
+     * @param p1 The first point of the line
+     * @param p2 The second point of the line
+     * @return A pair of coordinates representing the intersection points. If there are no intersections, both coordinates will be (NAN, NAN)
+     */
     std::pair<Coordinate, Coordinate> getShapeIntersection(const std::vector<Coordinate>& shape, const Coordinate& p1, const Coordinate& p2);
 
     /**

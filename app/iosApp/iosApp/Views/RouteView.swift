@@ -11,10 +11,18 @@ struct RouteView: View {
     @State private var plannedRoute: [Coordinate] = []
     @State private var hash: UInt64 = 0
     @State private var pollTask: Task<Void, Never>?
+    @State private var routeSettings: SwiftRouteSettings = .standard
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack{
+                Button(String(localized: "area.btn.back"), role: .cancel) {
+                    withAnimation{
+                        appState
+                            .planes[planeId]?.wizardStep = [.AREA_SELECTION]
+                    }
+                }
+                .buttonStyle(.borderedProminent)
                 WizardProgressBar(wizardStep: .ROUTE_APPROVAL)
                 Spacer()
                 Button(String(localized: "area.btn.nextStep")) {
@@ -25,6 +33,18 @@ struct RouteView: View {
                 .buttonStyle(.borderedProminent)
             }
             .padding(.horizontal)
+            
+            VStack(alignment: .leading, spacing: 12) {
+                CollapsableRouteSettingsView(
+                    routeSettings: .constant(routeSettings),
+                    readOnly: true
+                )
+            }
+            .padding()
+            .background(Color(.secondarySystemBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .padding(.horizontal)
+            
             ZStack {
                 RouteMapView(
                     plannedRoute: plannedRoute,
@@ -64,10 +84,11 @@ struct RouteView: View {
         pollTask = Task {
             var tries = 0
             while !Task.isCancelled && plannedRoute.isEmpty && tries < 50 {
-                let route = await connectionManager.queryRoute(planeId)
+                let route = await connectionManager.cache.readRoute(planeId)
                 if let route, !route.route.isEmpty {
                     plannedRoute = route.route
                     hash = route.routeHash
+                    routeSettings = SwiftRouteSettings(settings: route.settings)
                     return
                 }
                 tries += 1

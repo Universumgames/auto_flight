@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/fire_detection_esp.iml" filepath="$PROJECT_DIR$/.idea/fire_detection_esp.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/lvglgdb.iml" filepath="$PROJECT_DIR$/.idea/lvglgdb.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/vision_controller.iml" filepath="$PROJECT_DIR$/.idea/vision_controller.iml" />
+    </modules>
+  </component>
+</project>

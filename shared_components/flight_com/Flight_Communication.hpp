@@ -25,7 +25,9 @@ public:
                                size_t nextWaypointIndex,
                                Coordinate nextWaypoint,
                                float targetAltitude,
-                               const CoveredQuadrilateral& lastCheckedArea);
+                               const ScanResult& lastCheckedArea);
+
+    static void sendCNNClassifierMetadata();
 #endif
 
 #ifdef FLIGHT_DEVICE_TYPE_BASE_STATION

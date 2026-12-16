@@ -1,5 +1,6 @@
 #pragma once
 #include "mpu6050.h"
+#include "GyroscopeAngles.hpp"
 
 #define GYRO_RING_BUFFER_SIZE (10)
 
@@ -19,15 +20,8 @@ public:
 
     [[nodiscard]] bool initialized() const;
 
-    // roll/pitch in degrees, with the boot-time level-calibration bias
-    // already removed - 0 means "level as calibrated", not "raw IMU zero".
-    struct GroundAngle {
-        float roll, pitch;
-    };
-
-    struct PlaneAngle: GroundAngle {
-        float yaw;
-    };
+    using GroundAngle = ::GroundAngle;
+    using PlaneAngle = ::PlaneAngle;
 
     complimentary_angle_t getComplAngle();
     mpu6050_gyro_value_t getGyro();

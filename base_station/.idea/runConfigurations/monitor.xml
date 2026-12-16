@@ -1,0 +1,5 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="monitor" type="CMakeRunConfiguration" factoryName="Application" PROGRAM_PARAMS="monitor" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="true" WORKING_DIR="file://$PROJECT_DIR$" PASS_PARENT_ENVS_2="true" PROJECT_NAME="base_station" TARGET_NAME="monitor" CONFIG_NAME="Debug-ESP-IDF" RUN_PATH="$PROJECT_DIR$/scripts/idf.sh">
+    <method v="2" />
+  </configuration>
+</component>

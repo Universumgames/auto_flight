@@ -23,6 +23,7 @@
 #include "Magnetometer.hpp"
 #include "OledDisplay.hpp"
 #include "types.hpp"
+#include "CameraComMaster.hpp"
 
 static FlightControllerClass* flight_controller = nullptr;
 
@@ -53,6 +54,12 @@ void FlightControllerClass::init() {
 
     GPS_Reader.begin();
     MotorComMaster.init();
+    CameraComMaster.init();
+    if (auto metadata = CameraComMaster.getCNNClassifierMetadata()) {
+        FlightStorage.updateCNNClassifierMetadata(*metadata);
+    } else {
+        ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Could not read the classifier metadata from the camera controller");
+    }
     Magnetometer.begin();
     Gyroscope.begin();
     Barometer.begin();
@@ -94,18 +101,21 @@ void FlightControllerClass::flightTaskEntry(void* param) {
         ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Battery percentage: %d%%", batteryPercentage);
         FlightStorage.updatePlaneBatteryPercentage(batteryPercentage, currentTime);
         //auto planeAngle = Gyroscope.getAngle();
-        auto position = FlightStorage.updatePlanePosition(GPS_Reader.getCurrentPosition(), currentTime);
+        auto position = FlightStorage.updatePlanePosition(GPS_Reader.getCurrentPosition().value_or(Coordinate::invalid()), currentTime);
         auto pressure = FlightStorage.updatePlanePressure(Barometer.getPressure(), currentTime);
         vTaskDelay(1);
         auto groundPressure = FlightStorage.getBasePressure();
         auto currentAltitude = altitudeAverage.push(BarometerClass::calculateAltitude(groundPressure, pressure));
         auto planeAngle = Gyroscope.getGroundAngle();
+        // before smoothing, so that the attitude belongs to the same moment as the magnetometer reading
+        auto compassHeading = headingAverage.push(Magnetometer.getHeading(planeAngle));
         planeAngle.roll = rollAverage.push(planeAngle.roll);
         planeAngle.pitch = pitchAverage.push(planeAngle.pitch);
-        auto compassHeading = headingAverage.push(Magnetometer.getHeading());
 
         //ESP_LOGI("GNDANG", "roll: %f, pitch: %f, yaw deg: %f", planeAngle.roll, planeAngle.pitch, planeAngle.yaw);
         //ESP_LOGI("MAGN", "x: %.1f mG, y: %.1f mG, z: %.1f mG, heading: %.1f deg, ready: %d, overflow: %d", magnetHeading.x, magnetHeading.y, magnetHeading.z, compassHeading, Magnetometer.isAvailable(), Magnetometer.isOverflow());
+
+        ESP_LOGI("ATTITUDE", "roll: %.2f deg, pitch: %.2f deg, heading: %.2f deg", planeAngle.roll, planeAngle.pitch, compassHeading);
 
         updateConnectionStates();
 
@@ -113,6 +123,10 @@ void FlightControllerClass::flightTaskEntry(void* param) {
         checkAndAdvanceWaypoint(position);
 
         steerToWaypoint(getNextWaypoint(), currentAltitude, planeAngle, compassHeading);
+        auto checkedArea = checkArea(currentAltitude, position);
+        if (checkedArea.has_value()) {
+            lastCheckedArea = checkedArea.value();
+        }
         vTaskDelay(pdMS_TO_TICKS(50));
     }
 }
@@ -137,6 +151,9 @@ void FlightControllerClass::updateConnectionStates() {
     FlightStorage.updatePlaneBatteryConnectionState(Battery.isAvailable()
                                                         ? ConnectionState::CONNECTED
                                                         : ConnectionState::CONNECTING);
+    FlightStorage.updatePlaneCameraControlConnectionState(CameraComMaster.isSlaveConnected()
+                                                              ? ConnectionState::CONNECTED
+                                                              : ConnectionState::CONNECTING);
 }
 
 void FlightControllerClass::sendUpdateTaskEntry(void* param) {
@@ -151,7 +168,7 @@ void FlightControllerClass::sendUpdateTaskEntry(void* param) {
         Flight_Communication::sendSensorUpdate();
         Flight_Communication::sendComponentStatus();
         Flight_Communication::sendFlightData(FlightStorage.getFlightState(), nextWaypointIndex, getNextWaypoint(),
-                                             targetAltitude, {});
+                                             targetAltitude, lastCheckedArea);
         vTaskDelay(pdMS_TO_TICKS(CONFIG_SEND_UPDATE_INTERVAL_MS));
     }
 }
@@ -233,6 +250,13 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
         case PacketType::ROUTE_HISTORY:
             Flight_Communication::sendRouteHistory();
             break;
+        case PacketType::CNN_CLASSIFIER_METADATA:
+            Flight_Communication::sendCNNClassifierMetadata();
+            break;
+        case PacketType::FLIGHT_DATA:
+            Flight_Communication::sendFlightData(FlightStorage.getFlightState(), nextWaypointIndex, getNextWaypoint(),
+                                                 targetAltitude, lastCheckedArea);
+            break;
         default:
             ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Unhandled requested type: 0x%02x", request->requestedType);
             break;
@@ -261,9 +285,8 @@ void FlightControllerClass::recalculateRoute(const AreaData& newPlannedArea) {
         ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Cannot recalculate route: planned area is empty");
         return;
     }
-    auto plannedRoute = RoutePlanner.planRoute(newPlannedArea.areaPoints, newPlannedArea.settings.routeAlgorithm, 60,
-                                               metersToLatitudeDegree(40),
-                                               newPlannedArea.settings.overlapPercentage);
+    auto plannedRoute = RoutePlanner.planRoute(newPlannedArea.areaPoints,
+                                               newPlannedArea.settings);
     FlightStorage.updatePlannedRoute(plannedRoute);
     nextWaypointIndex = 0;
     FlightStorage.updateFlightState(FlightState::PLANNED);
@@ -292,13 +315,13 @@ void FlightControllerClass::checkAndAdvanceWaypoint(Coordinate currentPosition) 
     }
 }
 
-void FlightControllerClass::steerToWaypoint(Coordinate waypoint, int height, GyroscopeClass::GroundAngle angle,
+void FlightControllerClass::steerToWaypoint(Coordinate waypoint, float height, GyroscopeClass::GroundAngle angle,
                                             float compassHeading) {
     ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Steering to waypoint: %s", waypoint.toString().c_str());
     // --- Rudder: steer toward waypoint ---
     int8_t rudder = 0;
     if (FlightStorage.getFlightState() == FlightState::FLYING && !Coordinate::isInvalid(waypoint)) {
-        auto currentPosition = GPS_Reader.getCurrentPosition();
+        auto currentPosition = GPS_Reader.getCurrentPosition().value_or(Coordinate::invalid());
         if (!Coordinate::isInvalid(currentPosition)) {
             const float bearing = SteeringLaw::computeBearing(currentPosition, waypoint);
             const float headingErrorDeg = SteeringLaw::headingError(bearing, compassHeading);
@@ -323,4 +346,47 @@ void FlightControllerClass::steerToWaypoint(Coordinate waypoint, int height, Gyr
              angle.pitch, targetPitch, pitchError, pitch);
 
     MotorComMaster.sendFullControlPacket(aileron, pitch, thrust, rudder);
+}
+
+std::optional<ScanResult> FlightControllerClass::checkArea(float height, Coordinate currentPosition) {
+    auto status = CameraComMaster.getScanResultStatus();
+    switch (status) {
+    case CameraCommunication::ScanResultStatus::WORKING: {
+        ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Camera is still processing the scan");
+        return std::nullopt;
+    }
+    case CameraCommunication::ScanResultStatus::ERROR: {
+        ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Camera scan failed");
+        return std::nullopt;
+    }
+    case CameraCommunication::ScanResultStatus::WAITING: {
+        ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Camera is waiting, sending scan request");
+        const auto groundAngle = Gyroscope.getGroundAngle();
+        CameraCommunication::ScanRequest request{
+            .position = currentPosition,
+            .groundAngle = groundAngle,
+            .heading = Magnetometer.getHeading(groundAngle),
+            .heightAboveGround = height
+        };
+        CameraComMaster.requestScan(request);
+        return std::nullopt;
+    }
+    case CameraCommunication::ScanResultStatus::READY: {
+        ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Camera scan result is ready");
+        auto result = CameraComMaster.getScanResult();
+        if (result.has_value()) {
+            const auto& labels = FlightStorage.getCNNClassifierMetadata().labels;
+            const int top = result->topClass();
+            const std::string label = top >= 0 && static_cast<size_t>(top) < labels.size() ? labels[top] : "Unknown";
+            const float confidence = top >= 0 ? result->classProbabilities[top] : 0.0f;
+            ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Received scan result from camera: id=%d label=%s confidence=%.2f",
+                     top, label.c_str(), confidence);
+            return result;
+        }
+        ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Failed to create CoveredQuadrilateral from camera scan result");
+        return std::nullopt;
+    }
+    }
+    ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Unknown camera scan result status: %d", static_cast<int>(status));
+    return std::nullopt;
 }

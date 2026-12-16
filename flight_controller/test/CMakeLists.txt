@@ -1,4 +1,5 @@
-project(flight_controller_test C CXX)
+project(flight_controller C CXX)
+set(FC_TEST_TARGET flight_controller_test)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -62,17 +63,17 @@ foreach(component_dir ${COMPONENT_DIRS})
 
 endforeach()
 
-add_executable(${PROJECT_NAME} ${test_sources})
+add_executable(${FC_TEST_TARGET} ${test_sources})
 
-target_link_libraries(${PROJECT_NAME}
+target_link_libraries(${FC_TEST_TARGET}
     PRIVATE
     idf_components
 )
 
 # test/test.cpp provides main(), so link plain gtest (not GTest::Main)
-target_link_libraries(${PROJECT_NAME} PRIVATE GTest::gtest)
+target_link_libraries(${FC_TEST_TARGET} PRIVATE GTest::gtest)
 
-gtest_discover_tests(${PROJECT_NAME})
+gtest_discover_tests(${FC_TEST_TARGET})
 
 # ---------------------------------------------------------
 # Share all component includes globally

@@ -37,6 +37,7 @@ final class PlaneInfo {
     var magnetometerConnection: ConnectionState = .CONNECTING
     var accelerometerConnection: ConnectionState = .CONNECTING
     var batteryConnection: ConnectionState = .CONNECTING
+    var cameraComConnection: ConnectionState = .CONNECTING
     var manualOverride: Bool = false
     var flightState: FlightState = .PLANNING
     var pressure: Double = 0
@@ -51,6 +52,8 @@ final class PlaneInfo {
     /// center its map on it while waiting for the base station's planned route.
     var area: AreaData?
     var nextRouteWaypoint: Coordinate?
+    
+    var cnnClassifierInfo: wire.CNNClassifierMetadata? = nil
 
     var wizardStep: [ConfigurationState] = []
 
@@ -111,8 +114,23 @@ final class PlaneInfo {
                     label: String(localized: "connection.item.subtask.battery"),
                     state: stateOf(batteryConnection == .CONNECTED)
                 ),
+                SubTask(
+                    label: String(localized: "connection.item.subtask.camera"),
+                    state: stateOf(cameraComConnection == .CONNECTED)
+                )
             ]
         )
+    }
+    
+    func jumpToConfigurationState(_ state: ConfigurationState){
+        var stack: [ConfigurationState] = []
+        repeat {
+            stack
+                .append(
+                    stack.last?.next ?? .AREA_SELECTION
+                )
+        } while stack.last != state && stack.count < 10
+        wizardStep = stack
     }
 
     static var defaultPlaneID: PlaneID { SharedLogic.DEFAULT_PLANE_ID }

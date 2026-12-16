@@ -2,6 +2,19 @@
 
 std::pair<Coordinate, Coordinate> GeometryHelper::getShapeIntersection(
     const std::vector<Coordinate>& shape, const Coordinate& p1, const Coordinate& p2) {
+    // direction of the line, canonicalized so the result order does not depend on the order of p1/p2
+    // (left -> right for horizontal lines, bottom -> top for vertical lines)
+    double dx = p2.longitude - p1.longitude;
+    double dy = p2.latitude - p1.latitude;
+    if (dx < 0 || (dx == 0 && dy < 0)) {
+        dx = -dx;
+        dy = -dy;
+    }
+    if (dx == 0 && dy == 0) {
+        // p1 == p2 does not define a line
+        return {{NAN, NAN}, {NAN, NAN}};
+    }
+
     std::vector<Point2d> shapePoints;
     bool wrapsOverAntiMeridian = isCrossingAntiMeridian(shape);
     std::ranges::transform(shape, std::back_inserter(shapePoints),
@@ -17,19 +30,27 @@ std::pair<Coordinate, Coordinate> GeometryHelper::getShapeIntersection(
 
     if (intersects()) {
         auto intersections = intersects.get();
-        // get most outer intersections to work for concave shapes
-        Point2d leftMost{500, NAN}, rightMost{-500, NAN};
+        if (intersections.empty()) {
+            return {{NAN, NAN}, {NAN, NAN}};
+        }
+        // get the outermost intersections along the line direction to work for concave shapes
+        auto projection = [dx, dy](const Point2d& p) { return p.getX() * dx + p.getY() * dy; };
+        Point2d first = intersections.front(), last = intersections.front();
+        double minT = projection(first), maxT = minT;
         for (const auto& point : intersections) {
-            if (point.getX() < leftMost.getX()) {
-                leftMost = point;
+            const double t = projection(point);
+            if (t < minT) {
+                minT = t;
+                first = point;
             }
-            if (point.getX() > rightMost.getX()) {
-                rightMost = point;
+            if (t > maxT) {
+                maxT = t;
+                last = point;
             }
         }
         return {
-            {(float)leftMost.getX(), (float)leftMost.getY()},
-            {(float)rightMost.getX(), (float)rightMost.getY()}
+            {(float)first.getX(), (float)first.getY()},
+            {(float)last.getX(), (float)last.getY()}
         };
     }
     return {{NAN, NAN}, {NAN, NAN}};

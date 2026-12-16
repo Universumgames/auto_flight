@@ -252,7 +252,7 @@ void OledDisplayClass::statusTaskEntry(void* param) {
         const ConnectionState linkState = FlightStorage.getBaseConnectionState();
         lines[lineCount++] = std::string("Link: ") +
             (linkState == ConnectionState::CONNECTED ? "CONNECTED" : "CONNECTING");
-#else
+#elif(defined(FLIGHT_DEVICE_TYPE_BASE_STATION))
         const auto& knownPlanes = Cache.getSourceLastUpdateTimes();
         const auto connectionCount = std::ranges::count_if(knownPlanes,
                                                            [](const auto& plane) {
@@ -272,16 +272,17 @@ void OledDisplayClass::statusTaskEntry(void* param) {
             FlightStorage.getPlaneMagnetometerConnectionState(),
             FlightStorage.getPlaneAccelerometerConnectionState(),
             FlightStorage.getPlaneBatteryConnectionState(),
+            FlightStorage.getPlaneCameraControlConnectionState()
         };
 
         static constexpr const char* planeDeviceNames[] = {
             "GPS", "Barometer",
-            "MotorControl", "Magnetometer", "Accelerometer", "Battery"
+            "MotorControl", "Magnetometer", "Accelerometer", "Battery", "Camera"
         };
         lines[lineCount++] =
             "Plane: " + connectionSummary(planeDevices, planeDeviceNames, std::size(planeDevices));
         lines[lineCount++] = "ID: " + std::to_string(DeviceId::get32());
-#else
+#elif(defined(FLIGHT_DEVICE_TYPE_BASE_STATION))
         auto components = Cache.getLatestComponentStatus(DeviceId::BASE_STATION);
         const ConnectionState baseDevices[] = {
             components.gps,

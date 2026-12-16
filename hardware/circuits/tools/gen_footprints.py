@@ -4,17 +4,15 @@ with no standard-library equivalent.
 
 - Heltec_WiFi_LoRa_32_V3.2: the dev board's 2x18 THT header. Board outline
   and pin pitch are confirmed (50.2 x 25.5mm, 18 pins/row @ 2.54mm, per
-  Heltec's own published specs). Row-to-row spacing is NOT confirmed from a
-  datasheet drawing (estimated at 20.32mm, a common spacing for this style
-  of ESP32 dev board) -- flagged for verification, see tools/README.md,
-  before this board is fabricated. Also attaches a user-supplied STEP model
+  Heltec's own published specs). Row-to-row spacing is 22.86mm (corrected
+  from an earlier 20.32mm estimate, see tools/README.md). Also attaches a user-supplied STEP model
   -- see the comment at its `(model ...)` block below for the rotation
   reasoning, and tools/README.md for how it compares to the other STEP file
   that was considered and not used.
 
 - I2C_Level_Converter: the 4-channel logic-level shifter's 2x6 THT header.
-  Pin pitch (2.54mm) and row spacing (11.5mm) both given directly by the
-  user (not estimated).
+  Pin pitch 2.54mm; row spacing 10.16mm (4 x 2.54mm), settled with test
+  prints on 2026-12-07 (11.5mm and a measured 11.0mm did not fit).
 """
 import subprocess
 from pathlib import Path
@@ -38,7 +36,7 @@ def pad(number, x, y):
 
 
 def dual_row_header(name, pins_per_row, row_spacing, descr, tags, board_w=None, board_h=None,
-                     model_block="", row0_reversed=False, pin_labels=None):
+                     model_block="", row0_reversed=False, pin_labels=None, board_dx=0.0):
     """A 2-row THT header footprint: pins 1..pins_per_row along the first
     (negative-Y) row left-to-right, pins_per_row+1..2*pins_per_row along the
     second (positive-Y) row left-to-right -- i.e. pin N+1 sits directly
@@ -50,7 +48,10 @@ def dual_row_header(name, pins_per_row, row_spacing, descr, tags, board_w=None, 
     this default.
 
     pin_labels, if given, puts each pin's name on F.SilkS just inside its
-    pad, rotated 90 degrees so it fits the 2.54mm pitch."""
+    pad, rotated 90 degrees so it fits the 2.54mm pitch.
+
+    board_dx shifts the board outline along X (pin rows stay centred), for
+    boards whose header isn't centred on the PCB."""
     x0 = -(pins_per_row - 1) * PITCH / 2
     y0 = -row_spacing / 2
     y1 = row_spacing / 2
@@ -68,7 +69,7 @@ def dual_row_header(name, pins_per_row, row_spacing, descr, tags, board_w=None, 
 
     if board_w and board_h:
         hw, hh = board_w / 2, board_h / 2
-        parts.append(f'\t(fp_rect (start {-hw} {-hh}) (end {hw} {hh})\n'
+        parts.append(f'\t(fp_rect (start {round(board_dx - hw, 4)} {-hh}) (end {round(board_dx + hw, 4)} {hh})\n'
                       f'\t\t(stroke (width 0.15) (type solid)) (fill none) (layer "F.SilkS")\n\t)\n')
 
     positions = []
@@ -83,7 +84,7 @@ def dual_row_header(name, pins_per_row, row_spacing, descr, tags, board_w=None, 
             # Text runs from the pad toward the board's center.
             ty, just = (y + 1.3, "right") if y < 0 else (y - 1.3, "left")
             parts.append(f'\t(fp_text user "{label}" (at {x:g} {ty:g} 90) (layer "F.SilkS")'
-                          f' (effects (font (size 0.8 0.8) (thickness 0.12)) (justify {just})))\n')
+                          f' (effects (font (size 1 1) (thickness 0.15)) (justify {just})))\n')
 
     for pin, (x, y) in enumerate(positions, start=1):
         parts.append(pad(pin, x, y))
@@ -113,11 +114,15 @@ def main():
         '\t)\n'
     )
     heltec = dual_row_header(
-        "Heltec_WiFi_LoRa_32_V3.2", pins_per_row=18, row_spacing=20.32,
+        "Heltec_WiFi_LoRa_32_V3.2", pins_per_row=18, row_spacing=22.86,
         descr="Heltec WiFi LoRa 32 V3.2 dev board, 2x18 THT header, "
-              "row spacing ESTIMATED at 20.32mm -- verify before fab, see tools/README.md",
+              "row spacing 22.86mm",
         tags="heltec esp32 lora devboard",
         board_w=50.2, board_h=25.5, model_block=heltec_model,
+        # Real board overhangs ~2.9mm past pin 1 (USB end) and ~4.1mm past
+        # pin 18 (antenna end), per Heltec's datasheet drawing: shift the
+        # outline toward the antenna end instead of centring it on the pins.
+        board_dx=0.61,
         # Default left-to-right numbering: pin 1 (GND, then the two 3V3 pins)
         # sits at the same end as pin 19 (GND) -- see auto_flight.kicad_sym.
         pin_labels=[
@@ -129,14 +134,16 @@ def main():
     )
 
     level_converter = dual_row_header(
-        "I2C_Level_Converter", pins_per_row=6, row_spacing=11.5,
+        "I2C_Level_Converter", pins_per_row=6, row_spacing=10.16,
         descr="4-channel bidirectional logic-level converter breakout, 2x6 THT header, "
-              "2.54mm pitch, 11.5mm row spacing, 15x13.2mm board outline (all given directly, not estimated)",
+              "2.54mm pitch, 10.16mm row spacing (4 x 2.54mm, confirmed by test prints), 15x13.2mm board and silkscreen outline",
         tags="level shifter logic converter i2c",
         # Board is 13.2 x 15mm (given directly): 15mm along the pin rows
         # (comfortably exceeds the 12.7mm span of 6 pins @ 2.54mm) and
-        # 13.2mm across them (exactly 11.5mm row spacing + 0.85mm margin
-        # each side).
+        # 13.2mm across them. Rows are 10.16mm apart (4 x 2.54mm, settled
+        # with test prints 2026-12-07; 11.5mm and 11.0mm did not fit), so the
+        # 1.7mm pads end 0.67mm inside the board edge and the silkscreen
+        # outline can follow the board edge.
         board_w=15.0, board_h=13.2,
     )
 

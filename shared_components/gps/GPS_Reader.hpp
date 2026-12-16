@@ -32,15 +32,19 @@ public:
      * @param y Reference to a float variable to store the longitude.
      * @param z Reference to a float variable to store the altitude.
      */
-    void getCurrentCoordinates(float& x, float& y, float& z);
+    void getCurrentCoordinates(float& x, float& y, float& z) const;
 
     /**
      * @brief Retrieves the current position as a Coordinate struct. If the GPS fix is invalid, the returned coordinates will be (-400, -400).
-     * @return A Coordinate struct containing the current latitude and longitude.
+     * @return A Coordinate struct containing the current latitude and longitude, or std::nullopt if the fix is invalid.
      */
-    Coordinate getCurrentPosition();
+    [[nodiscard]] std::optional<Coordinate> getCurrentPosition() const;
 
-    float getCurrentSpeed();
+    /**
+     * @brief Retrieves the current speed from the GPS reader.
+     * @return The current speed in knots.
+     */
+    [[nodiscard]] float getCurrentSpeed() const;
 
     /**
      * @brief Retrieves the latest time from the GPS reader as a tm struct.
@@ -58,13 +62,21 @@ public:
      * @brief Checks if the GPS reader has a valid position fix.
      * @return true if the GPS reader has a valid position fix, false otherwise.
      */
-    bool hasValidPosition() const;
+    [[nodiscard]] bool hasValidPosition() const;
 
     /**
      * @brief Registers a callback function to be called whenever the GPS position is updated.
      * @param callback_fn The callback function to register. It should take a Coordinate and a time_t as parameters.
      */
     void addPositionUpdateCallback(const PositionUpdateCallbackFn& callback_fn);
+
+    [[nodiscard]] float getCourse() const {
+        return minmea_tofloat(&lastRMC.course);
+    }
+
+    [[nodiscard]] float getSpeed() const {
+        return minmea_tofloat(&lastRMC.speed);
+    }
 
 private:
     bool initialized = false;

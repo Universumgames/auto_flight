@@ -19,33 +19,33 @@ struct BaseSelectionView: View {
                         Text(String(localized: "setup.baseScan.title"))
                             .font(.headline)
                         Spacer()
-                        if connectionManager.isScanning {
+                        if connectionManager.bluetooth.isScanning {
                             ProgressView().scaleEffect(0.8)
                         }
-                        Button(connectionManager.isScanning
+                        Button(connectionManager.bluetooth.isScanning
                                ? String(localized: "setup.baseScan.btn.stop")
                                : String(localized: "setup.baseScan.btn.scan")) {
-                            if connectionManager.isScanning {
-                                connectionManager.stopBluetoothScan()
+                            if connectionManager.bluetooth.isScanning {
+                                connectionManager.bluetooth.stopScan()
                             } else {
-                                connectionManager.startBluetoothScan()
+                                connectionManager.bluetooth.startScan()
                             }
                         }
                         .buttonStyle(.bordered)
                     }
 
-                    if connectionManager.bluetoothState == .poweredOff {
+                    if connectionManager.bluetooth.bluetoothState == .poweredOff {
                         Text(String(localized: "setup.baseScan.bluetoothOff"))
                             .font(.caption)
                             .foregroundStyle(.red)
-                    } else if connectionManager.discoveredBaseStations.isEmpty {
-                        Text(connectionManager.isScanning
+                    } else if connectionManager.bluetooth.discoveredBaseStations.isEmpty {
+                        Text(connectionManager.bluetooth.isScanning
                              ? String(localized: "setup.baseScan.searching")
                              : String(localized: "setup.baseScan.tapToScan"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
-                        ForEach(connectionManager.discoveredBaseStations) { station in
+                        ForEach(connectionManager.bluetooth.discoveredBaseStations) { station in
                             HStack {
                                 Image(systemName: "antenna.radiowaves.left.and.right")
                                 VStack(alignment: .leading) {
@@ -78,7 +78,7 @@ struct BaseSelectionView: View {
             .padding()
         }
         .onAppear {
-            connectionManager.startBluetoothScan()
+            connectionManager.bluetooth.startScan()
         }
     }
 }

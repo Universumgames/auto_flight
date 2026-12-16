@@ -10,7 +10,6 @@ struct AreaView: View {
     @State private var polygon: [Coordinate] = []
     @State private var routeSettings: SwiftRouteSettings = .standard
     @State private var loading = false
-    @State private var settingsOpen = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -27,61 +26,10 @@ struct AreaView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 Text(String(localized: "area.instructions")).font(.subheadline).foregroundStyle(.secondary)
-                Section(isExpanded: $settingsOpen) {
-                    VStack {
-                        LabeledContent {
-                            Picker(
-                                "area.settings.algorithm",
-                                selection: $routeSettings.routeAlgorithm
-                            ) {
-                                ForEach(wire.RouteAlgorithm.allCases, id: \.self) { algorithm in
-                                    Text(
-                                        algorithm.description
-                                            .lowercased().capitalized
-                                    )
-                                    .tag(algorithm)
-                                }
-                            }
-                        } label: {
-                            Text("area.settings.algorithm")
-                        }
-                        LabeledContent {
-                            HStack {
-                                Slider(
-                                    value: Binding(
-                                        get: { Double(routeSettings.overlapPercentage)
-                                        },
-                                        set: {
-                                            routeSettings.overlapPercentage = Int($0)
-                                        }
-                                    ),
-                                    in: 0 ... 100,
-                                    step: 1
-                                )
-                                Text("\(routeSettings.overlapPercentage)%")
-                                    .frame(width: 40, alignment: .leading)
-                            }
-                        } label: {
-                            Text("area.settings.overlap")
-                        }
-                    }
-                } header: {
-                    Button {
-                        withAnimation {
-                            settingsOpen.toggle()
-                        }
-                    } label: {
-                        HStack{
-                            Text("area.settings")
-                            Spacer()
-                            Image(systemName: settingsOpen ? "chevron.up" : "chevron.down")
-                                .foregroundStyle(.secondary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    
-                }
+                CollapsableRouteSettingsView(
+                    routeSettings: $routeSettings,
+                    readOnly: false
+                )
             }
             .padding()
             .background(Color(.secondarySystemBackground))
@@ -109,10 +57,11 @@ struct AreaView: View {
         .connectedToolbar(planeId: planeId)
         .task {
             loading = true
-            let areaDefinition = await connectionManager.queryArea(planeId)
+            let areaDefinition = await connectionManager.cache.readArea(planeId)
             if let areaDefinition {
                 polygon = areaDefinition.shape
             }
+            connectionManager.requestArea(planeId)
             loading = false
         }
     }

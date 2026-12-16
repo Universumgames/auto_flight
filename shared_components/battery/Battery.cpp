@@ -30,7 +30,7 @@ void BatteryClass::begin(char cellCount) {
     I2C_ERROR_LOG(TAG_BATTERY, "set mode failed", err);
     err = ads111x_set_data_rate(adsHandle, ADS111X_DATA_RATE_128);
     I2C_ERROR_LOG(TAG_BATTERY, "set data rate failed", err);
-    err = ads111x_set_gain(adsHandle, ADS111X_GAIN_6V144);
+    err = ads111x_set_gain(adsHandle, adcGain);
     I2C_ERROR_LOG(TAG_BATTERY, "set gain failed", err);
 }
 
@@ -60,13 +60,17 @@ uint32_t BatteryClass::readChannelMillivolts(const ads111x_mux_t mux) {
     err = ads111x_get_value(adsHandle, &raw);
     I2C_ERROR_LOG(TAG_BATTERY, "get value failed", err);
 
-    const float adcVolts = (static_cast<float>(raw) / ADS111X_MAX_VALUE) * ads111x_gain_values[ADS111X_GAIN_6V144];
+    const float adcVolts = (static_cast<float>(raw) / ADS111X_MAX_VALUE) * ads111x_gain_values[adcGain];
     return static_cast<uint32_t>(adcVolts * voltageDividerRatio * 1000.0f);
 }
 
 std::array<int, MAX_BATTERY_CELL_COUNT> BatteryClass::getCellVoltagesMillivolts() {
-    static constexpr ads111x_mux_t channelMux[] = {
-        ADS111X_MUX_0_GND, ADS111X_MUX_1_GND, ADS111X_MUX_2_GND, ADS111X_MUX_3_GND
+    // Indexed by the cell whose positive tap is read (0 = cell1+, nearest B-).
+    // Plane PCB (JST-XH balance header): pin 4 = B- = GND (via JP3), pin 3
+    // (cell1+) -> AIN2, pin 2 (cell2+) -> AIN1, pin 1 (cell3+/pack+) -> AIN0.
+    // Each pin goes to the divider next to it, so the channel order is reversed.
+    static constexpr ads111x_mux_t channelMux[MAX_BATTERY_CELL_COUNT] = {
+        ADS111X_MUX_2_GND, ADS111X_MUX_1_GND, ADS111X_MUX_0_GND
     };
 
     std::array<int, MAX_BATTERY_CELL_COUNT> cumulativeMillivolts{};

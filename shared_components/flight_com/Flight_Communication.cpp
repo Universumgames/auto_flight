@@ -6,6 +6,7 @@
 #include "LoRa_Communication.hpp"
 #ifdef FLIGHT_DEVICE_TYPE_PLANE
 #include "MotorComMaster.hpp"
+#include "Gyroscope.hpp"
 #include "Magnetometer.hpp"
 #endif
 #include <cmath>
@@ -18,7 +19,7 @@ bool Flight_Communication::sendPacket(const BasePacket& packet) {
 }
 
 void Flight_Communication::sendPosition() {
-    const Coordinate position = GPS_Reader.getCurrentPosition();
+    const Coordinate position = GPS_Reader.getCurrentPosition().value_or(Coordinate::invalid());
     const PositionUpdate packet = {
         GPS_Reader.getGPSLatestTime(),
         position
@@ -29,11 +30,11 @@ void Flight_Communication::sendPosition() {
 void Flight_Communication::sendSensorUpdate() {
     float pressure = Barometer.getPressure();
 #ifdef FLIGHT_DEVICE_TYPE_PLANE
-    int heading = static_cast<int>(std::lround(Magnetometer.getHeading()));
+    int heading = static_cast<int>(std::lround(Magnetometer.getHeading(Gyroscope.getGroundAngle())));
     float altitude = BarometerClass::calculateAltitude(FlightStorage.getBasePressure(), pressure);
     int batteryPercent = FlightStorage.getPlaneBatteryPercentage();
 #else
-    float altitude = 0.0;
+    float altitude = Barometer.getEstimatedAltitude();
     int heading = 0;
     int batteryPercent = -1;
 #endif
@@ -110,6 +111,7 @@ void Flight_Communication::sendComponentStatus() {
     status.gps = FlightStorage.getPlaneGPSConnectionState();
     status.barometer = FlightStorage.getPlaneBarometerConnectionState();
     status.motorControl = FlightStorage.getPlaneMotorControlConnectionState();
+    status.camera = FlightStorage.getPlaneCameraControlConnectionState();
     status.magnetometer = FlightStorage.getPlaneMagnetometerConnectionState();
     status.accelerometer = FlightStorage.getPlaneAccelerometerConnectionState();
     status.battery = FlightStorage.getPlaneBatteryConnectionState();
@@ -119,7 +121,7 @@ void Flight_Communication::sendComponentStatus() {
     sendPacket(status);
 }
 
-void Flight_Communication::sendFlightData(FlightState state, size_t nextWaypointIndex, Coordinate nextWaypoint, float targetAltitude, const CoveredQuadrilateral& lastCheckedArea) {
+void Flight_Communication::sendFlightData(FlightState state, size_t nextWaypointIndex, Coordinate nextWaypoint, float targetAltitude, const ScanResult& lastCheckedArea) {
     const FlightPacket packet = {
         GPS_Reader.getGPSLatestTime(),
         state,
@@ -129,5 +131,12 @@ void Flight_Communication::sendFlightData(FlightState state, size_t nextWaypoint
         lastCheckedArea
     };
     sendPacket(packet);
+}
+
+void Flight_Communication::sendCNNClassifierMetadata() {
+    auto metadata = FlightStorage.getCNNClassifierMetadata();
+    metadata.timestamp = GPS_Reader.getGPSLatestTime();
+    metadata.id = DeviceId::get32();
+    sendPacket(metadata);
 }
 #endif

@@ -268,8 +268,8 @@ Die Wegpunkt-Erreichung wird über den Abstand zur aktuellen Position gegen eine
 
 Die Sensordatenverarbeitung ist bewusst einfach gehalten: Es kommt **kein** gemeinsamer Zustandsschätzer zum Einsatz. Stattdessen wird jeder abgeleitete Messwert unabhängig über ein gleitendes Mittel geglättet und direkt in die jeweilige PI-Regelung eingespeist:
 
-- **Lage (Roll/Pitch):** wird ausschließlich aus der Schwerkraftrichtung des Beschleunigungssensors berechnet (`atan2` über die Beschleunigungskomponenten), nach einer Nullpunktkalibrierung beim Start.
-- **Kurs (Heading):** wird direkt aus den Magnetometer-Rohwerten berechnet (`atan2`), ohne Neigungskompensation gegenüber Roll/Pitch und ohne Korrektur der magnetischen Missweisung. Anschließend wird der Wert zirkulär geglättet (getrennte Mittelung von Sinus-/Kosinuskomponenten, um den Sprung bei 0°/360° korrekt zu behandeln).
+- **Lage (Roll/Pitch):** wird ausschließlich aus der Schwerkraftrichtung des Beschleunigungssensors berechnet (`atan2` über die Beschleunigungskomponenten), nach einer Nullpunktkalibrierung beim Start. Das Flugzeug muss beim Einschalten daher waagerecht und ruhig stehen. Positive Werte bedeuten rechte Tragfläche unten (Roll) und Nase oben (Pitch).
+- **Kurs (Heading):** wird aus den Magnetometerwerten berechnet, nach Abzug eines konstanten, gemessenen Offsets (Hard Iron, verursacht durch magnetisierte Teile am Flugzeug) und mit Neigungskompensation über Roll/Pitch. Die magnetische Missweisung wird nicht korrigiert, der Kurs bezieht sich also auf magnetisch Nord. Der Offset wird mit [`scripts/mag_calibrate.py`](./scripts/mag_calibrate.py) bestimmt und muss neu gemessen werden, sobald der Sensor oder magnetische Teile in seiner Nähe versetzt werden. Anschließend wird der Wert zirkulär geglättet (getrennte Mittelung von Sinus-/Kosinuskomponenten, um den Sprung bei 0°/360° korrekt zu behandeln).
 - **Höhe:** aus dem barometrischen Luftdruck über die hydrostatische Grundgleichung, bezogen auf einen von der Bodenstation übermittelten Referenzdruck am Boden. Die berechnete Höhe ist somit relativ zum Startpunkt (AGL) und nicht absolut (MSL).
 - **Position:** direkt aus geparsten GPS-NMEA-Sätzen, ohne zusätzliche Filterung oder Koppelnavigation. Eine Position gilt erst ab einer Mindestanzahl empfangener Satelliten als gültig.
 
@@ -303,6 +303,8 @@ Zwei Werkzeuge unterstützen die Entwicklung, sind aber nicht Teil der eigentlic
 
 - [`python/`](./python): Zwei kleine Skripte zur Offline-Visualisierung der vom Routenplaner erzeugten Sweep-Pfade, als einfacher 2D-Plot (`matplotlib`) oder auf einer interaktiven Karte (`folium`).
 - [`serial_plane_viz/`](./serial_plane_viz): Ein Browser-Werkzeug (three.js), das Servo-Ausschläge (Motor, Roll, Pitch, Yaw), die über eine serielle Schnittstelle im selben Wertebereich wie das I2C-Protokoll des Motor-Controllers gesendet werden, an einem einfachen 3D-Flugzeugmodell visualisiert. Das ist nützlich zur Fehlersuche ohne reales Flugzeug.
+- [`scripts/attitude_view.py`](./scripts/attitude_view.py): zeigt die vom Flugcontroller geloggten Werte für Roll, Pitch und Kurs live (oder aus einem gespeicherten Log) an einem 3D-Flugzeugmodell, um die Achsenzuordnung der Sensoren zu prüfen. Aufruf aus dem Hauptverzeichnis mit `uv run --project scripts scripts/attitude_view.py`.
+- [`scripts/mag_calibrate.py`](./scripts/mag_calibrate.py): bestimmt Offset und Einbaurichtung des Magnetometers aus einer Aufnahme, bei der das Flugzeug in alle Richtungen gedreht wird. Benötigt eine mit `CONFIG_MAGNETOMETER_LOG_RAW` gebaute Firmware.
 
 # Tests und Evaluation
 
@@ -322,7 +324,7 @@ Das Entwicklungsprotokoll ([`resources/learning.md`](./resources/learning.md)) d
 
 # Bekannte Einschränkungen und mögliche Verbesserungen
 
-**Sensorfusion:** Die Lagebestimmung erfolgt rein aus dem Beschleunigungssensor, ein Kalman- bzw. Komplementärfilter ist nicht aktiv, und der Kompass arbeitet ohne Neigungskompensation bzw. Deklinationskorrektur. Als Verbesserung sollten der vorhandene Komplementärfilter und die Gyroskop-Integration tatsächlich in die Regelschleife eingebunden sowie Neigungskompensation und Deklination im Heading ergänzt werden.
+**Sensorfusion:** Die Lagebestimmung erfolgt rein aus dem Beschleunigungssensor, ein Kalman- bzw. Komplementärfilter ist nicht aktiv, und der Kompass arbeitet ohne Deklinationskorrektur. Als Verbesserung sollten der vorhandene Komplementärfilter und die Gyroskop-Integration tatsächlich in die Regelschleife eingebunden sowie die Deklination im Heading ergänzt werden.
 
 **Regelung:** Reglerverstärkungen und Zielhöhe sind hartkodiert statt konfigurierbar, es gibt keine koordinierte Kurve (Querruder unabhängig vom Kurvenkommando), und die volle Regelkaskade ist nicht flugerprobt. Verbessern ließe sich dies, indem die Gains über Kconfig bzw. zur Laufzeit konfigurierbar gemacht werden, systematische Flugtests durchgeführt werden und eine koordinierte Kurvenregelung ergänzt wird.
 

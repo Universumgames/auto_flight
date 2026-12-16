@@ -38,6 +38,16 @@ struct ConnectionStatusButton: View {
                             item: plane.connectionItem, collapsable: false) { _ in
                                 EmptyView()
                             }
+                        Button {
+                            showPopover = false
+                            // Let the popover finish dismissing before the sheet presents.
+                            Task {
+                                try? await Task.sleep(for: .milliseconds(350))
+                                appState.infoSheetPlane = planeId
+                            }
+                        } label: {
+                            Label(String(localized: "planeInfo.btn.open"), systemImage: "info.circle")
+                        }
                     }
                 }
                 .padding()

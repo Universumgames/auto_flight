@@ -24,23 +24,12 @@ dependencies:
       type: local
     version: 1.1.14
   esp-idf-lib/esp_idf_lib_helpers:
-    component_hash: 689853bb8993434f9556af0f2816e808bf77b5d22100144b21f3519993daf237
+    component_hash: 2b46288d7500846fe9f5ca7bfa2597067de9e38d94fb0d6ff834639ab02734ba
     dependencies: []
     source:
       registry_url: https://components.espressif.com/
       type: service
-    targets:
-    - esp32
-    - esp32c2
-    - esp32c3
-    - esp32c5
-    - esp32c6
-    - esp32c61
-    - esp32h2
-    - esp32p4
-    - esp32s2
-    - esp32s3
-    version: 1.4.0
+    version: 1.4.2
   esp-idf-lib/i2cdev:
     component_hash: ad8981cc64533dcaced5107d72e42bcebe79345e194e82795792af531b300ce3
     dependencies:
@@ -128,6 +117,12 @@ dependencies:
       path: ../shared_components/flight_data
       type: local
     version: '*'
+  glm:
+    dependencies: []
+    source:
+      path: ../shared_components/glm
+      type: local
+    version: 1.0.3
   gps:
     dependencies:
     - name: idf
@@ -136,10 +131,21 @@ dependencies:
       path: ../shared_components/gps
       type: local
     version: '*'
+  gyroscope:
+    dependencies:
+    - name: idf
+      version: '>=4.1.0'
+    - name: espressif/mpu6050
+      path: ../espressif__mpu6050
+      version: ^1.1.1
+    source:
+      path: ../shared_components/gyroscope
+      type: local
+    version: '*'
   idf:
     source:
       type: idf
-    version: 6.1.0
+    version: 6.1.1
   jgromes/radiolib:
     dependencies: []
     source:
@@ -184,12 +190,14 @@ direct_dependencies:
 - espressif/i2c_bus
 - espressif/mpu6050
 - flight_data
+- glm
 - gps
+- gyroscope
 - idf
 - jgromes/radiolib
 - johboh/nlohmann-json
 - lvgl/lvgl
 - waveshare/esp_oled_ssd1315
-manifest_hash: e205d4f5255866eafc5f60fb2009a5989121c77e32dab634e9f64881b96050da
+manifest_hash: 59445a56ef2a20cc0a1560f875c0e1c7fcc2eb22e72eea480f0fbd69929a2b86
 target: esp32s3
 version: 3.0.0

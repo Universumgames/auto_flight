@@ -34,10 +34,19 @@ test_flight_controller:
 	cd flight_controller && cmake --build build_native -j
 	cd flight_controller && ./build_native/flight_controller_test --gtest_output=xml:build_native/report.xml
 
-test_all: test_flight_controller
+# Native (host) GoogleTest suite - see vision_controller/test/README.md.
+test_vision_controller:
+	cd vision_controller && cmake -S . -B build_native -DCMAKE_BUILD_TYPE=Debug
+	cd vision_controller && cmake --build build_native -j
+	cd vision_controller && ./build_native/vision_controller_test --gtest_output=xml:build_native/report.xml
+
+test_all: test_flight_controller test_vision_controller
 
 clean_flight_controller_test:
 	rm -rf flight_controller/build_native
+
+clean_vision_controller_test:
+	rm -rf vision_controller/build_native
 
 create_links:
 	cd flight_controller && rm -f motor_controller

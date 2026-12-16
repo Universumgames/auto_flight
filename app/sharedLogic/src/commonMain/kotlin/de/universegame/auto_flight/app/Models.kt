@@ -15,13 +15,14 @@ typealias ConnectionState = de.universegame.auto_flight.app.wire.ConnectionState
  * Steps of the on-device flight configuration wizard (connect -> plan -> fly).
  */
 enum class ConfigurationState {
+    GROUNDED("configurationState.grounded", -2),
     CONNECTING("configurationState.connecting", -1),
     CONNECTION("configurationState.connection", 0),
     AREA_SELECTION("configurationState.area.selection", 1),
     ROUTE_APPROVAL("configurationState.route.approval", 2),
     STARTING("configurationState.starting", 3),
     FLYING("configurationState.flying", 4),
-    FINISHING("configurationState.finishing", 5),;
+    FINISHING("configurationState.finishing", 5), ;
 
     val translationKey: String
     val index: Int
@@ -31,29 +32,28 @@ enum class ConfigurationState {
         this.index = index
     }
 
+    val previous: ConfigurationState
+        get() = fromIndex(index - 1)
     val next: ConfigurationState
-    get() = fromIndex(index + 1)
+        get() = fromIndex(index + 1)
 
     companion object {
         fun fromIndex(index: Int): ConfigurationState {
-            return when (index) {
-                -1 -> CONNECTION
-                0 -> AREA_SELECTION
-                1 -> ROUTE_APPROVAL
-                2 -> STARTING
-                3 -> FLYING
-                4 -> FINISHING
-                5 -> CONNECTION
-                else -> CONNECTION
+            for(state in entries) {
+                if (state.index == index) {
+                    return state
+                }
             }
+            return CONNECTING
         }
 
         fun fromFlightState(flightState: FlightState): ConfigurationState {
             return when (flightState) {
-                FlightState.PLANNING -> ConfigurationState.AREA_SELECTION
-                FlightState.PLANNED -> ConfigurationState.ROUTE_APPROVAL
-                FlightState.FLYING -> ConfigurationState.FLYING
-                FlightState.RETURNING -> ConfigurationState.FLYING
+                FlightState.PLANNING -> AREA_SELECTION
+                FlightState.PLANNED -> ROUTE_APPROVAL
+                FlightState.FLYING -> FLYING
+                FlightState.RETURNING -> FLYING
+                FlightState.GROUNDED -> GROUNDED
             }
         }
     }
@@ -62,10 +62,19 @@ enum class ConfigurationState {
 data class Coordinate(
     val latitude: Double,
     val longitude: Double,
-){
-    companion object{
+) {
+    companion object {
         val defaultLocation: Coordinate
             get() = Coordinate(51.316310347903176, 6.569530261539499)
+    }
+
+    fun isInvalid(): Boolean {
+        return latitude.isNaN() || longitude.isNaN() || latitude < -91 || latitude > 91 || longitude < -181 || longitude > 181;
+    }
+
+    fun validOrNull(): Coordinate? {
+        if (isInvalid()) return null
+        return Coordinate(latitude, longitude)
     }
 }
 

@@ -102,6 +102,11 @@ std::unique_ptr<BasePacket> Flight_Communication::decodePacket(const uint8_t* da
             auto dataRequest = new DataRequest(data, len);
             return std::unique_ptr<DataRequest>(dataRequest);
         }
+        case PacketType::CNN_CLASSIFIER_METADATA_BASIC:
+        case PacketType::CNN_CLASSIFIER_METADATA:
+            ESP_LOGW(TAG_FLIGHT_COMMUNICATION, "Not decoding %s packet, classifier metadata is not handled here",
+                     packetTypeName(basePacket.type));
+            break;
         }
     }
     catch (const nlohmann::json::exception& e) {

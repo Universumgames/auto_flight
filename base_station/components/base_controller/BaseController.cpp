@@ -67,6 +67,7 @@ void BaseControllerClass::loopTaskEntry(void* param) {
             -1// Battery.getVoltagePercentage()
         };
         Cache.savePacket(DeviceId::BASE_STATION, PacketType::SENSOR_UPDATE, sensor.serialize());
+        Flight_Communication::sendSensorUpdate();
 
         auto connection = ComponentStatus{
             time,
@@ -74,16 +75,17 @@ void BaseControllerClass::loopTaskEntry(void* param) {
             Barometer.available() ? ConnectionState::CONNECTED : ConnectionState::CONNECTING,
             ConnectionState::CONNECTING,
             ConnectionState::CONNECTING,
+            ConnectionState::CONNECTED,
             ConnectionState::CONNECTING,
             Battery.isAvailable() ? ConnectionState::CONNECTED : ConnectionState::CONNECTING,
             false,
-            FlightState::PLANNING
+            FlightState::GROUNDED
         };
         Cache.savePacket(DeviceId::BASE_STATION, PacketType::COMPONENT_STATUS, connection.serialize());
 
         auto position = PositionUpdate{
             time,
-            GPS_Reader.getCurrentPosition()
+            GPS_Reader.getCurrentPosition().value_or(Coordinate::invalid())
         };
         Cache.savePacket(DeviceId::BASE_STATION, PacketType::POSITION, position.serialize());
 

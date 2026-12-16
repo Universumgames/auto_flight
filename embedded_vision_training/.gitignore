@@ -1,0 +1,9 @@
+.DS_Store
+data/
+.venv/
+venv/
+.idea/
+__pycache__/
+*.pyc
+*.egg-info
+datasets

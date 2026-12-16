@@ -1,0 +1,4 @@
+version: "1.0.3"
+description: GLM (OpenGL Mathematics), header-only, from upstream g-truc/glm
+url: https://github.com/g-truc/glm
+license: MIT
