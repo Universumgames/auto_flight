@@ -3,4 +3,4 @@
 
 #include "../flight_com/types.hpp"
 
-void simpleSerialize(const Route& route, std::ostream& os);
+void simpleSerialize(const std::vector<Coordinate>& route, std::ostream& os);

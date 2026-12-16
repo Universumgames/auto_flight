@@ -125,7 +125,7 @@ object PacketParser {
     fun applyRoutePlannedPacket(current: AppState, packet: PlannedRoutePacket): AppState {
         if (packet.sourceId == BASE_ID) return current
         val plane = plane(current, packet.sourceId)
-        plane.plannedRoute = packet.route
+        plane.plannedRoute = packet.route.map { it.coordinate }
         plane.plannedRouteUpdateTime = packet.timestamp
         return current
     }

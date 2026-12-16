@@ -158,10 +158,24 @@
             "descriptions": { "horizontal": "the lanes are aligned horizontally (east-west)", "vertical": "the lanes are aligned vertically (north-south)" }
         }
     },
+    "WaypointType": {
+      "enum": ["scan", "transit", "takeoff", "landing"],
+        "metadata": {
+            "values": { "scan": "0", "transit": "1", "takeoff": "2", "landing": "3" },
+            "descriptions": { "scan": "the plane is scanning the area", "transit": "the plane is flying to the next scan waypoint", "takeoff": "the plane is taking off", "landing": "the plane is landing" }
+        }
+    },
+    "Waypoint": {
+      "properties": {
+        "coordinate": { "ref": "Coordinate" },
+        "type": { "ref": "WaypointType" }
+      },
+      "metadata": { "description": "A waypoint in a planned route"}
+    },
     "RouteMetaData": {
       "properties": {
         "settings": { "ref": "RouteSettings" },
-        "hash": { "ref": "Size", "metadata": { "default": 0, "description": "RouteData hash the base station echoes back in PlannedRouteConfirmationPacket" } },
+        "hash": { "ref": "Size", "metadata": { "default": 0, "description": "Route hash the base station echoes back in PlannedRouteConfirmationPacket" } },
         "routeType": { "ref": "RouteType" },
         "entireSize": { "ref": "Size", "metadata": { "default": 0, "description": "The complete Route size, the planes uses" } },
         "length": { "type": "float32", "metadata": { "default": 0, "description": "The length of the route in meters" } },
@@ -240,29 +254,70 @@
       },
       "metadata": { "extends": "BasePacket", "kotlinDecoder": "decodeComponentStatus" }
     },
+    "NoFlyZone": {
+      "properties": {
+        "shape": { "elements": { "ref": "Coordinate" } },
+        "description": { "type": "string", "nullable": true }
+      },
+      "metadata": { "description": "A no-fly zone, defined by a polygon of coordinates" }
+    },
     "PlannedAreaPacket": {
       "properties": {
         "shape": { "elements": { "ref": "Coordinate" } },
+        "noFlyZones": { "elements": { "ref": "NoFlyZone" } },
         "settings": { "ref": "RouteSettings" }
       },
-      "metadata": { "extends": "BasePacket", "kotlinDecoder": "decodePlannedArea" }
+      "metadata": { "extends": "BasePacket", "kotlinDecoder": "decodePlannedArea", "cppPrivate": true,
+      "cppBody":  [
+        "[[nodiscard]] bool operator==(const PlannedAreaPacket& other) const {",
+        "    return shape == other.shape &&",
+        "    noFlyZones == other.noFlyZones &&",
+        "    settings == other.settings;",
+        "}",
+        "[[nodiscard]] bool isInitialized() const {",
+        "    return !shape.empty();",
+        "}"
+      ]}
     },
     "FlightHistoryPacket": {
       "properties": {
         "history": { "elements": { "ref": "Coordinate" } }
       },
-      "metadata": { "extends": "BasePacket", "kotlinDecoder": "decodeFlightHistory" }
+      "metadata": {
+        "extends": "BasePacket",
+        "kotlinDecoder": "decodeFlightHistory",
+        "cppBody": [
+          "[[nodiscard]] bool operator==(const FlightHistoryPacket& other) const {",
+          "    return history == other.history;",
+          "}"
+        ]
+      }
     },
     "PlannedRoutePacket": {
       "properties": {
-        "route": { "elements": { "ref": "Coordinate" } },
+        "route": { "elements": { "ref": "Waypoint" } },
         "settings": { "ref": "RouteSettings" },
         "metadata": { "ref": "RouteMetaData" }
       },
       "metadata": {
         "extends": "BasePacket",
         "kotlinDecoder": "decodePlannedRoute",
-        "kotlinAliases": { "routeHash": "metadata.hash" }
+        "cppPrivate": true,
+        "kotlinAliases": { "routeHash": "metadata.hash" },
+        "cppBody": [
+          "[[nodiscard]] bool operator==(const PlannedRoutePacket& other) const {",
+          "    return route == other.route &&",
+          "    settings == other.settings &&",
+          "    metadata.hash == other.metadata.hash &&",
+          "    metadata.routeType == other.metadata.routeType &&",
+          "    metadata.entireSize == other.metadata.entireSize &&",
+          "    metadata.length == other.metadata.length &&",
+          "    metadata.estimatedTime == other.metadata.estimatedTime;",
+          "}",
+          "[[nodiscard]] bool isInitialized() const {",
+          "    return !route.empty();",
+          "}"
+        ]
       }
     },
     "PlannedRouteConfirmationPacket": {

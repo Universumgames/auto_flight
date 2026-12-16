@@ -43,11 +43,14 @@ Metadata keys understood (all optional, "//"-prefixed keys are comments):
                not with kotlinExternal),
                values{wire: int} + descriptions{wire: text} + kotlinExtraValues[] (enums, Kotlin-only values placed first),
                kotlinName, kotlinExternal (use an existing Kotlin class, only generate the
-               wire twin), kotlinRejectNaN, kotlinDecoder, kotlinAliases{alias: field or field.path}
+               wire twin), kotlinRejectNaN, kotlinDecoder, kotlinAliases{alias: field or field.path},
+               cppPrivate (true: every own property is a private C++ member with a read-only
+               get<Field>() accessor, only set by the constructor or by decoding)
   inline obj:  name (struct name instead of <Parent><Field>), description
   property /
   type alias:  description, default (JSON value), cppDefault (C++ expression), cppType,
-               kotlinType, enum: "PacketType" (uint8 holding a PacketType)
+               kotlinType, enum: "PacketType" (uint8 holding a PacketType),
+               cppPrivate (overrides the definition's cppPrivate for this property)
 """
 import argparse
 import json
@@ -163,6 +166,7 @@ class Field:
     def __init__(self, name: str, schema: dict, defs: dict):
         self.name = name
         self.meta = dict(schema.get("metadata", {}))
+        self.private = False  # set by Schema, the definition's cppPrivate is the default
         self.nullable = bool(schema.get("nullable"))
         self.wrappers = []
         while "elements" in schema or "values" in schema:
@@ -217,6 +221,8 @@ class Schema:
                 continue
             elif "properties" in d:
                 fields = [Field(n, p, self.defs) for n, p in d["properties"].items()]
+                for f in fields:
+                    f.private = bool(f.meta.get("cppPrivate", m.get("cppPrivate", False)))
                 if m.get("extends"):
                     # JTD has no inheritance: the base properties are merged in here (and by
                     # flatten_jtd() for plain JTD validators), the definition only lists its own.
@@ -297,6 +303,9 @@ def cpp_literal(s: Schema, f: Field, value) -> str:
         return f"{f.ref}::{upper(value)}"
     if f.ref in s.structs:
         fields = s.structs[f.ref][1]
+        if any(sub.private for sub in fields):  # not an aggregate, see cpp_struct_constructors
+            args = ", ".join(cpp_literal(s, sub, value[sub.name]) if sub.name in value else cpp_default(s, sub) for sub in fields)
+            return f"{f.ref}({args})"
         inits = ", ".join(f".{sub.name} = {cpp_literal(s, sub, value[sub.name])}" for sub in fields if sub.name in value)
         return f"{f.ref}{{{inits}}}"
     if isinstance(value, bool):
@@ -365,11 +374,44 @@ def cpp_doc(text, indent="") -> list[str]:
 
 
 def cpp_members(s: Schema, fields: list[Field]) -> list[str]:
-    out = []
+    """Member declarations in schema order (= initialization order), switching the access
+    specifier around private ones. Always ends in a public section."""
+    out, private = [], False
     for f in fields:
+        if f.private != private:
+            private = f.private
+            out.append("private:" if private else "public:")
         out += cpp_doc(f.meta.get("description"), "    ")
         out.append(f"    {cpp_type(s, f)} {f.name} = {cpp_default(s, f)};")
+    if private:
+        out.append("public:")
     return out
+
+
+def cpp_is_class_type(s: Schema, f: Field) -> bool:
+    """True if copying the field isn't trivially cheap: pass by reference, move into members."""
+    return f.elements or f.nullable or f.ref in s.structs or cpp_type(s, f) == "std::string"
+
+
+def cpp_getters(s: Schema, fields: list[Field]) -> list[str]:
+    """Read-only accessors of the private fields."""
+    out = []
+    for f in fields:
+        if not f.private:
+            continue
+        t = cpp_type(s, f)
+        out += cpp_doc(f.meta.get("description"), "    ")
+        out.append(f"    [[nodiscard]] {f'const {t}&' if cpp_is_class_type(s, f) else t} get{pascal(f.name)}() const {{ return {f.name}; }}")
+    return out + [""] if out else []
+
+
+def cpp_struct_constructors(s: Schema, name: str, fields: list[Field]) -> list[str]:
+    """A struct with private fields is no aggregate, so it needs a constructor to set them."""
+    if not any(f.private for f in fields):
+        return []
+    params = ", ".join(f"{cpp_type(s, f)} {f.name}" for f in fields)
+    inits = ", ".join(f"{f.name}(std::move({f.name}))" if cpp_is_class_type(s, f) else f"{f.name}({f.name})" for f in fields)
+    return [f"    {name}() = default;", "", f"    explicit {name}({params}) :", f"        {inits} {{}}", ""]
 
 
 def cpp_to_string(name: str, fields: list[Field], base: str | None = None) -> str:
@@ -395,7 +437,7 @@ def gen_cpp(s: Schema) -> dict[str, str]:
     base_name, base_def, base_fields = s.base
     notice = [f"// {line}" for line in GENERATED_NOTICE.splitlines()]
     out = ["#pragma once", ""] + notice + [""]
-    out += [f"#include <{inc}>" for inc in ("cstdint", "cstddef", "map", "optional", "string", "type_traits", "vector")]
+    out += [f"#include <{inc}>" for inc in ("cstdint", "cstddef", "map", "optional", "string", "type_traits", "utility", "vector")]
     out += ["", "#include <nlohmann/json.hpp>", ""]
     out += [f"#include {inc}" for inc in s.meta.get("cpp", {}).get("packetIncludes", [])] + [""]
 
@@ -500,6 +542,8 @@ def gen_cpp(s: Schema) -> dict[str, str]:
         out.append(f"struct {name} {{")
         out += cpp_members(s, fields)
         out.append("")
+        out += cpp_struct_constructors(s, name, fields)
+        out += cpp_getters(s, fields)
         out += cpp_json_functions(name, fields)
         out.append("")
         out.append(f"    bool operator==(const {name}& other) const = default;")
@@ -584,6 +628,7 @@ def gen_cpp(s: Schema) -> dict[str, str]:
         f"    static {base_name} nullPacket({cpp_type(s, did)} id, PacketType type, {cpp_type(s, ts)} time = 0) {{",
         "        return {time, type, id};",
         "    }",
+        "    void updateTimestamp(time_t t) { timestamp = t; }",
         "};",
         "",
     ]
@@ -621,6 +666,7 @@ def gen_cpp(s: Schema) -> dict[str, str]:
             "    }",
             "",
         ]
+        out += cpp_getters(s, own)
         out += cpp_json_functions(name, own, base_name)
         if m.get("cppBody"):
             out.append("")

@@ -65,7 +65,7 @@ struct FlightView: View {
             while !Task.isCancelled && plannedRoute.isEmpty && tries < 50 {
                 let route = await connectionManager.cache.readRoute(planeId)
                 if let route, !route.route.isEmpty {
-                    appState.planes[planeId]?.plannedRoute = route.route
+                    appState.planes[planeId]?.plannedRoute = route.route.map(\.coordinate)
                     return
                 }
                 tries += 1

@@ -8,7 +8,6 @@
 #include <vector>
 
 #include "freertos/FreeRTOS.h"
-#include "RouteData.hpp"
 #include "FlightPackets.generated.hpp"
 
 class FlightStorageClass {

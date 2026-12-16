@@ -205,9 +205,10 @@ void FlightStorageClass::callbackLoopEntry(void* param) {
 #undef FLIGHT_VAR_UNIVERSAL
 
 void FlightStorageClass::addPointToFlightRoute(const Coordinate& point, uint32_t planeId) {
-    planes[planeId].flightRoute.push_back(point);
-    if (planes[planeId].flightRoute.size() > 1000) {
-        planes[planeId].flightRoute.erase(planes[planeId].flightRoute.begin());
+    auto& history = planes[planeId].flightRoute.history;
+    history.push_back(point);
+    if (history.size() > 1000) {
+        history.erase(history.begin());
     }
     queueUpdate(DataUpdateType::HISTORY, planeId, portMAX_DELAY);
 }

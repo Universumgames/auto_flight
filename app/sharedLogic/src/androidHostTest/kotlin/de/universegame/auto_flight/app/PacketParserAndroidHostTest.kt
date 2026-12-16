@@ -19,6 +19,9 @@ import de.universegame.auto_flight.app.wire.RouteMetaData
 import de.universegame.auto_flight.app.wire.RouteSettings
 import de.universegame.auto_flight.app.wire.RouteType
 import de.universegame.auto_flight.app.wire.SensorUpdate
+import de.universegame.auto_flight.app.wire.ScanResult
+import de.universegame.auto_flight.app.wire.Waypoint
+import de.universegame.auto_flight.app.wire.WaypointType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -86,6 +89,7 @@ class PacketParserTest {
                 gps = ConnectionState.CONNECTED,
                 barometer = ConnectionState.CONNECTING,
                 motorControl = ConnectionState.CONNECTED,
+                camera = ConnectionState.CONNECTED,
                 magnetometer = ConnectionState.DISCONNECTED,
                 accelerometer = ConnectionState.CONNECTED,
                 battery = ConnectionState.CONNECTED,
@@ -121,16 +125,16 @@ class PacketParserTest {
         val area = listOf(Coordinate(51.1, 6.1), Coordinate(51.2, 6.2), Coordinate(51.3, 6.1))
         val route = listOf(Coordinate(51.1, 6.1), Coordinate(51.2, 6.2))
 
-        val state = parse(PlannedAreaPacket(id = planeId, shape = area, settings = settings))
+        val state = parse(PlannedAreaPacket(id = planeId, shape = area, noFlyZones = emptyList(), settings = settings))
         parse(
             PlannedRoutePacket(
-                id = planeId, route = route, settings = settings,
+                id = planeId, route = route.map { Waypoint(it, WaypointType.SCAN) }, settings = settings,
                 metadata = RouteMetaData(settings = settings, routeType = RouteType.ENTIRE), timestamp = 9L,
             ),
             state,
         )
         parse(
-            FlightPacket(id = planeId, state = FlightState.FLYING, nextWaypointIndex = 1uL, nextWaypoint = route[1], targetAltitude = 80f, lastCheckedArea = CoveredQuadrilateral(area)),
+            FlightPacket(id = planeId, state = FlightState.FLYING, nextWaypointIndex = 1uL, nextWaypoint = route[1], targetAltitude = 80f, lastCheckedArea = ScanResult(classProbabilities = emptyList(), area = CoveredQuadrilateral(area))),
             state,
         )
 

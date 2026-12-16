@@ -338,8 +338,15 @@ TEST(RoutePlannerClassTest, plansRouteForEverySupportedAlgorithm) {
 
         EXPECT_TRUE(route.isInitialized());
         EXPECT_EQ(settings, route.getSettings());
-        EXPECT_EQ(BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings), route.getRoutePoints());
-        EXPECT_TRUE(route.getSummarizedRoutePoints().empty());
+        const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings);
+        ASSERT_EQ(path.size(), route.getRoute().size());
+        for (size_t i = 0; i < path.size(); i++) {
+            EXPECT_EQ(path[i], route.getRoute()[i].coordinate);
+        }
+        EXPECT_EQ(settings, route.getMetadata().settings);
+        EXPECT_EQ(path.size(), route.getMetadata().entireSize);
+        EXPECT_EQ(RouteType::ENTIRE, route.getMetadata().routeType);
+        EXPECT_NE(0u, route.getMetadata().hash);
     }
 }
 
@@ -351,7 +358,7 @@ TEST(RoutePlannerClassTest, routeLengthCoversAllLines) {
     const auto route = RoutePlanner.planRoute(shape, settings);
 
     // at least every line flown across the full width
-    EXPECT_GE(route.getRouteLength(), static_cast<float>(lineCount) * kShapeSizeMeters * 0.99f);
+    EXPECT_GE(route.getMetadata().length, static_cast<float>(lineCount) * kShapeSizeMeters * 0.99f);
 }
 
 TEST(RoutePlannerClassTest, degenerateShapeYieldsUninitializedRoute) {

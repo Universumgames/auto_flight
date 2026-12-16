@@ -86,7 +86,7 @@ struct RouteView: View {
             while !Task.isCancelled && plannedRoute.isEmpty && tries < 50 {
                 let route = await connectionManager.cache.readRoute(planeId)
                 if let route, !route.route.isEmpty {
-                    plannedRoute = route.route
+                    plannedRoute = route.route.map(\.coordinate)
                     hash = route.routeHash
                     routeSettings = SwiftRouteSettings(settings: route.settings)
                     return

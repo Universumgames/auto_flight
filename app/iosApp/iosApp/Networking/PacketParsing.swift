@@ -89,7 +89,7 @@ enum PacketParsing {
             return
         }
         let plane = self.plane(current, id: packet.sourceId)
-        plane.plannedRoute = packet.route
+        plane.plannedRoute = packet.route.map(\.coordinate)
         plane.plannedRouteUpdateTime = -1 // TODO: update packet to include timestamp
     }
     

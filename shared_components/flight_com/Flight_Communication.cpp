@@ -60,12 +60,9 @@ void Flight_Communication::requestRouteHistory(uint32_t sourceId) {
     sendPacket(packet);
 }
 
-void Flight_Communication::sendPlannedArea(const uint32_t destId, const AreaData& areaData) {
-    PlannedAreaPacket packet = {
-         GPS_Reader.getGPSLatestTime(),
-        areaData.areaPoints,
-        areaData.settings
-    };
+void Flight_Communication::sendPlannedArea(const uint32_t destId, const PlannedAreaPacket& plannedArea) {
+    PlannedAreaPacket packet = plannedArea;
+    packet.updateTimestamp(GPS_Reader.getGPSLatestTime());
     packet.id = destId;
     sendPacket(packet);
 }
@@ -73,31 +70,14 @@ void Flight_Communication::sendPlannedArea(const uint32_t destId, const AreaData
 
 #ifdef FLIGHT_DEVICE_TYPE_PLANE
 void Flight_Communication::sendRouteHistory() {
-    const FlightRoute flightRoute = FlightStorage.getFlightRoute();
-    const FlightHistoryPacket packet = {
-        GPS_Reader.getGPSLatestTime(),
-        flightRoute
-    };
+    FlightHistoryPacket packet = FlightStorage.getFlightRoute();
+    packet.updateTimestamp(GPS_Reader.getGPSLatestTime());
     sendPacket(packet);
 }
 
 void Flight_Communication::sendPlannedRoute() {
-    const auto plannedRoute = FlightStorage.getPlannedRoute();
-    const RouteType routeTypeToSend = plannedRoute.getRoutePoints().size() > 50 ? RouteType::SUMMARIZED : RouteType::ENTIRE;
-    const RouteMetaData meta_data = {
-        .settings = plannedRoute.getSettings(),
-        .hash = plannedRoute.getHash(),
-        .routeType = RouteType::ENTIRE,
-        .entireSize = plannedRoute.getRoutePoints().size(),
-        .length = plannedRoute.getRouteLength(),
-        .estimatedTime = 0 // TODO: calculate estimated time to complete route
-    };
-    const PlannedRoutePacket packet = {
-        GPS_Reader.getGPSLatestTime(),
-        plannedRoute.getRoutePoints(),
-        plannedRoute.getSettings(),
-        meta_data
-    };
+    PlannedRoutePacket packet = FlightStorage.getPlannedRoute();
+    packet.updateTimestamp(GPS_Reader.getGPSLatestTime());
     bool ret = sendPacket(packet);
     if (!ret) {
         sendPacket(packet);
@@ -135,7 +115,7 @@ void Flight_Communication::sendFlightData(FlightState state, size_t nextWaypoint
 
 void Flight_Communication::sendCNNClassifierMetadata() {
     auto metadata = FlightStorage.getCNNClassifierMetadata();
-    metadata.timestamp = GPS_Reader.getGPSLatestTime();
+    metadata.updateTimestamp(GPS_Reader.getGPSLatestTime());
     metadata.id = DeviceId::get32();
     sendPacket(metadata);
 }

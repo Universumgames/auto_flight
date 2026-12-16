@@ -2,7 +2,7 @@
 #include "Gyroscope.hpp"
 #include "LoRa_Communication.hpp"
 #include "MovingAverage.hpp"
-#include "RouteData.hpp"
+#include "Packets.hpp"
 #include "SteeringLaw.hpp"
 
 class FlightControllerClass {
@@ -47,7 +47,7 @@ private:
 
     [[noreturn]] void sendUpdateTask();
 
-    void recalculateRoute(const AreaData& newPlannedArea);
+    void recalculateRoute(const PlannedAreaPacket& newPlannedArea);
 
     void checkAndAdvanceWaypoint(Coordinate currentPosition);
 

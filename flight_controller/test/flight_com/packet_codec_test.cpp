@@ -50,15 +50,30 @@ TEST(PacketCodecTest, plannedAreaRoundTrips) {
         {.longitude = 1, .latitude = 0},
         {.longitude = 1, .latitude = 1},
     };
-    const PlannedAreaPacket original(222, shape);
+    const std::vector<NoFlyZone> noFlyZones = {
+        {.shape = shape, .description = "school"},
+        {.shape = {}, .description = std::nullopt},
+    };
+    const PlannedAreaPacket original(222, shape, noFlyZones);
     const auto decoded = roundTrip(original);
     ASSERT_NE(decoded, nullptr);
     const auto* plannedArea = dynamic_cast<PlannedAreaPacket*>(decoded.get());
     ASSERT_NE(plannedArea, nullptr);
-    ASSERT_EQ(plannedArea->shape.size(), shape.size());
+    ASSERT_EQ(plannedArea->getShape().size(), shape.size());
     for (size_t i = 0; i < shape.size(); i++) {
-        EXPECT_TRUE(plannedArea->shape[i] == shape[i]);
+        EXPECT_TRUE(plannedArea->getShape()[i] == shape[i]);
     }
+    EXPECT_TRUE(plannedArea->getNoFlyZones() == noFlyZones);
+    EXPECT_TRUE(*plannedArea == original);
+}
+
+// The plane replans whenever a received area differs from the stored one
+TEST(PacketCodecTest, plannedAreaEqualityCoversEverythingButTheHeader) {
+    const std::vector<Coordinate> shape = {{.longitude = 0, .latitude = 0}, {.longitude = 1, .latitude = 1}};
+    const PlannedAreaPacket area(1, shape);
+    EXPECT_TRUE(area == PlannedAreaPacket(2, shape)); // only resent later
+    EXPECT_FALSE(area == PlannedAreaPacket(1, shape, {{.shape = shape, .description = std::nullopt}}));
+    EXPECT_FALSE(area == PlannedAreaPacket(1, shape, {}, {.overlapPercentage = 50}));
 }
 
 TEST(PacketCodecTest, flightHistoryRoundTrips) {
@@ -78,16 +93,17 @@ TEST(PacketCodecTest, flightHistoryRoundTrips) {
 }
 
 TEST(PacketCodecTest, plannedRouteRoundTrips) {
-    const std::vector<Coordinate> route = {
-        {.longitude = -1, .latitude = -1},
+    const std::vector<Waypoint> route = {
+        {.coordinate = {.longitude = -1, .latitude = -1}, .type = WaypointType::LANDING},
     };
     const PlannedRoutePacket original(444, route);
     const auto decoded = roundTrip(original);
     ASSERT_NE(decoded, nullptr);
     const auto* plannedRoute = dynamic_cast<PlannedRoutePacket*>(decoded.get());
     ASSERT_NE(plannedRoute, nullptr);
-    ASSERT_EQ(plannedRoute->route.size(), route.size());
-    EXPECT_TRUE(plannedRoute->route[0] == route[0]);
+    ASSERT_EQ(plannedRoute->getRoute().size(), route.size());
+    EXPECT_TRUE(plannedRoute->getRoute()[0] == route[0]);
+    EXPECT_TRUE(*plannedRoute == original);
 }
 
 TEST(PacketCodecTest, componentStatusRoundTrips) {

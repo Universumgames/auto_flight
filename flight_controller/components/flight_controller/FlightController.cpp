@@ -77,7 +77,7 @@ void FlightControllerClass::init() {
 
     FlightStorage.registerDataChangeCallback([](uint32_t) {
         ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Planned route changed, sending update with size %d",
-                 FlightStorage.getPlannedRoute().getRoutePoints().size());
+                 FlightStorage.getPlannedRoute().getRoute().size());
         Flight_Communication::sendPlannedRoute();
         ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Planned route sent");
     }, FlightStorageClass::DataUpdateType::ROUTE);
@@ -205,23 +205,19 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
     }
     case PacketType::PLANNED_AREA: {
         auto plannedArea = reinterpret_cast<PlannedAreaPacket*>(decodedPacket.get());
-        ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Received planned area with %d points", plannedArea->shape.size());
-        if (plannedArea->shape.size() == FlightStorage.getPlannedArea().areaPoints.size() && std::equal(
-            plannedArea->shape.begin(), plannedArea->shape.end(), FlightStorage.getPlannedArea().areaPoints.begin(),
-            FlightStorage.getPlannedArea().areaPoints.end(), [](const Coordinate& a, const Coordinate& b) {
-                return a == b;
-            })) {
+        ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Received planned area with %d points", plannedArea->getShape().size());
+        if (*plannedArea == FlightStorage.getPlannedArea()) { // shape, no-fly zones and settings
             ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Received planned area is the same as current");
             break;
         }
-        FlightStorage.updatePlannedArea(AreaData{plannedArea->shape, plannedArea->settings});
+        FlightStorage.updatePlannedArea(*plannedArea);
         plannedAreaChanged = true;
         break;
     }
     case PacketType::PLANNED_ROUTE_CONFIRMATION: {
         auto confirmation = reinterpret_cast<PlannedRouteConfirmationPacket*>(decodedPacket.get());
         ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Received planned route confirmation with %d hash", confirmation->hash);
-        auto routeHash = FlightStorage.getPlannedRoute().getHash();
+        auto routeHash = FlightStorage.getPlannedRoute().getMetadata().hash;
         if (routeHash != confirmation->hash) {
             ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Planned route hash mismatch: expected %d, got %d", routeHash,
                      confirmation->hash);
@@ -272,21 +268,21 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
 
 Coordinate FlightControllerClass::getNextWaypoint() const {
     auto plannedRoute = FlightStorage.getPlannedRoute();
-    if (nextWaypointIndex < plannedRoute.getRoutePoints().size()) {
-        return plannedRoute.getRoutePoints()[nextWaypointIndex];
+    if (nextWaypointIndex < plannedRoute.getRoute().size()) {
+        return plannedRoute.getRoute()[nextWaypointIndex].coordinate;
     }
     return COORDINATE_INIT_INVALID();
 }
 
 
-void FlightControllerClass::recalculateRoute(const AreaData& newPlannedArea) {
+void FlightControllerClass::recalculateRoute(const PlannedAreaPacket& newPlannedArea) {
     plannedAreaChanged = false;
-    if (newPlannedArea.areaPoints.empty()) {
+    if (newPlannedArea.getShape().empty()) {
         ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Cannot recalculate route: planned area is empty");
         return;
     }
-    auto plannedRoute = RoutePlanner.planRoute(newPlannedArea.areaPoints,
-                                               newPlannedArea.settings);
+    auto plannedRoute = RoutePlanner.planRoute(newPlannedArea.getShape(),
+                                               newPlannedArea.getSettings());
     FlightStorage.updatePlannedRoute(plannedRoute);
     nextWaypointIndex = 0;
     FlightStorage.updateFlightState(FlightState::PLANNED);
@@ -302,16 +298,16 @@ void FlightControllerClass::checkAndAdvanceWaypoint(Coordinate currentPosition) 
     }
 
     auto plannedRoute = FlightStorage.getPlannedRoute();
-    if (nextWaypointIndex >= plannedRoute.getRoutePoints().size()) {
+    if (nextWaypointIndex >= plannedRoute.getRoute().size()) {
         FlightStorage.updateFlightState(FlightState::RETURNING);
         return;
     }
 
-    const Coordinate waypoint = plannedRoute.getRoutePoints()[nextWaypointIndex];
+    const Coordinate waypoint = plannedRoute.getRoute()[nextWaypointIndex].coordinate;
     if (distanceInMeters(currentPosition, waypoint) <= CONFIG_WAYPOINT_REACHED_RADIUS_M) {
         nextWaypointIndex++;
         ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Waypoint %d reached, advancing to %d/%d",
-                 nextWaypointIndex - 1, nextWaypointIndex, plannedRoute.getRoutePoints().size());
+                 nextWaypointIndex - 1, nextWaypointIndex, plannedRoute.getRoute().size());
     }
 }
 

@@ -33,7 +33,7 @@ public:
 #ifdef FLIGHT_DEVICE_TYPE_BASE_STATION
     static void requestRouteHistory(uint32_t sourceId);
 
-    static void sendPlannedArea(uint32_t destId, const AreaData& areaData);
+    static void sendPlannedArea(uint32_t destId, const PlannedAreaPacket& plannedArea);
 #endif
 
     static std::unique_ptr<BasePacket> decodePacket(const uint8_t* data, std::size_t len);

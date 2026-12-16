@@ -22,8 +22,8 @@ Every packet extends `BasePacket`: a `time_t timestamp`, a `PacketType type` byt
 | `SensorUpdate` | `0x10` | both | plane ↔ base | `pressure` (hPa, from `Barometer`), `heading` (degrees `[0, 360)`, rounded, from `Magnetometer`, plane only) |
 | `PositionUpdate` | `0x11` | both | plane ↔ base | current `Coordinate` (from `GPS_Reader`) |
 | `ComponentStatus` | `0x12` | plane | plane → base | `ConnectionState` of `gps`, `barometer`, `motorControl`, `magnetometer`, `accelerometer` |
-| `PlannedRoutePacket` | `0x30` | plane | plane → base | `route`: ordered list of `Coordinate` waypoints the plane computed to cover the planned area |
-| `PlannedAreaPacket` | `0x31` | base station | base → plane | `shape`: list of `Coordinate` describing the area the plane should cover |
+| `PlannedRoutePacket` | `0x30` | plane | plane → base | `route`: ordered list of `Waypoint`s (`Coordinate` + `WaypointType`) the plane computed to cover the planned area |
+| `PlannedAreaPacket` | `0x31` | base station | base → plane | `shape`: list of `Coordinate` describing the area the plane should cover, `noFlyZones`, `settings` |
 | `FlightHistoryPacket` | `0x32` | plane | plane → base | `history`: list of `Coordinate` the plane has actually flown since takeoff |
 
 `SensorUpdate`, `PositionUpdate` and `ComponentStatus` are fixed-size and sent periodically by both sides (see `sendUpdateTask()` in the respective controllers). The route/area/history packets are variable-length and event-driven — e.g. `PlannedAreaPacket` is sent whenever the operator edits the area in the base station's web UI, and `PlannedRoutePacket`/`FlightHistoryPacket` are sent by the plane in response.
@@ -33,6 +33,8 @@ Every packet extends `BasePacket`: a `time_t timestamp`, a `PacketType type` byt
 [`packets.jtd.json`](packets.jtd.json) is the single source of truth for every packet, the shared types they use (`Coordinate`, `RouteSettings`, `ConnectionState`, `FlightState`, `RouteAlgorithm`), the `PacketType` values and the protocol constants. It is an [RFC 8927 JSON Type Definition](https://jsontypedef.com/) with one extension: a definition with `metadata.extends` inherits that definition's properties, so packets only list their own fields. Code generation hints (C++/Kotlin types, defaults, doc comments, ...) live in `metadata`; [`gen_packets.py`](gen_packets.py) documents every key.
 
 Besides packets, a definition with `properties` and no `extends` is a plain struct without a `PacketType` (e.g. `Coordinate`, `RouteSettings`). Nested data doesn't need a top-level definition per level: a property can hold an inline object (`{"properties": {...}}`), which becomes a struct named `<Parent><Field>` (or its `metadata.name`). `elements` (`std::vector`/`List`) and `values` (`std::map<std::string, T>`/`Map<String, T>`) can be nested, and `nullable` properties become `std::optional`/`T?` (null or missing on the wire = empty). `CNNClassifierMetadata` uses all of these to mirror the model json of `embedded_vision_training`.
+
+Generated C++ fields are public by default. `"cppPrivate": true` in a definition's `metadata` makes all of its own properties private and adds a read-only `get<Field>()` for each (e.g. `PlannedRoutePacket::getRoute()`); they can then only be set through the constructor or by decoding. The same key on a single property overrides the definition. Kotlin is unaffected, its properties are always `val`.
 
 `gen_packets.py` generates:
 
@@ -61,7 +63,7 @@ Flight_Communication::sendPosition();      // reads GPS_Reader, sends PositionUp
 Flight_Communication::sendSensorUpdate();  // reads Barometer, sends SensorUpdate
 
 #ifdef FLIGHT_DEVICE_TYPE_BASE_STATION
-Flight_Communication::sendPlannedArea(shape); // std::vector<Coordinate>
+Flight_Communication::sendPlannedArea(planeId, plannedArea); // PlannedAreaPacket
 #endif
 ```
 
@@ -100,7 +102,7 @@ LoRa_Communication.registerReceivePacketCallback([](const LoRaPacket& packet) {
 |---|---|
 | [Flight_Communication.hpp](Flight_Communication.hpp) / [.cpp](Flight_Communication.cpp) | Public API: `begin()`, `send*()` helpers, `decodePacket()`. |
 | [Packets.hpp](Packets.hpp) | Umbrella header for all packets (includes the generated `FlightPackets.generated.hpp`). |
-| [types.hpp](types.hpp) | Shared types (includes the generated `FlightTypes.generated.hpp`) plus `Route` typedefs and `COORDINATE_INIT_INVALID()`. |
+| [types.hpp](types.hpp) | Shared types (includes the generated `FlightTypes.generated.hpp`) plus `COORDINATE_INIT_INVALID()`. |
 | [packets.jtd.json](packets.jtd.json) | Packet schema, source of truth for C++ and Kotlin. |
 | [gen_packets.py](gen_packets.py) | Code generator for the schema. |
 | [ble_protocol.json](ble_protocol.json) / [gen_ble_protocol.py](gen_ble_protocol.py) | BLE wire contract (topics mirror `metadata.packetTypes`). |

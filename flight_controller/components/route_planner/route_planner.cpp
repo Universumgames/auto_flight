@@ -2,7 +2,28 @@
 
 #include "BoustrophedonRoutePlanner.hpp"
 #include "esp_log.h"
+#include "geo_helper.hpp"
 #include "types.hpp"
+
+namespace {
+    /// Identifies a route (settings + coordinates), echoed back by the base station to confirm it
+    size_t calculateHash(const std::vector<Waypoint>& route, const RouteSettings& settings) {
+        size_t hash = settings.hash();
+        for (const auto& point : route) {
+            hash ^= std::hash<double>()(point.coordinate.latitude) ^ std::hash<double>()(point.coordinate.longitude);
+        }
+        return hash;
+    }
+
+    /// Length of the route in meters
+    float calculateLength(const std::vector<Waypoint>& route) {
+        float length = 0;
+        for (size_t i = 1; i < route.size(); ++i) {
+            length += distanceInMeters(route[i - 1].coordinate, route[i].coordinate);
+        }
+        return length;
+    }
+}
 
 static RoutePlannerClass* route_planner;
 
@@ -25,7 +46,7 @@ RoutePlannerClass::RoutePlannerClass() {
     };
 }
 
-RouteData RoutePlannerClass::planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) const {
+PlannedRoutePacket RoutePlannerClass::planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) const {
     for (auto& impl : implementations) {
         if (impl->supportsAlgorithm(settings.routeAlgorithm)) {
             auto rawPath = impl->planRoute(shape, settings);
@@ -33,11 +54,20 @@ RouteData RoutePlannerClass::planRoute(const std::vector<Coordinate>& shape, con
                 ESP_LOGW("RoutePlanner", "No raw path generated for the given shape, cannot plan route");
                 return {};
             }
-            return {
-                rawPath,
-                {},
-                settings
+            std::vector<Waypoint> route;
+            route.reserve(rawPath.size());
+            for (const auto& coordinate : rawPath) {
+                route.push_back({.coordinate = coordinate, .type = WaypointType::SCAN});
+            }
+            const RouteMetaData metadata = {
+                .settings = settings,
+                .hash = calculateHash(route, settings),
+                .routeType = RouteType::ENTIRE,
+                .entireSize = route.size(),
+                .length = calculateLength(route),
+                .estimatedTime = 0 // TODO: calculate estimated time to complete route
             };
+            return {0, std::move(route), settings, metadata}; // timestamp is set when sending
         }
     }
     return {};
