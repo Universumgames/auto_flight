@@ -69,12 +69,12 @@ print_orientation = true;
 /* [Skin] */
 skin_t       = 0.2;    // panel thickness (one 0.2 mm layer)
 skin_overlap = 10;     // lap length at the seams and onto the cap
-skin_cuts    = [131, 234];   // panel seams along X (put an arch under each)
+skin_cuts    = [118, 221];   // panel seams along X (put an arch under each)
 skin_dx      = 2;      // sampling step along X for the unrolled outline
 skin_notch   = 1.5;    // centre line notch size (0 = none)
 
 /* [Arches] */
-arch_x    = [52, 90, 131, 234, 275, 312];   // positions, kept clear of the PCB
+arch_x    = [52, 85, 118, 221, 262, 303];   // positions, kept clear of the PCB
 arch_t    = 3.0;       // thickness along X (glue face for the skin)
 arch_w    = 4.0;       // band width (inward from the skin)
 // top of the inner opening (the floor prints upright, arches standing):
@@ -149,9 +149,9 @@ bracket_pin_clear = 0.15;  // slot clearance per side
 // from the board (lora_dir = +1; -1 = toward the nose tab), the pigtail goes
 // back to the board. Arches the antenna passes get a notch.
 lora_mount   = true;
-lora_arch    = 234;    // arch it goes through (one of arch_x)
+lora_arch    = 221;    // arch it goes through (one of arch_x)
 lora_dir     = 1;      // +1 = away from the nose tab, -1 = toward it
-lora_y       = 5;
+lora_y       = 6;
 lora_z       = 33;     // hole centre height (the antenna passes under the crown of
                        // the next arch, so that needs no notch)
 lora_hole_d  = 6.5;    // 6.2 mm thread + clearance (as the base station case)
@@ -163,8 +163,8 @@ lora_ant_len = 64;     // antenna incl. its SMA nut, from the pad face (56 + 8)
 lora_notch_clear = 1.5;   // notch clearance around the antenna
 // GPS: cradle on the floor plate for a ceramic block antenna on a cable,
 // lying flat. Open at the cable end; fix it with a drop of glue or tape.
-gps_mount    = true;
-gps_x        = 104;    // block centre (between the arches at 90 and 131,
+gps_mount    = false;
+gps_x        = 95;     // block centre (between two arches,
 gps_y        = 0;      // on the other side of the board than the LoRa antenna)
 gps_rot      = 90;     // 0 = long side along X; 90 = across, cable end at +y
 gps_size     = [19, 6, 6];   // block length, width, height
@@ -173,7 +173,7 @@ gps_wall     = 1.6;    // cradle wall thickness
 gps_wall_h   = 4;      // wall height above the plate
 
 /* [Floor segments] */
-floor_cuts  = [121, 240];    // X positions where the floor is cut
+floor_cuts  = [108, 227];    // X positions where the floor is cut
 dovetail_y  = [-25, 0, 25];  // dovetail positions across the floor
 dovetail_neck = 8;
 dovetail_head = 12;
@@ -188,7 +188,7 @@ floor_windows = true;
 window_edge   = 8;     // band along the skin (glue face)
 window_spar   = 7;     // spar along the centre line
 window_rib    = 7;     // ribs across, under every arch and at window_rib_x
-window_rib_x  = [140, 154, 189];   // extra ribs (carry the PCB bosses)
+window_rib_x  = [127, 141, 176];   // extra ribs (carry the PCB bosses)
 window_r      = 5;     // corner radius
 rear_wall_t   = 1.2;   // thickness of the 45 deg rear end wall
 
@@ -198,10 +198,15 @@ rear_wall_t   = 1.2;   // thickness of the 45 deg rear end wall
 pcb_mount = true;
 // as close to the nose tab as the canopy allows: the corner of the magnetometer
 // module has ~0.5 mm to the skin; the sideways offset balances the two sides
-pcb_pos   = [182, 2.5];   // board centre on the floor
+pcb_pos   = [169, 2.25];   // board centre on the floor
 pcb_rot   = 90;        // rotation about Z (90 = LoRa end away from the tab); the
                        // firmware's sensor axes depend on it: Gyroscope.cpp,
                        // Magnetometer.cpp
+// height of the bosses = gap below the board (its pins stick out ~1.8 mm). Low, as
+// the canopy gets narrower upward: every mm lower lets the board sit ~6 mm closer
+// to the nose tab. The insert holes go through the plate (plate + boss = 6 mm, the
+// insert length).
+pcb_boss  = 3;
 // populated board in the assembly views (`make pcb3d` exports it from KiCad),
 // otherwise a flat outline
 show_pcb_model = true;
@@ -870,7 +875,7 @@ include <plane_pcb_mounts.generated.scad>
 module floor_with_mounts() {
     if (pcb_mount)
         pcb_add_mounts(pos = [pcb_pos[0], pcb_pos[1], base_z + floor_t], rot = pcb_rot,
-                       plate_t = floor_t, ghost = false) floor_plate();
+                       plate_t = floor_t, h = pcb_boss, through = true, ghost = false) floor_plate();
     else floor_plate();
 }
 
@@ -981,8 +986,8 @@ module tab_placed() {
 
 module pcb_placed() {
     translate([pcb_pos[0], pcb_pos[1], base_z + floor_t]) rotate([0, 0, pcb_rot])
-        if (show_pcb_model) color("darkgreen") pcb_model(pcb_model_file);
-        else color("green", 0.5) pcb_ghost();
+        if (show_pcb_model) color("darkgreen") pcb_model(pcb_model_file, h = pcb_boss);
+        else color("green", 0.5) pcb_ghost(h = pcb_boss);
 }
 if (part == "pcb") pcb_placed();
 
