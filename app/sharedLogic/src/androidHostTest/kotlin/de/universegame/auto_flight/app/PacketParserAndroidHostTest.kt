@@ -123,18 +123,18 @@ class PacketParserTest {
     fun appliesAreaRouteAndFlightData() {
         val settings = RouteSettings(RouteAlgorithm.BOUSTROPHEDON, 30, RouteCornerOption.NONE, LaneAlignment.HORIZONTAL)
         val area = listOf(Coordinate(51.1, 6.1), Coordinate(51.2, 6.2), Coordinate(51.3, 6.1))
-        val route = listOf(Coordinate(51.1, 6.1), Coordinate(51.2, 6.2))
+        val route = listOf(Waypoint(Coordinate(51.1, 6.1), WaypointType.TAKEOFF), Waypoint(Coordinate(51.2, 6.2), WaypointType.SCAN))
 
         val state = parse(PlannedAreaPacket(id = planeId, shape = area, noFlyZones = emptyList(), settings = settings))
         parse(
             PlannedRoutePacket(
-                id = planeId, route = route.map { Waypoint(it, WaypointType.SCAN) }, settings = settings,
+                id = planeId, route = route, settings = settings,
                 metadata = RouteMetaData(settings = settings, routeType = RouteType.ENTIRE), timestamp = 9L,
             ),
             state,
         )
         parse(
-            FlightPacket(id = planeId, state = FlightState.FLYING, nextWaypointIndex = 1uL, nextWaypoint = route[1], targetAltitude = 80f, lastCheckedArea = ScanResult(classProbabilities = emptyList(), area = CoveredQuadrilateral(area))),
+            FlightPacket(id = planeId, state = FlightState.FLYING, nextWaypointIndex = 1uL, nextWaypoint = route[1].coordinate, targetAltitude = 80f, lastCheckedArea = ScanResult(classProbabilities = emptyList(), area = CoveredQuadrilateral(area))),
             state,
         )
 
@@ -142,7 +142,15 @@ class PacketParserTest {
         assertEquals(AreaData(area, settings), plane.area)
         assertEquals(route, plane.plannedRoute)
         assertEquals(9L, plane.plannedRouteUpdateTime)
-        assertEquals(route[1], plane.nextRouteWaypoint)
+        assertEquals(route[1].coordinate, plane.nextRouteWaypoint)
+    }
+
+    @Test
+    fun parsesJsonWaypoints() {
+        fun waypoint(type: String) =
+            PacketParser.toWaypoint(appJson.parseToJsonElement("""{"coordinate": {"longitude": 6.5, "latitude": 51.25}, "type": "$type"}"""))
+        assertEquals(Waypoint(Coordinate(51.25, 6.5), WaypointType.LANDING), waypoint("landing"))
+        assertEquals(null, waypoint("unknown"))
     }
 }
 

@@ -6,7 +6,7 @@ import SharedLogic
 /// history (red), the submitted area boundary (dashed gray), base/plane
 /// markers with the plane rotated by heading.
 struct RouteMapView: View {
-    let plannedRoute: [Coordinate]
+    let plannedRoute: [wire.Waypoint]
     let flightHistory: [Coordinate]
     /// The area polygon submitted in `AreaView`, used to fit the camera while
     /// waiting for a planned route (both `plannedRoute` and `flightHistory` empty).
@@ -36,16 +36,16 @@ struct RouteMapView: View {
                     .stroke(Color.gray, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
             }
             if plannedRoute.count > 1 {
-                MapPolyline(coordinates: plannedRoute.map(\.clCoordinate)).stroke(Color.blue, lineWidth: 4)
+                MapPolyline(coordinates: plannedRoute.map(\.coordinate.clCoordinate)).stroke(Color.blue, lineWidth: 4)
             }
             if flightHistory.count > 1 {
                 MapPolyline(coordinates: flightHistory.map(\.clCoordinate)).stroke(Color.red, lineWidth: 4)
             }
             if let start = plannedRoute.first {
-                Annotation(String(localized: "map.annotation.routeStart"), coordinate: start.clCoordinate) { MarkerBadge.routeStart() }
+                Annotation(String(localized: "map.annotation.routeStart"), coordinate: start.coordinate.clCoordinate) { MarkerBadge.routeStart() }
             }
             if let end = plannedRoute.last, plannedRoute.count > 1 {
-                Annotation(String(localized: "map.annotation.routeEnd"), coordinate: end.clCoordinate) { MarkerBadge.routeEnd() }
+                Annotation(String(localized: "map.annotation.routeEnd"), coordinate: end.coordinate.clCoordinate) { MarkerBadge.routeEnd() }
             }
             if let base = basePosition {
                 Annotation(String(localized: "map.annotation.baseStation"), coordinate: base.clCoordinate) { MarkerBadge.baseStation() }
@@ -96,7 +96,7 @@ struct RouteMapView: View {
     }
 
     private func fitToRoutes() {
-        let routeCoordinates = plannedRoute + flightHistory
+        let routeCoordinates = plannedRoute.map(\.coordinate) + flightHistory
         // No route yet: fit around the submitted area and whatever positions
         // are already known, instead of leaving the camera at its default.
         let coordinates = routeCoordinates.isEmpty

@@ -3,6 +3,7 @@ package de.universegame.auto_flight.app
 import de.universegame.auto_flight.app.wire.ConnectionState
 import de.universegame.auto_flight.app.wire.FlightState
 import de.universegame.auto_flight.app.wire.RouteSettings
+import de.universegame.auto_flight.app.wire.Waypoint
 
 /** The area polygon a plane has to cover, together with the settings its route is planned with. */
 data class AreaData(
@@ -39,7 +40,7 @@ data class PlaneInfo(
     var heading: Double = 0.0,
     var flightRoute: List<Coordinate>? = null,
     var flightRouteUpdateTime: Long? = null,
-    var plannedRoute: List<Coordinate>? = null,
+    var plannedRoute: List<Waypoint>? = null,
     var plannedRouteUpdateTime: Long? = null,
     var area: AreaData? = null,
     var nextRouteWaypoint: Coordinate? = null,

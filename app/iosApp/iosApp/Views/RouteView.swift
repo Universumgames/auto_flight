@@ -8,7 +8,7 @@ struct RouteView: View {
     @Environment(ConnectionManager.self) private var connectionManager: ConnectionManager
     @Environment(AppState.self) private var appState
 
-    @State private var plannedRoute: [Coordinate] = []
+    @State private var plannedRoute: [wire.Waypoint] = []
     @State private var hash: UInt64 = 0
     @State private var pollTask: Task<Void, Never>?
     @State private var routeSettings: SwiftRouteSettings = .standard
@@ -86,7 +86,7 @@ struct RouteView: View {
             while !Task.isCancelled && plannedRoute.isEmpty && tries < 50 {
                 let route = await connectionManager.cache.readRoute(planeId)
                 if let route, !route.route.isEmpty {
-                    plannedRoute = route.route.map(\.coordinate)
+                    plannedRoute = route.route
                     hash = route.routeHash
                     routeSettings = SwiftRouteSettings(settings: route.settings)
                     return

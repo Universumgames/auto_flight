@@ -248,34 +248,13 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="fix attitude with new pcb placement">
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" afterDir="false" />
+    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="add waypoint type and get rid of areadata and plannedroute, merge with packet types">
       <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/PacketParsing.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/PacketParsing.swift" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/FlightView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/FlightView.swift" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/RouteView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/RouteView.swift" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../app/sharedLogic/src/androidHostTest/kotlin/de/universegame/auto_flight/app/PacketParserAndroidHostTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/src/androidHostTest/kotlin/de/universegame/auto_flight/app/PacketParserAndroidHostTest.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../app/sharedLogic/src/androidMain/kotlin/de/universegame/auto_flight/app/PacketParser.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/src/androidMain/kotlin/de/universegame/auto_flight/app/PacketParser.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/sharedLogic/src/commonTest/kotlin/de/universegame/auto_flight/app/wire/FrontendPacketsTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/src/commonTest/kotlin/de/universegame/auto_flight/app/wire/FrontendPacketsTest.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/flight_controller/FlightController.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/FlightController.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/route_planner/route_planner.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/route_planner/route_planner.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/route_planner/route_planner.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/route_planner/route_planner.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/flight_com/packet_codec_test.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/test/flight_com/packet_codec_test.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/route_planner/route_planner_test.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/test/route_planner/route_planner_test.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/Packets.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/Packets.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/gen_packets.py" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/gen_packets.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/types.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/types.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_data/FlightStorage.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_data/FlightStorage.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_data/FlightStorage.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_data/FlightStorage.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_data/PlaneVariables.inc" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_data/PlaneVariables.inc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_data/RouteData.hpp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_data/serializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_data/serializer.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_data/serializer.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_data/serializer.hpp" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -457,60 +436,60 @@
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
       <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000000021101607" />
-      <entry key="S2" value="1.0067776656840302" />
-      <entry key="S5" value="1.1365244890846378" />
-      <entry key="S10" value="1.4083740876318758" />
-      <entry key="S30" value="2.8011637380400707" />
-      <entry key="S60" value="5.282073377098191" />
-      <entry key="M2" value="8.629980771668357" />
-      <entry key="M5" value="12.318650036677957" />
-      <entry key="M10" value="14.057677705563037" />
-      <entry key="M15" value="15.020850800937055" />
-      <entry key="M30" value="18.480339816671865" />
-      <entry key="H1" value="25.126702590374503" />
-      <entry key="H2" value="32.438341113019256" />
-      <entry key="H4" value="40.31777586094563" />
-      <entry key="D1" value="133.9862620723281" />
-      <entry key="W1" value="1201.668415753883" />
+      <entry key="MS500" value="1.000000000000588" />
+      <entry key="S2" value="1.003271168313772" />
+      <entry key="S5" value="1.4439097899877524" />
+      <entry key="S10" value="3.777051264319717" />
+      <entry key="S30" value="11.440947125238264" />
+      <entry key="S60" value="15.760251896735895" />
+      <entry key="M2" value="18.599065526727816" />
+      <entry key="M5" value="21.29067324492657" />
+      <entry key="M10" value="24.690123731595957" />
+      <entry key="M15" value="27.36582899384594" />
+      <entry key="M30" value="33.29312616968204" />
+      <entry key="H1" value="41.73202929322615" />
+      <entry key="H2" value="50.77407386203413" />
+      <entry key="H4" value="59.98227997291488" />
+      <entry key="D1" value="154.67322699796733" />
+      <entry key="W1" value="1221.9849723916686" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
-      <entry key="S5" value="3.2143459938687625E-225" />
-      <entry key="S10" value="1.069718955173716E-112" />
-      <entry key="S30" value="1.2889792725469805E-37" />
-      <entry key="S60" value="7.91914338120278E-19" />
-      <entry key="M2" value="1.9957119493566997E-9" />
-      <entry key="M5" value="9.505465896706898E-4" />
-      <entry key="M10" value="0.08571519427133437" />
-      <entry key="M15" value="0.41364777953229487" />
-      <entry key="M30" value="2.1701690777966434" />
-      <entry key="H1" value="5.207346979564859" />
-      <entry key="H2" value="8.184159802258005" />
-      <entry key="H4" value="10.300949656944162" />
-      <entry key="D1" value="17.170140202053176" />
-      <entry key="W1" value="216.9978619294758" />
+      <entry key="S5" value="7.840818428810116E-299" />
+      <entry key="S10" value="1.6707215660919247E-149" />
+      <entry key="S30" value="6.94156502266874E-50" />
+      <entry key="S60" value="5.8114423966786935E-25" />
+      <entry key="M2" value="1.7096244620430462E-12" />
+      <entry key="M5" value="5.6376038396723E-5" />
+      <entry key="M10" value="0.020874610797803953" />
+      <entry key="M15" value="0.16131363569174592" />
+      <entry key="M30" value="1.3552323567438789" />
+      <entry key="H1" value="4.115064173933929" />
+      <entry key="H2" value="7.27535431275837" />
+      <entry key="H4" value="9.712192652836901" />
+      <entry key="D1" value="17.002541571178064" />
+      <entry key="W1" value="216.69399877158193" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9265880618903709" />
-      <entry key="MS500" value="0.98486644497666" />
-      <entry key="S2" value="1.0029491648955868" />
-      <entry key="S5" value="1.1348119511491541" />
-      <entry key="S10" value="1.4073363573784679" />
-      <entry key="S30" value="2.8005563467589933" />
-      <entry key="S60" value="5.281571606691454" />
-      <entry key="M2" value="8.629609064768639" />
-      <entry key="M5" value="12.319397870681808" />
-      <entry key="M10" value="14.143093841507927" />
-      <entry key="M15" value="15.433790668080027" />
-      <entry key="M30" value="20.64875752529415" />
-      <entry key="H1" value="30.331960033063186" />
-      <entry key="H2" value="40.62086320557686" />
-      <entry key="H4" value="50.61769113329581" />
-      <entry key="D1" value="151.1560712639904" />
-      <entry key="W1" value="1418.665386783948" />
+      <entry key="MS100" value="7.726747207112346E-62" />
+      <entry key="MS500" value="1.1231437100912841E-12" />
+      <entry key="S2" value="0.004092234310063285" />
+      <entry key="S5" value="0.5018401225688744" />
+      <entry key="S10" value="3.017267541978377" />
+      <entry key="S30" value="11.062133359825067" />
+      <entry key="S60" value="15.548308688493027" />
+      <entry key="M2" value="18.486760487902878" />
+      <entry key="M5" value="21.244176077782164" />
+      <entry key="M10" value="24.687376037882153" />
+      <entry key="M15" value="27.5111043064044" />
+      <entry key="M30" value="34.6393522304413" />
+      <entry key="H1" value="45.84147802963097" />
+      <entry key="H2" value="58.0459882459388" />
+      <entry key="H4" value="69.69250482796791" />
+      <entry key="D1" value="171.67527529859856" />
+      <entry key="W1" value="1438.6780578680891" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -2218,7 +2197,6 @@
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/spiffs/spiffs" />
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/unity/unity" />
     </ignored-roots>
-    <MESSAGE value="fix clion project name" />
     <MESSAGE value="fix clion idf imports" />
     <MESSAGE value="update I2C camera communication, add cnn metadata to serializable" />
     <MESSAGE value="add camera connection state" />
@@ -2243,7 +2221,8 @@
     <MESSAGE value="fix attitude on new pcb and magnetometer in general" />
     <MESSAGE value="fix antenna placement" />
     <MESSAGE value="fix attitude with new pcb placement" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix attitude with new pcb placement" />
+    <MESSAGE value="add waypoint type and get rid of areadata and plannedroute, merge with packet types" />
+    <option name="LAST_COMMIT_MESSAGE" value="add waypoint type and get rid of areadata and plannedroute, merge with packet types" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

@@ -1,5 +1,7 @@
 package de.universegame.auto_flight.app
 
+import de.universegame.auto_flight.app.wire.Waypoint
+
 /** Receives live [AppState] snapshots from a [FlightRepository]. */
 fun interface StateListener {
     fun onStateChanged(state: AppState)
@@ -44,5 +46,5 @@ interface FlightRepository {
     fun submitArea(polygon: List<Coordinate>, onResult: (AreaSubmitResult) -> Unit)
 
     /** Fetches the route planned by the base station for the current survey area. */
-    fun fetchRoute(onResult: (List<Coordinate>) -> Unit)
+    fun fetchRoute(onResult: (List<Waypoint>) -> Unit)
 }

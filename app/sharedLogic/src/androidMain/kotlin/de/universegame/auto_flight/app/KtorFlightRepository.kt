@@ -1,6 +1,7 @@
 package de.universegame.auto_flight.app
 
 import de.universegame.auto_flight.app.wire.ConnectionState
+import de.universegame.auto_flight.app.wire.Waypoint
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.WebSockets
@@ -175,7 +176,7 @@ class KtorFlightRepository(
         }
     }
 
-    override fun fetchRoute(onResult: (List<Coordinate>) -> Unit) {
+    override fun fetchRoute(onResult: (List<Waypoint>) -> Unit) {
         scope.launch {
             val result = try {
                 val response = client.get("http://${requireHost()}/api/route")
@@ -184,7 +185,7 @@ class KtorFlightRepository(
                 } else {
                     val obj = appJson.parseToJsonElement(response.bodyAsText()) as? JsonObject
                     val route = obj?.get("route") as? JsonArray
-                    route?.mapNotNull { PacketParser.toCoordinate(it) } ?: emptyList()
+                    route?.mapNotNull { PacketParser.toWaypoint(it) } ?: emptyList()
                 }
             } catch (e: CancellationException) {
                 throw e

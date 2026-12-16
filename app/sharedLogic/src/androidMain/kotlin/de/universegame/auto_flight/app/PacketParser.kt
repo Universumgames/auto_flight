@@ -8,6 +8,9 @@ import de.universegame.auto_flight.app.wire.PlannedAreaPacket
 import de.universegame.auto_flight.app.wire.PlannedRoutePacket
 import de.universegame.auto_flight.app.wire.PositionUpdate
 import de.universegame.auto_flight.app.wire.SensorUpdate
+import de.universegame.auto_flight.app.wire.Waypoint
+import de.universegame.auto_flight.app.wire.WaypointWire
+import de.universegame.auto_flight.app.wire.toPublic
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -42,6 +45,10 @@ object PacketParser {
     /** Strips BOM/NUL characters and surrounding whitespace from websocket payloads. */
     fun normalize(raw: String): String =
         raw.trimStart('﻿').filterNot { it == '\u0000' }.trim()
+
+    /** Parses a waypoint of a JSON route; `null` if malformed or of unknown type. */
+    fun toWaypoint(json: JsonElement): Waypoint? =
+        runCatching { appJson.decodeFromJsonElement(WaypointWire.serializer(), json).toPublic() }.getOrNull()
 
     /**
      * Parses one text frame: either the heartbeat `pong` or a hex-encoded CBOR packet.
@@ -125,7 +132,7 @@ object PacketParser {
     fun applyRoutePlannedPacket(current: AppState, packet: PlannedRoutePacket): AppState {
         if (packet.sourceId == BASE_ID) return current
         val plane = plane(current, packet.sourceId)
-        plane.plannedRoute = packet.route.map { it.coordinate }
+        plane.plannedRoute = packet.route
         plane.plannedRouteUpdateTime = packet.timestamp
         return current
     }

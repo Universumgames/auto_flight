@@ -46,7 +46,7 @@ final class PlaneInfo {
     var heading: Double = 0
     var flightRoute: [Coordinate]?
     var flightRouteUpdateTime: Int64?
-    var plannedRoute: [Coordinate]?
+    var plannedRoute: [wire.Waypoint]?
     var plannedRouteUpdateTime: Int64?
     /// The area polygon submitted in `AreaView`, kept around so `RouteView` can
     /// center its map on it while waiting for the base station's planned route.

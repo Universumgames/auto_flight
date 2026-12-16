@@ -10,7 +10,7 @@ struct FlightView: View {
 
     @State private var pollTask: Task<Void, Never>?
 
-    private var plannedRoute: [Coordinate] {
+    private var plannedRoute: [wire.Waypoint] {
         appState.planes[planeId]?.plannedRoute ?? []
     }
 
@@ -65,7 +65,7 @@ struct FlightView: View {
             while !Task.isCancelled && plannedRoute.isEmpty && tries < 50 {
                 let route = await connectionManager.cache.readRoute(planeId)
                 if let route, !route.route.isEmpty {
-                    appState.planes[planeId]?.plannedRoute = route.route.map(\.coordinate)
+                    appState.planes[planeId]?.plannedRoute = route.route
                     return
                 }
                 tries += 1

@@ -7,7 +7,7 @@ import SharedLogic
 /// area boundary (dashed gray), plus a thin line from the plane to the waypoint
 /// it is currently targeting.
 struct FlightMapView: View {
-    let plannedRoute: [Coordinate]
+    let plannedRoute: [wire.Waypoint]
     /// The plane's recorded positions (`PlaneInfo.positionHistory`).
     let positionHistory: [Coordinate]
     /// The area polygon submitted in `AreaView`, drawn as the flight boundary.
@@ -39,7 +39,7 @@ struct FlightMapView: View {
                     .stroke(Color.gray, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
             }
             if plannedRoute.count > 1 {
-                MapPolyline(coordinates: plannedRoute.map(\.clCoordinate)).stroke(Color.blue, lineWidth: 4)
+                MapPolyline(coordinates: plannedRoute.map(\.coordinate.clCoordinate)).stroke(Color.blue, lineWidth: 4)
             }
             if positionHistory.count > 1 {
                 MapPolyline(coordinates: positionHistory.map(\.clCoordinate)).stroke(Color.red, lineWidth: 4)
@@ -49,10 +49,10 @@ struct FlightMapView: View {
                     .stroke(Color.orange, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
             }
             if let start = plannedRoute.first {
-                Annotation(String(localized: "map.annotation.routeStart"), coordinate: start.clCoordinate) { MarkerBadge.routeStart() }
+                Annotation(String(localized: "map.annotation.routeStart"), coordinate: start.coordinate.clCoordinate) { MarkerBadge.routeStart() }
             }
             if let end = plannedRoute.last, plannedRoute.count > 1 {
-                Annotation(String(localized: "map.annotation.routeEnd"), coordinate: end.clCoordinate) { MarkerBadge.routeEnd() }
+                Annotation(String(localized: "map.annotation.routeEnd"), coordinate: end.coordinate.clCoordinate) { MarkerBadge.routeEnd() }
             }
             if let base = basePosition {
                 Annotation(String(localized: "map.annotation.baseStation"), coordinate: base.clCoordinate) { MarkerBadge.baseStation() }
@@ -103,7 +103,7 @@ struct FlightMapView: View {
     }
 
     private func fitToRoutes() {
-        let routeCoordinates = plannedRoute + positionHistory
+        let routeCoordinates = plannedRoute.map(\.coordinate) + positionHistory
         // No route yet: fit around the area and whatever positions are
         // already known, instead of leaving the camera at its default.
         let coordinates = routeCoordinates.isEmpty

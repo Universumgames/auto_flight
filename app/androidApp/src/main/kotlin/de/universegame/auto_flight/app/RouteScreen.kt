@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import de.universegame.auto_flight.app.wire.Waypoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -28,7 +29,7 @@ fun RouteScreen(viewModel: AppViewModel) {
         viewModel.wizardStep = ConfigurationState.ROUTE_APPROVAL
     }
 
-    var plannedRoute by remember { mutableStateOf(emptyList<Coordinate>()) }
+    var plannedRoute by remember { mutableStateOf(emptyList<Waypoint>()) }
 
     LaunchedEffect(Unit) {
         var tries = 0
@@ -57,7 +58,7 @@ fun RouteScreen(viewModel: AppViewModel) {
             if (plannedRoute.size > 1) {
                 mapView.overlays.add(
                     Polyline(mapView).apply {
-                        setPoints(plannedRoute.map { GeoPoint(it.latitude, it.longitude) })
+                        setPoints(plannedRoute.map { GeoPoint(it.coordinate.latitude, it.coordinate.longitude) })
                         outlinePaint.color = android.graphics.Color.parseColor("#2563EB")
                         outlinePaint.strokeWidth = 6f
                     },
@@ -96,7 +97,7 @@ fun RouteScreen(viewModel: AppViewModel) {
     }
 }
 
-private suspend fun fetchRouteSuspending(repository: FlightRepository): List<Coordinate> =
+private suspend fun fetchRouteSuspending(repository: FlightRepository): List<Waypoint> =
     suspendCancellableCoroutine { continuation ->
         repository.fetchRoute { route -> continuation.resume(route) }
     }
