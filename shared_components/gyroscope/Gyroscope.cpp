@@ -18,12 +18,13 @@ GyroscopeClass& Gyroscope = GyroscopeClass::getInstance();
     }
 
 // Rotates a raw sensor vector into the airframe frame every consumer uses: x nose, y left, z up.
-// The board is mounted chip-side up, rotated 90 deg: sensor X points to the left wing, sensor Y to the tail.
-// Determined by tilting the airframe, so it has to be redone when the board is mounted differently.
+// The board is mounted chip-side up, rotated 90 deg: sensor X points to the right wing, sensor Y to the nose.
+// Belongs to pcb_rot = 90 in hardware/cockpit/cockpit_clone.scad. Verify by tilting the airframe whenever the board is
+// mounted differently.
 static void sensorToAirframe(float& x, float& y, float&) {
     const float sensorX = x;
-    x = -y;
-    y = sensorX;
+    x = y;
+    y = -sensorX;
 }
 
 GyroscopeClass* GyroscopeClass::getInstancePtr() {

@@ -151,8 +151,8 @@ bracket_pin_clear = 0.15;  // slot clearance per side
 lora_mount   = true;
 lora_arch    = 221;    // arch it goes through (one of arch_x)
 lora_dir     = 1;      // +1 = away from the nose tab, -1 = toward it
-lora_y       = 6;
-lora_z       = 33;     // hole centre height (the antenna passes under the crown of
+lora_y       = 28;     // beside the Heltec, over the strip of the board without parts
+lora_z       = 26;     // hole centre height (the antenna passes under the crown of
                        // the next arch, so that needs no notch)
 lora_hole_d  = 6.5;    // 6.2 mm thread + clearance (as the base station case)
 lora_pad_d   = 14;     // pad around the hole (nut / washer face)

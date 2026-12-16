@@ -11,6 +11,7 @@ static const char* TAG_MAGNETOMETER = "Magnetometer";
 // Constant field of magnetized parts on the airframe (hard iron) in mG, in sensor axes as logged by readData().
 // Measure with scripts/mag_calibrate.py (needs CONFIG_MAGNETOMETER_LOG_RAW), again whenever the sensor or anything magnetic near it is moved.
 // Measured 2026-12-15 with the sensor in its mount and the battery connected, motor off.
+// TODO: outdated, the board has since been turned by 180 deg and moved back in the cockpit. Measure again.
 static constexpr MagnetometerData HARD_IRON_OFFSET = {318.0f, 28.0f, -5.0f};
 
 static MagnetometerClass* magnetometerInstance = nullptr;
@@ -72,11 +73,11 @@ MagnetometerData MagnetometerClass::readData() {
     ESP_LOGI(TAG_MAGNETOMETER, "sensor axes: x: %.1f mG, y: %.1f mG, z: %.1f mG", data.x, data.y, data.z);
 #endif
 
-    // The board is mounted chip-side down with X pointing to the tail, so sensor Y points to the left wing and
+    // The board is mounted chip-side down with X pointing to the nose, so sensor Y points to the right wing and
     // sensor Z down. Convert to the same airframe axes as Gyroscope.cpp: x nose, y left, z up.
     lastData = {
-        -(data.x - HARD_IRON_OFFSET.x),
-        data.y - HARD_IRON_OFFSET.y,
+        data.x - HARD_IRON_OFFSET.x,
+        -(data.y - HARD_IRON_OFFSET.y),
         -(data.z - HARD_IRON_OFFSET.z)
     };
     return lastData;
