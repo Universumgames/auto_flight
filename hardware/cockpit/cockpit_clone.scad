@@ -8,6 +8,8 @@
 // Coordinates (same as the cleaned STL):
 //   X  long axis, narrow nose tab at X = 0, rear end at X ~ 357
 //   Y  width, symmetric about Y = 0
+//   On the aircraft the nose tab end (X = 0) points to the TAIL, the 45 deg end
+//   to the aircraft's nose ("front"/"nose"/"rear" in this file mean the part)
 //   Z  up, the flat inner/mounting face lies at Z ~ 9, the keel and nose tab
 //      hang below it
 //
@@ -67,16 +69,16 @@ print_orientation = true;
 /* [Skin] */
 skin_t       = 0.2;    // panel thickness (one 0.2 mm layer)
 skin_overlap = 10;     // lap length at the seams and onto the cap
-skin_cuts    = [120, 265];   // panel seams along X (put an arch under each)
+skin_cuts    = [131, 234];   // panel seams along X (put an arch under each)
 skin_dx      = 2;      // sampling step along X for the unrolled outline
 skin_notch   = 1.5;    // centre line notch size (0 = none)
 
 /* [Arches] */
-arch_x    = [52, 80, 120, 155, 265, 300];   // positions, kept clear of the PCB
-arch_t    = 4.0;       // thickness along X (glue face for the skin)
-arch_w    = 5.0;       // band width (inward from the skin)
+arch_x    = [52, 90, 131, 234, 275, 312];   // positions, kept clear of the PCB
+arch_t    = 3.0;       // thickness along X (glue face for the skin)
+arch_w    = 4.0;       // band width (inward from the skin)
 // top of the inner opening (the floor prints upright, arches standing):
-//   "bridge"   follows the curve while it is steeper than 45 deg, then a flat
+//   "bridge"   follows the curve while it is steeper than arch_crown_angle, then a flat
 //              bridge across, eased into the sides by arch_fillet (no
 //              supports, lightest printable option; a curved top can't stay
 //              inside the dome and above 45 deg, so a short flat centre stays)
@@ -87,9 +89,13 @@ arch_top = "bridge";
 // opening half width); the upper ~0.7 x radius of each fillet is a shallow
 // curved overhang that runs into the bridge, 0 = sharp corners
 arch_fillet = 30;
+// "bridge": the opening follows the curve until it is this flat (degrees from
+// horizontal), then bridges across. 45 = no steep overhang but a heavy crown,
+// smaller = lighter crown with a steeper overhang (35 saves ~3 g in total)
+arch_crown_angle = 35;
 
 /* [Floor and cap] */
-wall_t      = 2.0;    // cap wall around the floor plate pocket, rear wall
+wall_t      = 2.0;    // cap wall around the floor plate pocket
 floor_t     = 3.0;    // floor plate thickness above the base plane
 clearance   = 0.2;    // fit clearance (cap pocket, tab slot)
 nose_cap_x  = 47;     // the cap covers x < nose_cap_x
@@ -139,26 +145,27 @@ bracket_pin_clear = 0.15;  // slot clearance per side
 
 /* [Antennas] */
 // LoRa: SMA bulkhead (threaded antenna connector) through the arch at
-// lora_arch, hole along X. The antenna screws on in front of it and points
-// toward the nose (lora_dir = -1; +1 = backward over the PCB), the pigtail
-// goes back to the board. Arches the antenna passes get a notch.
+// lora_arch, hole along X. The antenna screws on behind it and points away
+// from the board (lora_dir = +1; -1 = toward the nose tab), the pigtail goes
+// back to the board. Arches the antenna passes get a notch.
 lora_mount   = true;
-lora_arch    = 155;    // arch it goes through (one of arch_x)
-lora_dir     = -1;     // -1 = antenna toward the nose, +1 = toward the rear
-lora_y       = 0;
-lora_z       = 34;     // hole centre height (low enough that the antenna tip
-                       // stays under the skin toward the nose)
+lora_arch    = 234;    // arch it goes through (one of arch_x)
+lora_dir     = 1;      // +1 = away from the nose tab, -1 = toward it
+lora_y       = 5;
+lora_z       = 33;     // hole centre height (the antenna passes under the crown of
+                       // the next arch, so that needs no notch)
 lora_hole_d  = 6.5;    // 6.2 mm thread + clearance (as the base station case)
 lora_pad_d   = 14;     // pad around the hole (nut / washer face)
 lora_pad_t   = 4;      // pad thickness along X (= thread grip)
+lora_pillar_w = 8;     // pillar that carries the pad, from the plate to the arch crown
 lora_ant_d   = 10;     // antenna diameter (notches, preview)
 lora_ant_len = 64;     // antenna incl. its SMA nut, from the pad face (56 + 8)
 lora_notch_clear = 1.5;   // notch clearance around the antenna
 // GPS: cradle on the floor plate for a ceramic block antenna on a cable,
 // lying flat. Open at the cable end; fix it with a drop of glue or tape.
 gps_mount    = true;
-gps_x        = 290;    // block centre (floor 3, between the joint and the
-gps_y        = 0;      // arch at 300, far from the LoRa antenna)
+gps_x        = 104;    // block centre (between the arches at 90 and 131,
+gps_y        = 0;      // on the other side of the board than the LoRa antenna)
 gps_rot      = 90;     // 0 = long side along X; 90 = across, cable end at +y
 gps_size     = [19, 6, 6];   // block length, width, height
 gps_clear    = 0.3;    // fit clearance per side
@@ -166,30 +173,43 @@ gps_wall     = 1.6;    // cradle wall thickness
 gps_wall_h   = 4;      // wall height above the plate
 
 /* [Floor segments] */
-floor_cuts  = [130, 275];    // X positions where the floor is cut
+floor_cuts  = [121, 240];    // X positions where the floor is cut
 dovetail_y  = [-25, 0, 25];  // dovetail positions across the floor
 dovetail_neck = 8;
 dovetail_head = 12;
 dovetail_len  = 8;
 dovetail_clearance = 0.15;
 
+/* [Floor windows] */
+// openings that turn the plate into a light frame (they also pass the cables).
+// The plate stays solid under arches, bosses, bracket, floor joints and
+// the GPS cradle
+floor_windows = true;
+window_edge   = 8;     // band along the skin (glue face)
+window_spar   = 7;     // spar along the centre line
+window_rib    = 7;     // ribs across, under every arch and at window_rib_x
+window_rib_x  = [140, 154, 189];   // extra ribs (carry the PCB bosses)
+window_r      = 5;     // corner radius
+rear_wall_t   = 1.2;   // thickness of the 45 deg rear end wall
+
 /* [PCB] */
 // heat-insert bosses for the plane PCB (plane_pcb_mounts.generated.scad,
 // regenerate with `make mounts`)
 pcb_mount = true;
-pcb_pos   = [206.25, 0];   // board centre on the floor
-pcb_rot   = 270;        // rotation about Z
+// as close to the nose tab as the canopy allows: the corner of the magnetometer
+// module has ~0.5 mm to the skin; the sideways offset balances the two sides
+pcb_pos   = [182, 2.5];   // board centre on the floor
+pcb_rot   = 90;        // rotation about Z (90 = LoRa end away from the tab); the
+                       // firmware's sensor axes depend on it: Gyroscope.cpp,
+                       // Magnetometer.cpp
 // populated board in the assembly views (`make pcb3d` exports it from KiCad),
 // otherwise a flat outline
 show_pcb_model = true;
 pcb_model_file = "stl/plane_pcb.stl";
-// cable openings through the plate in front of and behind the board, centred
-// across the plate. The board sits so that the free plate in front of its
-// front bosses (after the dovetail sockets of the joint at x = 130) and behind
-// its rear bosses (before the joint at x = 275) is the same, so both openings
-// are the same size.
-cable_cutout   = true;
-cable_cutout_x = [[142, 158], [255, 271]];   // x ranges: front, rear
+// extra rectangular cable openings through the plate, centred across it (off:
+// the floor windows do this job)
+cable_cutout   = false;
+cable_cutout_x = [[110, 126]];   // x ranges
 cable_cutout_w = 60;           // width across (plate is ~88 mm wide there)
 cable_cutout_r = 5;            // corner radius
 
@@ -598,8 +618,9 @@ module arch(x) {
     so = [x, min(a[1], b[1]) - 0.05, max(a[2], b[2]), min(a[3], b[3]) - 0.05];
     si = [x, so[1] - arch_w, so[2], so[3] - arch_w];
     pin = sec2d(si);
-    // where the opening's slope reaches 45 deg: maximum of z + |y|
-    k  = [for (p = pin) p[1] + abs(p[0])];
+    // where the opening's slope reaches arch_crown_angle: maximum of
+    // z + |y| * tan(angle)
+    k  = [for (p = pin) p[1] + abs(p[0]) * tan(arch_crown_angle)];
     zb = pin[search(max(k), k)[0]][1];
     intersection() {
         translate([x - arch_t / 2, 0, 0]) rotate([90, 0, 90]) linear_extrude(arch_t)
@@ -629,7 +650,7 @@ module floor_plate() {
             translate([-50, -100, base_z]) cube([500, 200, floor_t]);
         }
         intersection() {   // 45 deg rear end wall, the skin ends on its edge
-            rear_zone(wall_t);
+            rear_zone(rear_wall_t);
             skin_inner();
             above(base_z);
         }
@@ -667,8 +688,15 @@ module lora_hole() {
         linear_extrude(lora_pad_t + 2) teardrop2d(lora_hole_d / 2);
 }
 
-// pad around the hole (it may hang below the arch's bridge: pointed bottom)
+// pad around the hole on a pillar from the plate up to the crown of the arch, so
+// it prints without supports (pointed bottom: 45 deg from pillar to pad)
 module lora_pad() {
+    intersection() {
+        translate([lora_arch - arch_t / 2, lora_y - lora_pillar_w / 2, base_z + 1])
+            cube([arch_t, lora_pillar_w, top_at(lora_arch) - base_z - 3]);
+        skin_inner();
+        cockpit_solid();
+    }
     intersection() {
         translate([lora_arch - lora_pad_t / 2, lora_y, lora_z]) rotate([90, 0, 90])
             linear_extrude(lora_pad_t) hull() {
@@ -852,9 +880,38 @@ module round2d(r) {
         offset(r = -r, $fn = 32) offset(delta = r) children();
 }
 
+// ---------------------------------------------------------------- floor windows
+// plan view of the plate behind the cap pocket, edge moved inward by inset
+module plate_2d(inset = 0) {
+    xs = [for (x = [floor_front_x() : 4 : _xb]) x];
+    polygon(concat([for (x = xs) [x, w_at(x) - inset]],
+                   [for (i = [len(xs) - 1 : -1 : 0]) [xs[i], -w_at(xs[i]) + inset]]));
+}
+module keep_band(x, w) { translate([x - w / 2, -100]) square([w, 200]); }
+// areas that stay solid
+module window_keep() {
+    for (x = arch_x) keep_band(x, max(window_rib, arch_t + 4));
+    for (x = window_rib_x) keep_band(x, window_rib);
+    for (c = floor_cuts) translate([c - 5, -100]) square([10 + dovetail_len, 200]);
+    keep_band(bracket_x(), bracket_len + 4);
+    translate([0, -100]) square([nose_cap_x + 1, 200]);
+    translate([_xb - 8, -100]) square([100, 200]);
+    translate([0, -window_spar / 2]) square([400, window_spar]);
+    if (gps_mount) translate([gps_x, gps_y]) rotate(gps_rot)
+        square([gps_size[0] + 8, gps_size[1] + 2 * gps_wall + 4], center = true);
+    if (pcb_mount) translate(pcb_pos) rotate(pcb_rot) for (h = pcb_holes)
+        translate([h[1], h[2]]) circle(d = pcb_boss_d_max + 5, $fn = 32);
+}
+module floor_windows_cut() {
+    translate([0, 0, base_z - 1]) linear_extrude(floor_t + 1.01)
+        offset(r = window_r, $fn = 32) offset(delta = -window_r)
+            difference() { plate_2d(window_edge); window_keep(); }
+}
+
 module floor_full() {
     difference() {
         floor_with_mounts();
+        if (floor_windows) floor_windows_cut();
         if (cable_cutout) for (r = cable_cutout_x)
             translate([0, 0, base_z - 1]) linear_extrude(floor_t + 1.01)
                 round2d(cable_cutout_r)
