@@ -221,8 +221,8 @@ TEST(SweepPathTest, sharpCornersAlternateFlightDirection) {
     for (size_t i = 0; i < lines.size(); ++i) {
         const bool eastbound = i % 2 == 0;
         SCOPED_TRACE("line " + std::to_string(i));
-        EXPECT_COORD_EQ(eastbound ? lines[i].first : lines[i].second, path[2 * i]);
-        EXPECT_COORD_EQ(eastbound ? lines[i].second : lines[i].first, path[2 * i + 1]);
+        EXPECT_WAYPOINT_EQ(eastbound ? lines[i].first : lines[i].second, WaypointType::SCAN, path[2 * i]);
+        EXPECT_WAYPOINT_EQ(eastbound ? lines[i].second : lines[i].first, WaypointType::SCAN, path[2 * i + 1]);
     }
 }
 
@@ -237,7 +237,7 @@ TEST_P(SweepPathCornerTest, startsAtTopLeftAndVisitsEveryLineInOrder) {
 
     ASSERT_FALSE(lines.empty());
     ASSERT_FALSE(path.empty());
-    EXPECT_COORD_EQ(lines.front().first, path.front());
+    EXPECT_WAYPOINT_EQ(lines.front().first, WaypointType::SCAN, path.front());
 
     // every line must be flown completely, alternating direction
     size_t pathIndex = 0;
@@ -245,8 +245,12 @@ TEST_P(SweepPathCornerTest, startsAtTopLeftAndVisitsEveryLineInOrder) {
         const bool eastbound = i % 2 == 0;
         for (const auto& expected : {eastbound ? lines[i].first : lines[i].second,
                                      eastbound ? lines[i].second : lines[i].first}) {
-            while (pathIndex < path.size() && !(path[pathIndex] == expected)) ++pathIndex;
+            while (pathIndex < path.size() && !(path[pathIndex].coordinate == expected)) {
+                EXPECT_EQ(WaypointType::TRANSIT, path[pathIndex].type) << "turn before line " << i;
+                ++pathIndex;
+            }
             ASSERT_LT(pathIndex, path.size()) << "line " << i << " not flown in expected direction";
+            EXPECT_EQ(WaypointType::SCAN, path[pathIndex].type) << "line " << i;
             ++pathIndex;
         }
     }
@@ -259,7 +263,7 @@ TEST_P(SweepPathCornerTest, latitudeNeverIncreases) {
 
     ASSERT_FALSE(path.empty());
     for (size_t i = 1; i < path.size(); ++i) {
-        EXPECT_LE(path[i].latitude, path[i - 1].latitude + kDegreeTolerance) << "at index " << i;
+        EXPECT_LE(path[i].coordinate.latitude, path[i - 1].coordinate.latitude + kDegreeTolerance) << "at index " << i;
     }
 }
 
@@ -273,10 +277,10 @@ TEST_P(SweepPathCornerTest, staysCloseToTheShape) {
 
     ASSERT_FALSE(path.empty());
     for (const auto& point : path) {
-        EXPECT_IN_BETWEEN(point.longitude, bounds.leftMost.longitude - margin, bounds.rightMost.longitude + margin);
-        EXPECT_IN_BETWEEN(point.latitude, bounds.bottomMost.latitude, bounds.topMost.latitude);
-        EXPECT_FALSE(std::isnan(point.longitude));
-        EXPECT_FALSE(std::isnan(point.latitude));
+        EXPECT_IN_BETWEEN(point.coordinate.longitude, bounds.leftMost.longitude - margin, bounds.rightMost.longitude + margin);
+        EXPECT_IN_BETWEEN(point.coordinate.latitude, bounds.bottomMost.latitude, bounds.topMost.latitude);
+        EXPECT_FALSE(std::isnan(point.coordinate.longitude));
+        EXPECT_FALSE(std::isnan(point.coordinate.latitude));
     }
 }
 
@@ -288,8 +292,8 @@ TEST_P(SweepPathCornerTest, worksForTriangle) {
     const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings);
 
     ASSERT_FALSE(path.empty());
-    EXPECT_COORD_EQ(lines.front().first, path.front());
-    EXPECT_COORD_EQ(lines.size() % 2 == 1 ? lines.back().second : lines.back().first, path.back());
+    EXPECT_WAYPOINT_EQ(lines.front().first, WaypointType::SCAN, path.front());
+    EXPECT_WAYPOINT_EQ(lines.size() % 2 == 1 ? lines.back().second : lines.back().first, WaypointType::SCAN, path.back());
 }
 
 INSTANTIATE_TEST_SUITE_P(AllCornerOptions, SweepPathCornerTest, ::testing::ValuesIn(kCornerOptions),
@@ -339,10 +343,7 @@ TEST(RoutePlannerClassTest, plansRouteForEverySupportedAlgorithm) {
         EXPECT_TRUE(route.isInitialized());
         EXPECT_EQ(settings, route.getSettings());
         const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings);
-        ASSERT_EQ(path.size(), route.getRoute().size());
-        for (size_t i = 0; i < path.size(); i++) {
-            EXPECT_EQ(path[i], route.getRoute()[i].coordinate);
-        }
+        EXPECT_EQ(path, route.getRoute());
         EXPECT_EQ(settings, route.getMetadata().settings);
         EXPECT_EQ(path.size(), route.getMetadata().entireSize);
         EXPECT_EQ(RouteType::ENTIRE, route.getMetadata().routeType);

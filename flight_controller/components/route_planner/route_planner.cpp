@@ -54,20 +54,15 @@ PlannedRoutePacket RoutePlannerClass::planRoute(const std::vector<Coordinate>& s
                 ESP_LOGW("RoutePlanner", "No raw path generated for the given shape, cannot plan route");
                 return {};
             }
-            std::vector<Waypoint> route;
-            route.reserve(rawPath.size());
-            for (const auto& coordinate : rawPath) {
-                route.push_back({.coordinate = coordinate, .type = WaypointType::SCAN});
-            }
             const RouteMetaData metadata = {
                 .settings = settings,
-                .hash = calculateHash(route, settings),
+                .hash = calculateHash(rawPath, settings),
                 .routeType = RouteType::ENTIRE,
-                .entireSize = route.size(),
-                .length = calculateLength(route),
+                .entireSize = rawPath.size(),
+                .length = calculateLength(rawPath),
                 .estimatedTime = 0 // TODO: calculate estimated time to complete route
             };
-            return {0, std::move(route), settings, metadata}; // timestamp is set when sending
+            return {0, std::move(rawPath), settings, metadata}; // timestamp is set when sending
         }
     }
     return {};

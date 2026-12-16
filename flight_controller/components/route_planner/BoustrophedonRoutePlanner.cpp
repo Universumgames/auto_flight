@@ -4,7 +4,7 @@
 #include "esp_log.h"
 #include "geometry_helper.hpp"
 
-std::vector<Coordinate> BoustrophedonRoutePlanner::planRoute(const std::vector<Coordinate>& shape,
+std::vector<Waypoint> BoustrophedonRoutePlanner::planRoute(const std::vector<Coordinate>& shape,
                                                              const RouteSettings& settings) {
     auto rawPath = generateSimpleSweepPath(
         shape, settings);
@@ -119,7 +119,7 @@ std::vector<std::pair<Coordinate, Coordinate>> BoustrophedonRoutePlanner::genera
 }
 
 
-std::vector<Coordinate> BoustrophedonRoutePlanner::generateSimpleSweepPath(
+std::vector<Waypoint> BoustrophedonRoutePlanner::generateSimpleSweepPath(
     const std::vector<Coordinate>& shape, const RouteSettings& settings) {
     const auto lines = generateContainedSimpleSweepLines(shape, settings);
     if (lines.empty()) {

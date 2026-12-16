@@ -70,10 +70,28 @@ nlohmann::ordered_json toJson(const std::vector<Coordinate>& points) {
     return array;
 }
 
-float pathLengthMeters(const std::vector<Coordinate>& path) {
+std::vector<Coordinate> coordinatesOf(const std::vector<Waypoint>& path) {
+    std::vector<Coordinate> coordinates;
+    coordinates.reserve(path.size());
+    for (const auto& waypoint : path) {
+        coordinates.push_back(waypoint.coordinate);
+    }
+    return coordinates;
+}
+
+/** Waypoint types by their wire names ("scan", "transit", ...), parallel to the path's points. */
+nlohmann::ordered_json typesToJson(const std::vector<Waypoint>& path) {
+    auto array = nlohmann::ordered_json::array();
+    for (const auto& waypoint : path) {
+        array.push_back(waypoint.type);
+    }
+    return array;
+}
+
+float pathLengthMeters(const std::vector<Waypoint>& path) {
     float length = 0.0f;
     for (size_t i = 1; i < path.size(); ++i) {
-        length += distanceInMeters(path[i - 1], path[i]);
+        length += distanceInMeters(path[i - 1].coordinate, path[i].coordinate);
     }
     return length;
 }
@@ -112,12 +130,14 @@ TEST(RoutePlannerVisualization, writePathsForAllCornerOptions) {
             shapeJson["sweepLines"] = linesJson;
 
             shapeJson["paths"] = nlohmann::ordered_json::object();
+            shapeJson["waypointTypes"] = nlohmann::ordered_json::object();
             shapeJson["pathLengthsMeters"] = nlohmann::ordered_json::object();
             for (const auto& [cornerName, corner] : kVisualizedCornerOptions) {
                 const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(
                     shape, settingsFor(corner, alignment, overlap));
                 EXPECT_FALSE(path.empty()) << "corner option " << cornerName << ", alignment " << alignmentName;
-                shapeJson["paths"][cornerName] = toJson(path);
+                shapeJson["paths"][cornerName] = toJson(coordinatesOf(path));
+                shapeJson["waypointTypes"][cornerName] = typesToJson(path);
                 shapeJson["pathLengthsMeters"][cornerName] = pathLengthMeters(path);
             }
 

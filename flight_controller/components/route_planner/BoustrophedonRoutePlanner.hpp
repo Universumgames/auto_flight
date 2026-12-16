@@ -4,7 +4,7 @@
 class BoustrophedonRoutePlanner : public IRoutePlanner {
 public:
     ~BoustrophedonRoutePlanner() override = default;
-    std::vector<Coordinate> planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) override;
+    std::vector<Waypoint> planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) override;
     [[nodiscard]] RouteAlgorithm getImplementedAlgorithm() const override {
         return RouteAlgorithm::BOUSTROPHEDON;
     }
@@ -33,6 +33,6 @@ public:
      */
     static std::vector<std::pair<Coordinate, Coordinate>> generateContainedSimpleSweepLines(const std::vector<Coordinate>& shape, const RouteSettings& settings);
 
-    static std::vector<Coordinate> generateSimpleSweepPath(const std::vector<Coordinate>& shape, const RouteSettings& settings);
+    static std::vector<Waypoint> generateSimpleSweepPath(const std::vector<Coordinate>& shape, const RouteSettings& settings);
 
 };

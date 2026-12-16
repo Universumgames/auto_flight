@@ -14,6 +14,10 @@ whole figure down to fit the window height.
 One row per shape and lane alignment (horizontal / vertical), one column per corner option. Coordinates are converted to local
 meters (east/north of the shape's south-west corner) so distances and turn shapes are
 shown undistorted.
+
+Waypoints are drawn in the color and marker of their type (scan, transit, takeoff, landing). A
+path segment is a scan segment if both of its ends are scan waypoints, otherwise it takes the
+color of its non-scan end.
 """
 
 import argparse
@@ -24,6 +28,16 @@ import sys
 import matplotlib.pyplot as plt
 
 METERS_PER_DEGREE_LAT = 111320.0
+
+# WaypointType (packets.jtd.json) -> color, marker. The colors stay distinguishable with color
+# vision deficiencies; the markers differ as well so the type never depends on color alone.
+WAYPOINT_STYLES = {
+    "scan": ("#2a78d6", "o"),
+    "transit": ("#eb6834", "D"),
+    "takeoff": ("#1baf7a", "P"),
+    "landing": ("#4a3aa7", "X"),
+}
+UNKNOWN_STYLE = ("dimgrey", "o")  # types added to the schema later
 
 
 def to_local_meters(points, origin_lon, origin_lat):
@@ -36,6 +50,33 @@ def to_local_meters(points, origin_lon, origin_lat):
 
 def format_length(meters):
     return f"{meters / 1000:.2f} km" if meters >= 1000 else f"{meters:.0f} m"
+
+
+def segment_type(start_type, end_type):
+    """Type of the path segment between two waypoints, see the module docstring."""
+    return end_type if start_type == "scan" else start_type
+
+
+def plot_path(ax, px, py, types):
+    for i in range(1, len(px)):
+        color, _ = WAYPOINT_STYLES.get(segment_type(types[i - 1], types[i]), UNKNOWN_STYLE)
+        ax.plot(px[i - 1:i + 1], py[i - 1:i + 1], color=color, linewidth=1.5, zorder=2)
+    for waypoint_type in dict.fromkeys(types):
+        color, marker = WAYPOINT_STYLES.get(waypoint_type, UNKNOWN_STYLE)
+        indices = [i for i, t in enumerate(types) if t == waypoint_type]
+        ax.plot([px[i] for i in indices], [py[i] for i in indices], color=color, linestyle="none", marker=marker,
+                markersize=5, markeredgecolor="white", markeredgewidth=0.5, zorder=4, label=waypoint_type)
+
+
+def legend_entries(axes):
+    """Legend handles of all axes by label: not every path contains every waypoint type."""
+    entries = {}
+    for ax in axes:
+        for handle, label in zip(*ax.get_legend_handles_labels()):
+            entries.setdefault(label, handle)
+    order = ["shape", "footprint", "sweep lines", *WAYPOINT_STYLES]
+    labels = sorted(entries, key=lambda label: order.index(label) if label in order else len(order))
+    return [entries[label] for label in labels], labels
 
 
 def plot_shape_row(axes_row, shape_data, corner_names, footprint):
@@ -57,11 +98,11 @@ def plot_shape_row(axes_row, shape_data, corner_names, footprint):
             # camera footprint around each sweep line
             if alignment == "vertical":
                 ax.fill_betweenx(ly, [x - footprint / 2 for x in lx], [x + footprint / 2 for x in lx],
-                                 color="tab:blue", alpha=0.06, zorder=0,
+                                 color="grey", alpha=0.08, zorder=0,
                                  label="footprint" if i == 0 else None)
             else:
                 ax.fill_between(lx, [y - footprint / 2 for y in ly], [y + footprint / 2 for y in ly],
-                                color="tab:blue", alpha=0.06, zorder=0,
+                                color="grey", alpha=0.08, zorder=0,
                                 label="footprint" if i == 0 else None)
             ax.plot(lx, ly, color="grey", linestyle=":", linewidth=0.8, zorder=1,
                     label="sweep lines" if i == 0 else None)
@@ -69,9 +110,11 @@ def plot_shape_row(axes_row, shape_data, corner_names, footprint):
         path = shape_data["paths"].get(corner, [])
         if path:
             px, py = to_local_meters(path, origin_lon, origin_lat)
-            ax.plot(px, py, color="tab:red", linewidth=1.2, marker="o", markersize=2.5, zorder=2, label="path")
-            ax.plot(px[0], py[0], marker="^", color="black", markersize=8, zorder=3, label="start")
-            ax.plot(px[-1], py[-1], marker="s", color="black", markersize=6, zorder=3, label="end")
+            # older JSON files have no waypoint types, everything was a scan waypoint then
+            types = shape_data.get("waypointTypes", {}).get(corner) or ["scan"] * len(path)
+            plot_path(ax, px, py, types)
+            ax.plot(px[0], py[0], marker="^", color="black", markersize=10, zorder=3, label="start")
+            ax.plot(px[-1], py[-1], marker="s", color="black", markersize=9, zorder=3, label="end")
             length = shape_data.get("pathLengthsMeters", {}).get(corner)
             if length is None:
                 # older JSON files without the length calculated by the route planner test
@@ -183,7 +226,7 @@ def main():
     for row, shape_data in zip(axes, shapes):
         plot_shape_row(row, shape_data, corner_names, data.get("footprintMeters", 40))
 
-    handles, labels = axes[0][0].get_legend_handles_labels()
+    handles, labels = legend_entries(axes.flat)
     title = f"overlap {data.get('overlapPercentage')} %, axes in meters"
     scrollable = not args.save and not args.fit and fig_height > args.view_height
     if scrollable:

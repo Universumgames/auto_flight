@@ -2,6 +2,7 @@
 // Shared helpers for the route_planner tests (header only, not picked up by the test glob)
 
 #include <cmath>
+#include <ostream>
 #include <utility>
 #include <vector>
 
@@ -9,6 +10,11 @@
 
 #include "geo_helper.hpp"
 #include "types.hpp"
+
+// readable gtest failure messages, found via ADL
+inline void PrintTo(const Waypoint& waypoint, std::ostream* os) {
+    *os << nlohmann::json(waypoint).dump();
+}
 
 namespace route_planner_test {
 
@@ -72,6 +78,12 @@ inline bool isNan(const Coordinate& c) {
 }
 
 } // namespace route_planner_test
+
+#define EXPECT_WAYPOINT_EQ(expectedCoordinate, expectedType, actual) \
+    do { \
+        EXPECT_COORD_EQ(expectedCoordinate, (actual).coordinate); \
+        EXPECT_EQ(expectedType, (actual).type); \
+    } while (0)
 
 #define EXPECT_COORD_EQ(expected, actual) \
     do { \

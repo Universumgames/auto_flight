@@ -1,5 +1,7 @@
 #pragma once
+#include <algorithm>
 #include <cmath>
+#include <iterator>
 #include "homog2d.hpp"
 #include "types.hpp"
 #include "geo_helper.hpp"
@@ -17,7 +19,7 @@ public:
      * @param settings The route settings to use, including the algorithm and overlap percentage
      * @return The planned route
      */
-    virtual std::vector<Coordinate> planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) = 0;
+    virtual std::vector<Waypoint> planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) = 0;
 
     [[nodiscard]] virtual RouteAlgorithm getImplementedAlgorithm() const = 0;
 
@@ -59,11 +61,13 @@ public:
         return curvePoints;
     }
 
-    static void generateFourPointCorner(const std::pair<Coordinate, Coordinate>& lastLine, const std::pair<Coordinate, Coordinate>& line,
-                                        std::vector<Coordinate>& path, const RouteSettings& settings) {
+    static void generateFourPointCorner(const std::pair<Coordinate, Coordinate>& lastLine,
+                                        const std::pair<Coordinate, Coordinate>& line,
+                                        std::vector<Waypoint>& path, const RouteSettings& settings,
+                                        WaypointType cornerWaypointType = WaypointType::TRANSIT,
+                                        WaypointType linePointWaypointType = WaypointType::SCAN) {
         auto nextPoint = line.first;
         auto nextNextPoint = line.second;
-        const auto isHorizontal = settings.laneAlignment == LaneAlignment::HORIZONTAL;
         auto nextPointV = nextPoint.toVec2();
         auto nextNextPointV = nextNextPoint.toVec2();
         auto lastPointV = lastLine.second.toVec2();
@@ -73,13 +77,15 @@ public:
         auto directionGoing = glm::normalize(nextNextPointV - nextPointV);
         auto directionTurn = glm::normalize(nextPointV - lastPointV);
 
-        auto intermediateV = lastPointV + directionComing * 0.2f * linesDist - directionGoing * 0.7f * linesDist + directionTurn * 0.4f * linesDist;
-        auto intermediate2V = nextPointV + directionComing * 0.8f * linesDist - directionGoing * 0.2f * linesDist - directionTurn * 0.1f * linesDist;
+        auto intermediateV = lastPointV + directionComing * 0.2f * linesDist - directionGoing * 0.7f * linesDist +
+            directionTurn * 0.4f * linesDist;
+        auto intermediate2V = nextPointV + directionComing * 0.8f * linesDist - directionGoing * 0.2f * linesDist -
+            directionTurn * 0.1f * linesDist;
 
-        path.push_back(Coordinate::fromVec2(intermediateV));
-        path.push_back(Coordinate::fromVec2(intermediate2V));
-        path.push_back(nextPoint);
-        path.push_back(nextNextPoint);
+        path.push_back({Coordinate::fromVec2(intermediateV), cornerWaypointType});
+        path.push_back({Coordinate::fromVec2(intermediate2V), cornerWaypointType});
+        path.push_back({nextPoint, linePointWaypointType});
+        path.push_back({nextNextPoint, linePointWaypointType});
     }
 
     /**
@@ -88,10 +94,14 @@ public:
      * so the curve leaves the previous line and enters the next line tangentially, independent
      * of the flight direction or line orientation.
      * The start point (end of previous line) is not added, as it is already part of the path.
+     * Both points of the next line are added after the curve.
      */
     static void generateBezierCorner(const std::pair<Coordinate, Coordinate>& lastLine,
                                      const std::pair<Coordinate, Coordinate>& line,
-                                     float overshoot, int numPoints, std::vector<Coordinate>& path, const RouteSettings& settings) {
+                                     float overshoot, int numPoints, std::vector<Waypoint>& path,
+                                     const RouteSettings& settings,
+                                     WaypointType cornerWaypointType = WaypointType::TRANSIT,
+                                     WaypointType linePointWaypointType = WaypointType::SCAN) {
         auto direction = [](const Coordinate& from, const Coordinate& to) -> std::pair<float, float> {
             const float dLon = to.longitude - from.longitude;
             const float dLat = to.latitude - from.latitude;
@@ -103,7 +113,9 @@ public:
         const auto [lastDirLon, lastDirLat] = direction(lastLine.first, lastLine.second);
         const auto [nextDirLon, nextDirLat] = direction(line.first, line.second);
 
-        const auto dist = settings.considerPointDistance ? glm::distance(lastLine.second.toVec2(), line.first.toVec2()) : overshoot;
+        const auto dist = settings.considerPointDistance
+                              ? glm::distance(lastLine.second.toVec2(), line.first.toVec2())
+                              : overshoot;
 
         const Coordinate& p0 = lastLine.second;
         const Coordinate p1 = {
@@ -117,8 +129,11 @@ public:
         };
 
         auto curve = calculateCubicBezierCurve(p0, p1, p2, p3, numPoints);
-        // skip p0, it's already in the path; curve ends with p3 == line.first
-        path.insert(path.end(), curve.begin() + 1, curve.end());
+        // skip p0, it's already in the path, and p3 == line.first, it's part of the next line
+        std::transform(curve.begin() + 1, curve.end() - 1, std::back_inserter(path),
+                       [cornerWaypointType](const Coordinate& c) { return Waypoint{c, cornerWaypointType}; });
+        path.push_back({line.first, linePointWaypointType});
+        path.push_back({line.second, linePointWaypointType});
     }
 
 #define CORNER_CHECK_LINES_NOT_CONNECTED()\
@@ -126,8 +141,8 @@ public:
     ESP_LOGW("RoutePlanner",\
              "Consecutive lines share a point, skipping corner generation, use other corner option or adjust line generation for algorithm %d",\
              static_cast<int>(settings.routeAlgorithm));\
-    mergedPath.push_back(line.first);\
-    mergedPath.push_back(line.second);\
+    mergedPath.push_back({line.first, WaypointType::SCAN});\
+    mergedPath.push_back({line.second, WaypointType::SCAN});\
     break;\
 }
 
@@ -135,14 +150,14 @@ public:
      * Merge line segments into a single path. The line segments are expected to already be
      * ordered and oriented in flight direction (first = entry point, second = exit point).
      */
-    static std::vector<Coordinate> mergeLineSegments(const std::vector<std::pair<Coordinate, Coordinate>>& lineSegments,
-                                                     const RouteSettings& settings) {
-        std::vector<Coordinate> mergedPath;
+    static std::vector<Waypoint> mergeLineSegments(const std::vector<std::pair<Coordinate, Coordinate>>& lineSegments,
+                                                   const RouteSettings& settings) {
+        std::vector<Waypoint> mergedPath;
         if (lineSegments.empty()) return mergedPath;
 
         // first line has no preceding corner
-        mergedPath.push_back(lineSegments.front().first);
-        mergedPath.push_back(lineSegments.front().second);
+        mergedPath.push_back({lineSegments.front().first, WaypointType::SCAN});
+        mergedPath.push_back({lineSegments.front().second, WaypointType::SCAN});
 
         for (size_t i = 1; i < lineSegments.size(); ++i) {
             const auto& lastLine = lineSegments[i - 1];
@@ -156,13 +171,13 @@ public:
             case RouteCornerOption::BEZIER_QUADRATIC: {
                 CORNER_CHECK_LINES_NOT_CONNECTED();
                 generateBezierCorner(lastLine, line, metersToLatitudeDegree(40), 5, mergedPath, settings);
-                mergedPath.push_back(line.second);
                 break;
             }
             case RouteCornerOption::NONE:
             default: {
-                mergedPath.push_back(line.first);
-                mergedPath.push_back(line.second);
+                mergedPath.push_back({lastLine.second, WaypointType::TRANSIT});
+                mergedPath.push_back({line.first, WaypointType::SCAN});
+                mergedPath.push_back({line.second, WaypointType::SCAN});
                 break;
             }
             }
