@@ -300,13 +300,18 @@ TEST(MergeLineSegmentsTest, singleLineIsReturnedAsIs) {
     }
 }
 
-TEST(MergeLineSegmentsTest, noCornerOptionConcatenatesEndpoints) {
+TEST(MergeLineSegmentsTest, noCornerOptionMarksTransitBetweenLines) {
     const auto path = IRoutePlanner::mergeLineSegments(kOrientedLines, settingsWith(RouteCornerOption::NONE));
 
-    ASSERT_EQ(2 * kOrientedLines.size(), path.size());
+    // both points of every line, in between the line's end is repeated as start of the transit to the next line
+    ASSERT_EQ(3 * kOrientedLines.size() - 1, path.size());
     for (size_t i = 0; i < kOrientedLines.size(); ++i) {
-        EXPECT_WAYPOINT_EQ(kOrientedLines[i].first, WaypointType::SCAN, path[2 * i]);
-        EXPECT_WAYPOINT_EQ(kOrientedLines[i].second, WaypointType::SCAN, path[2 * i + 1]);
+        SCOPED_TRACE("line " + std::to_string(i));
+        EXPECT_WAYPOINT_EQ(kOrientedLines[i].first, WaypointType::SCAN, path[3 * i]);
+        EXPECT_WAYPOINT_EQ(kOrientedLines[i].second, WaypointType::SCAN, path[3 * i + 1]);
+        if (i + 1 < kOrientedLines.size()) {
+            EXPECT_WAYPOINT_EQ(kOrientedLines[i].second, WaypointType::TRANSIT, path[3 * i + 2]);
+        }
     }
 }
 

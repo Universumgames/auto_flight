@@ -28,6 +28,8 @@ public:
                                const ScanResult& lastCheckedArea);
 
     static void sendCNNClassifierMetadata();
+
+    static void sendServoCalibration(const ServoCalibrationPacket& calibrationPacket);
 #endif
 
 #ifdef FLIGHT_DEVICE_TYPE_BASE_STATION

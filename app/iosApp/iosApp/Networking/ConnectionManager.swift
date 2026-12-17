@@ -20,6 +20,9 @@ final class ConnectionManager {
     /// Callers waiting for the next message on a characteristic from a specific plane.
     @ObservationIgnored internal var waitingRequests: [WaitRequestKey: [(Data?) -> Void]] = [:]
 
+    /// The last queued servo calibration write, see `sendServoCalibration`.
+    @ObservationIgnored private var servoCalibrationWrite: Task<Bool, Never>?
+
     init() {
         bluetooth.onMessage = { [weak self] topic, data in
             self?.onNotify(topic, data)
@@ -84,6 +87,8 @@ final class ConnectionManager {
                 handle(topic, data, packets.decodeBasicCNNClassifierMetadata) { PacketParsing.applyBasicCNNMetadataPacket(state, $0) }
             case .cnnClassifierMetadata:
                 handle(topic, data, packets.decodeCNNClassifierMetadata) { PacketParsing.applyCNNMetadataPacket(state, $0) }
+            case .servoCalibration:
+                handle(topic, data, packets.decodeServoCalibration) { PacketParsing.applyServoCalibrationPacket(state, $0) }
             case .routeHistory, .routeHistoryRequest, .plannedRouteConfirmation, .dataRequest:
                 Log.packets.debug("[\(topic.logName, privacy: .public)] no handler, ignoring \(data.count) bytes")
         }
@@ -155,6 +160,50 @@ final class ConnectionManager {
         return .FAILED
     }
     
+    /// Sends the calibrations to the plane. With `testValues` (raw commands, same order as
+    /// `calibrations`) the plane enters calibration mode and moves its servos there, without
+    /// them it leaves calibration mode.
+    ///
+    /// Writes are queued: the fragments of two concurrent writes would interleave, and a
+    /// packet ending calibration mode must never be overtaken by an older test packet.
+    /// - Returns: whether the base station got the packet, the plane doesn't acknowledge it
+    func sendServoCalibration(
+        planeId: PlaneID,
+        calibrations: [SwiftServoCalibration],
+        testValues: [Int]? = nil,
+        saveOnExit: Bool = false
+    ) async -> Bool {
+        let packet = wire.ServoCalibrationPacket(
+            id: planeId,
+            calibrations: calibrations.map { $0.toWire() },
+            enterCalibrationMode: testValues != nil,
+            testValues: (testValues ?? calibrations.map(\.restValue)).map { Int8(clamping: $0) },
+            saveOnExit: saveOnExit,
+            timestamp: Int64(Date().timeIntervalSince1970)
+        )
+        guard let data = Data(hexEncoded: wire.FrontendPackets.shared.encode(packet: packet)) else { return false }
+        let previous = servoCalibrationWrite
+        let write = Task {
+            _ = await previous?.value
+            do {
+                try await bluetooth.write(.servoCalibration, data: data)
+                Log.requests.info("Sent servo calibration to plane \(planeId, privacy: .public), test mode: \(testValues != nil)")
+                return true
+            } catch {
+                Log.requests.error("Sending servo calibration to plane \(planeId, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+                return false
+            }
+        }
+        servoCalibrationWrite = write
+        return await write.value
+    }
+
+    /// Refreshes `PlaneInfo.servoCalibrations` from the base station's cache and the plane.
+    func requestServoCalibration(_ sourceId: PlaneID) {
+        Task { _ = await bluetooth.requestRefresh(.servoCalibration) }
+        requestUpdate(sourceId, wire.PacketType.SERVO_CALIBRATION)
+    }
+
     private func requestUpdate(_ sourceId: PlaneID, _ type: wire.PacketType){
         Task {
             guard let data = Data(hexEncoded: wire.FrontendPackets.shared.encode(packet: wire.DataRequestPacket(id: sourceId, requestedType: type, timestamp: 0))) else {

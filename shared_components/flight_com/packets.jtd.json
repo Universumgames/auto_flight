@@ -30,6 +30,7 @@
       "SENSOR_UPDATE": { "value": "0x10", "packet": "SensorUpdate", "group": "sensors" },
       "POSITION": { "value": "0x11", "packet": "PositionUpdate" },
       "COMPONENT_STATUS": { "value": "0x12", "packet": "ComponentStatus" },
+      "SERVO_CALIBRATION": { "value": "0x20", "packet": "ServoCalibrationPacket" },
       "PLANNED_ROUTE": { "value": "0x30", "packet": "PlannedRoutePacket", "group": "flight data", "description": "the planned route by the plane to cover a specified area" },
       "PLANNED_AREA": { "value": "0x31", "packet": "PlannedAreaPacket", "description": "the area the plane has to cover" },
       "ROUTE_HISTORY": { "value": "0x32", "packet": "FlightHistoryPacket", "description": "the complete history of the plane's route since takeoff" },
@@ -159,10 +160,10 @@
         }
     },
     "WaypointType": {
-      "enum": ["scan", "transit", "takeoff", "landing"],
+      "enum": ["scan", "transit", "takeoff", "landing", "none"],
         "metadata": {
-            "values": { "scan": "0", "transit": "1", "takeoff": "2", "landing": "3" },
-            "descriptions": { "scan": "the plane is scanning the area", "transit": "the plane is flying to the next scan waypoint", "takeoff": "the plane is taking off", "landing": "the plane is landing" }
+            "values": { "scan": "0", "transit": "1", "takeoff": "2", "landing": "3", "none": "4" },
+            "descriptions": { "scan": "the plane is scanning the area", "transit": "the plane is flying to the next scan waypoint", "takeoff": "the plane is taking off", "landing": "the plane is landing", "none": "no specific type" }
         }
     },
     "Waypoint": {
@@ -469,6 +470,31 @@
           "}"
         ]
       }
+    },
+    "ControlCommand": {
+      "enum": ["thrust", "pitch", "rudder", "aileron_diff"],
+      "metadata": {
+        "values": { "thrust": "0x01", "pitch": "0x02", "rudder": "0x03", "aileron_diff": "0x04" },
+        "descriptions": { "thrust": "Motor speed, percentage", "pitch": "Up/Down, signed int", "rudder": "Left/Right Rudder, signed int", "aileron_diff": "Left/Right Aileron difference in pitch, signed int" }
+      }
+    },
+    "ServoCalibration": {
+      "properties": {
+        "type": { "ref": "ControlCommand" },
+        "min": { "type": "int32" },
+        "max": { "type": "int32" },
+        "neutral": { "type": "int32" },
+        "reverse": { "type": "boolean" }
+      }
+    },
+    "ServoCalibrationPacket": {
+      "properties": {
+        "calibrations": { "elements": { "ref": "ServoCalibration" } },
+        "enterCalibrationMode": { "type": "boolean", "metadata": { "description": "true = enter calibration mode, false = exit calibration mode" } },
+        "testValues": { "elements": { "type": "int8" }, "metadata": { "description": "test values for the servos, in the same order as calibrations" } },
+        "saveOnExit": { "type": "boolean", "metadata": { "description": "true = save the calibrations when exiting calibration mode, false = discard changes" } }
+      },
+      "metadata": { "extends": "BasePacket", "kotlinDecoder": "decodeServoCalibration" }
     }
   }
 }

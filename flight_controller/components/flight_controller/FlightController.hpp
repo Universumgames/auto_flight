@@ -18,9 +18,11 @@ public:
 
     void init();
 
-    [[nodiscard]] Coordinate getNextWaypoint() const;
+    [[nodiscard]] std::optional<Waypoint> getNextWaypoint() const;
 
 private:
+
+    std::optional<ServoCalibrationPacket> lastCalibrationPacket;
 
     size_t nextWaypointIndex = 0;
 
@@ -56,7 +58,9 @@ private:
 
     void updateConnectionStates();
 
+    [[nodiscard]] WaypointType getCurrentPathType() const;
 
+    void setServosForCalibrationMode();
 };
 
 

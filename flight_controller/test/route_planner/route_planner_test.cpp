@@ -217,12 +217,17 @@ TEST(SweepPathTest, sharpCornersAlternateFlightDirection) {
     const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings);
 
     ASSERT_GE(lines.size(), 2u);
-    ASSERT_EQ(2 * lines.size(), path.size());
+    // both points of every line, in between the line's end is repeated as start of the transit to the next line
+    ASSERT_EQ(3 * lines.size() - 1, path.size());
     for (size_t i = 0; i < lines.size(); ++i) {
         const bool eastbound = i % 2 == 0;
         SCOPED_TRACE("line " + std::to_string(i));
-        EXPECT_WAYPOINT_EQ(eastbound ? lines[i].first : lines[i].second, WaypointType::SCAN, path[2 * i]);
-        EXPECT_WAYPOINT_EQ(eastbound ? lines[i].second : lines[i].first, WaypointType::SCAN, path[2 * i + 1]);
+        const auto& lineEnd = eastbound ? lines[i].second : lines[i].first;
+        EXPECT_WAYPOINT_EQ(eastbound ? lines[i].first : lines[i].second, WaypointType::SCAN, path[3 * i]);
+        EXPECT_WAYPOINT_EQ(lineEnd, WaypointType::SCAN, path[3 * i + 1]);
+        if (i + 1 < lines.size()) {
+            EXPECT_WAYPOINT_EQ(lineEnd, WaypointType::TRANSIT, path[3 * i + 2]);
+        }
     }
 }
 

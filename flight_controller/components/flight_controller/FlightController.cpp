@@ -24,6 +24,7 @@
 #include "OledDisplay.hpp"
 #include "types.hpp"
 #include "CameraComMaster.hpp"
+#include "ServoConfig.hpp"
 
 static FlightControllerClass* flight_controller = nullptr;
 
@@ -57,7 +58,8 @@ void FlightControllerClass::init() {
     CameraComMaster.init();
     if (auto metadata = CameraComMaster.getCNNClassifierMetadata()) {
         FlightStorage.updateCNNClassifierMetadata(*metadata);
-    } else {
+    }
+    else {
         ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Could not read the classifier metadata from the camera controller");
     }
     Magnetometer.begin();
@@ -65,6 +67,7 @@ void FlightControllerClass::init() {
     Barometer.begin();
     Battery.begin();
     OledDisplay.begin();
+    ServoConfig.init();
 
     Flight_Communication::begin();
 
@@ -85,7 +88,7 @@ void FlightControllerClass::init() {
     FlightStorage.registerDataChangeCallback([this](uint32_t) {
         ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Planned area changed, recalculating route");
         // Recalculate the route based on the new planned area
-            this->recalculateRoute(FlightStorage.getPlannedArea());
+        this->recalculateRoute(FlightStorage.getPlannedArea());
     }, FlightStorageClass::DataUpdateType::AREA);
 
     vTaskDelay(pdMS_TO_TICKS(200));
@@ -98,13 +101,13 @@ void FlightControllerClass::flightTaskEntry(void* param) {
 
 [[noreturn]] void FlightControllerClass::flightTask() {
     while (true) {
-
         auto currentTime = GPS_Reader.getGPSLatestTime();
         auto batteryPercentage = Battery.getVoltagePercentage();
         ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Battery percentage: %d%%", batteryPercentage);
         FlightStorage.updatePlaneBatteryPercentage(batteryPercentage, currentTime);
         //auto planeAngle = Gyroscope.getAngle();
-        auto position = FlightStorage.updatePlanePosition(GPS_Reader.getCurrentPosition().value_or(Coordinate::invalid()), currentTime);
+        auto position = FlightStorage.updatePlanePosition(
+            GPS_Reader.getCurrentPosition().value_or(Coordinate::invalid()), currentTime);
         auto pressure = FlightStorage.updatePlanePressure(Barometer.getPressure(), currentTime);
         vTaskDelay(1);
         auto groundPressure = FlightStorage.getBasePressure();
@@ -118,17 +121,23 @@ void FlightControllerClass::flightTaskEntry(void* param) {
         //ESP_LOGI("GNDANG", "roll: %f, pitch: %f, yaw deg: %f", planeAngle.roll, planeAngle.pitch, planeAngle.yaw);
         //ESP_LOGI("MAGN", "x: %.1f mG, y: %.1f mG, z: %.1f mG, heading: %.1f deg, ready: %d, overflow: %d", magnetHeading.x, magnetHeading.y, magnetHeading.z, compassHeading, Magnetometer.isAvailable(), Magnetometer.isOverflow());
 
-        ESP_LOGI("ATTITUDE", "roll: %.2f deg, pitch: %.2f deg, heading: %.2f deg", planeAngle.roll, planeAngle.pitch, compassHeading);
+        ESP_LOGD("ATTITUDE", "roll: %.2f deg, pitch: %.2f deg, heading: %.2f deg", planeAngle.roll, planeAngle.pitch,
+                 compassHeading);
 
         updateConnectionStates();
 
         // advance waypoint index if close enough, then steer
         checkAndAdvanceWaypoint(position);
 
-        steerToWaypoint(getNextWaypoint(), currentAltitude, planeAngle, compassHeading);
-        auto checkedArea = checkArea(currentAltitude, position);
-        if (checkedArea.has_value()) {
-            lastCheckedArea = checkedArea.value();
+        if (lastCalibrationPacket.has_value() && lastCalibrationPacket->enterCalibrationMode) {
+            setServosForCalibrationMode();
+            continue;
+        }
+        if (getNextWaypoint().has_value())
+            steerToWaypoint(getNextWaypoint()->coordinate, currentAltitude, planeAngle, compassHeading);
+        if (getCurrentPathType() == WaypointType::SCAN) {
+            auto checkedArea = checkArea(currentAltitude, position);
+            lastCheckedArea = checkedArea.value_or(lastCheckedArea);
         }
         vTaskDelay(pdMS_TO_TICKS(50));
     }
@@ -170,7 +179,10 @@ void FlightControllerClass::sendUpdateTaskEntry(void* param) {
         Flight_Communication::sendPosition();
         Flight_Communication::sendSensorUpdate();
         Flight_Communication::sendComponentStatus();
-        Flight_Communication::sendFlightData(FlightStorage.getFlightState(), nextWaypointIndex, getNextWaypoint(),
+        Flight_Communication::sendFlightData(FlightStorage.getFlightState(), nextWaypointIndex,
+                                             getNextWaypoint().transform([](const Waypoint& wp) {
+                                                 return wp.coordinate;
+                                             }).value_or(Coordinate::invalid()),
                                              targetAltitude, lastCheckedArea);
         vTaskDelay(pdMS_TO_TICKS(CONFIG_SEND_UPDATE_INTERVAL_MS));
     }
@@ -211,7 +223,8 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
     case PacketType::PLANNED_AREA: {
         auto plannedArea = reinterpret_cast<PlannedAreaPacket*>(decodedPacket.get());
         ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Received planned area with %d points", plannedArea->getShape().size());
-        if (*plannedArea == FlightStorage.getPlannedArea()) { // shape, no-fly zones and settings
+        if (*plannedArea == FlightStorage.getPlannedArea()) {
+            // shape, no-fly zones and settings
             ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Received planned area is the same as current");
             break;
         }
@@ -254,12 +267,43 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
             Flight_Communication::sendCNNClassifierMetadata();
             break;
         case PacketType::FLIGHT_DATA:
-            Flight_Communication::sendFlightData(FlightStorage.getFlightState(), nextWaypointIndex, getNextWaypoint(),
+            Flight_Communication::sendFlightData(FlightStorage.getFlightState(), nextWaypointIndex,
+                                                 getNextWaypoint()->coordinate,
                                                  targetAltitude, lastCheckedArea);
+            break;
+        case PacketType::SERVO_CALIBRATION:
+            Flight_Communication::sendServoCalibration(lastCalibrationPacket.value_or(
+                ServoCalibrationPacket(GPS_Reader.getGPSLatestTime(), ServoConfig.getCalibrations(), false, {})));
             break;
         default:
             ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Unhandled requested type: 0x%02x", request->requestedType);
             break;
+        }
+        break;
+    }
+    case PacketType::SERVO_CALIBRATION: {
+        auto calibrationPacket = reinterpret_cast<ServoCalibrationPacket*>(decodedPacket.get());
+        ESP_LOGI(TAG_FLIGHT_CONTROLLER,
+                 "Received servo calibration packet with %d calibrations, enterCalibrationMode=%d",
+                 calibrationPacket->calibrations.size(), calibrationPacket->enterCalibrationMode);
+        if (FlightStorage.getFlightState() == FlightState::FLYING)
+            return;
+        lastCalibrationPacket = *calibrationPacket;
+        for (const auto& calibration : calibrationPacket->calibrations) {
+            if (!ServoConfig.setCalibration(calibration)) {
+                ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Failed to set servo calibration for type %d",
+                         static_cast<int>(calibration.type));
+            }
+            else {
+                ESP_LOGI(TAG_FLIGHT_CONTROLLER,
+                         "Set servo calibration for type %d: min=%d, neutral=%d, max=%d, reverse=%d",
+                         static_cast<int>(calibration.type), calibration.min, calibration.neutral, calibration.max,
+                         calibration.reverse);
+            }
+        }
+        if (!calibrationPacket->enterCalibrationMode && calibrationPacket->saveOnExit) {
+            ServoConfig.save();
+            ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Saved servo calibrations to storage");
         }
         break;
     }
@@ -270,14 +314,27 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
 }
 
 
-Coordinate FlightControllerClass::getNextWaypoint() const {
+std::optional<Waypoint> FlightControllerClass::getNextWaypoint() const {
     auto plannedRoute = FlightStorage.getPlannedRoute();
     if (nextWaypointIndex < plannedRoute.getRoute().size()) {
-        return plannedRoute.getRoute()[nextWaypointIndex].coordinate;
+        return plannedRoute.getRoute()[nextWaypointIndex];
     }
-    return COORDINATE_INIT_INVALID();
+    return std::nullopt;
 }
 
+WaypointType FlightControllerClass::getCurrentPathType() const {
+    if (FlightStorage.getPlannedRoute().getRoute().empty()) {
+        return WaypointType::NONE;
+    }
+    auto lastWaypoint = nextWaypointIndex > 0
+                            ? std::optional(FlightStorage.getPlannedRoute().getRoute()[nextWaypointIndex - 1])
+                            : std::nullopt;
+    if (!lastWaypoint.has_value()) {
+        return WaypointType::NONE;
+    }
+    auto nextWaypoint = getNextWaypoint();
+    return nextWaypoint.transform([](const Waypoint& w) { return w.type; }).value_or(WaypointType::NONE);
+}
 
 void FlightControllerClass::recalculateRoute(const PlannedAreaPacket& newPlannedArea) {
     if (newPlannedArea.getShape().empty()) {
@@ -318,7 +375,7 @@ void FlightControllerClass::steerToWaypoint(Coordinate waypoint, float height, G
                                             float compassHeading) {
     ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Steering to waypoint: %s", waypoint.toString().c_str());
     // --- Rudder: steer toward waypoint ---
-    int8_t rudder = 0;
+    int8_t rudder = 50;
     if (FlightStorage.getFlightState() == FlightState::FLYING && !Coordinate::isInvalid(waypoint)) {
         auto currentPosition = GPS_Reader.getCurrentPosition().value_or(Coordinate::invalid());
         if (!Coordinate::isInvalid(currentPosition)) {
@@ -344,7 +401,23 @@ void FlightControllerClass::steerToWaypoint(Coordinate waypoint, float height, G
     ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Pitch: pitch=%.1f target=%.1f err=%.1f out=%d",
              angle.pitch, targetPitch, pitchError, pitch);
 
-    MotorComMaster.sendFullControlPacket(aileron, pitch, thrust, rudder);
+    const auto servoOut = ServoConfig.apply({
+        .thrust = thrust,
+        .pitch = pitch,
+        .rudder = rudder,
+        .aileronDiff = aileron
+    });
+    MotorComMaster.sendFullControlPacket(servoOut.aileronDiff, servoOut.pitch, servoOut.thrust, servoOut.rudder);
+}
+
+void FlightControllerClass::setServosForCalibrationMode() {
+    if (lastCalibrationPacket.has_value()) {
+        const auto& calibrations = lastCalibrationPacket->calibrations;
+        for (size_t i = 0; i < calibrations.size(); i++) {
+            MotorComMaster.setCommand(calibrations[i].type, lastCalibrationPacket->testValues[i]);
+        }
+        MotorComMaster.sendFullControlPacket();
+    }
 }
 
 std::optional<ScanResult> FlightControllerClass::checkArea(float height, Coordinate currentPosition) {

@@ -107,6 +107,9 @@ std::unique_ptr<BasePacket> Flight_Communication::decodePacket(const uint8_t* da
             ESP_LOGW(TAG_FLIGHT_COMMUNICATION, "Not decoding %s packet, classifier metadata is not handled here",
                      packetTypeName(basePacket.type));
             break;
+        case PacketType::SERVO_CALIBRATION:
+            auto calibrationPacket = new ServoCalibrationPacket(data, len);
+            return std::unique_ptr<ServoCalibrationPacket>(calibrationPacket);
         }
     }
     catch (const nlohmann::json::exception& e) {

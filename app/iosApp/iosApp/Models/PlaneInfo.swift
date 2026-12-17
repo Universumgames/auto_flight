@@ -53,6 +53,9 @@ final class PlaneInfo {
     var area: AreaData?
     var nextRouteWaypoint: Coordinate?
     
+    /// Last calibration reported by or saved to the plane, nil if unknown.
+    var servoCalibrations: [SwiftServoCalibration]?
+
     var cnnClassifierInfo: wire.CNNClassifierMetadata? = nil
 
     var wizardStep: [ConfigurationState] = []

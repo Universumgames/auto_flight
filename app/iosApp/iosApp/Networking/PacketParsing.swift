@@ -108,6 +108,22 @@ enum PacketParsing {
         // TODO: implement area define, add to storage as well
     }
     
+    /// Ignores test mode packets (the base station can echo our own) and empty ones that only end
+    /// test mode: neither says what the plane's saved calibration is.
+    static func applyServoCalibrationPacket(
+        _ current: AppState,
+        _ packet: wire.ServoCalibrationPacket
+    ) {
+        if packet.sourceId == SharedLogic.BASE_ID || packet.enterCalibrationMode || packet.calibrations.isEmpty {
+            return
+        }
+        let plane = self.plane(current, id: packet.sourceId)
+        let received = packet.calibrations.map(SwiftServoCalibration.init(calibration:))
+        plane.servoCalibrations = (plane.servoCalibrations ?? SwiftServoCalibration.defaults).map { calibration in
+            received.first { $0.type == calibration.type } ?? calibration
+        }
+    }
+
     static func applyFlightDataPacket(
         _ current: AppState,
         _ packet: wire.FlightPacket

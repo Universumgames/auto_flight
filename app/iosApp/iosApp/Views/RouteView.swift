@@ -59,7 +59,7 @@ struct RouteView: View {
             .frame(minHeight: 400, maxHeight: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal)
-
+            
             if plannedRoute.isEmpty {
                 HStack {
                     ProgressView()
@@ -76,6 +76,12 @@ struct RouteView: View {
         }
         .onDisappear {
             pollTask?.cancel()
+        }
+        .onChange(of: appState.planes[planeId]?.plannedRoute, initial: false){
+            _,_  in
+            if let route = appState.planes[planeId]?.plannedRoute, !route.isEmpty{
+                plannedRoute = route
+            }
         }
     }
 

@@ -2,8 +2,6 @@
 
 #ifndef NATIVE_BUILD
 
-#include <bits/codecvt.h>
-
 #include "FreeRTOSConfig.h"
 #include "i2c_manager.hpp"
 #include "portmacro.h"

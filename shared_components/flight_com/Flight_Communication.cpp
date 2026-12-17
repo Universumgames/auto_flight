@@ -119,4 +119,11 @@ void Flight_Communication::sendCNNClassifierMetadata() {
     metadata.id = DeviceId::get32();
     sendPacket(metadata);
 }
+
+void Flight_Communication::sendServoCalibration(const ServoCalibrationPacket& calibrationPacket) {
+    ServoCalibrationPacket packet = calibrationPacket;
+    packet.updateTimestamp(GPS_Reader.getGPSLatestTime());
+    packet.id = DeviceId::get32();
+    sendPacket(packet);
+}
 #endif

@@ -1,5 +1,5 @@
 #pragma once
-#include "../flight_com/types.hpp"
+#include "types.hpp"
 
 float latitudeDiffToMeters(float latitudeDiff);
 float longitudeDiffToMeters(float longitudeDiff, float atLatitude);

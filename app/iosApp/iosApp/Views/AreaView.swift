@@ -10,6 +10,7 @@ struct AreaView: View {
     @State private var polygon: [Coordinate] = []
     @State private var routeSettings: SwiftRouteSettings = .standard
     @State private var loading = false
+    @State private var showServoCalibration = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -30,6 +31,18 @@ struct AreaView: View {
                     routeSettings: $routeSettings,
                     readOnly: false
                 )
+                Button {
+                    showServoCalibration = true
+                } label: {
+                    HStack {
+                        Text("area.btn.servoCalibration")
+                        Spacer()
+                        Image(systemName: "slider.horizontal.3")
+                            .foregroundStyle(.secondary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .padding()
             .background(Color(.secondarySystemBackground))
@@ -55,6 +68,9 @@ struct AreaView: View {
         .navigationBarTitleDisplayMode(.inline)
         .padding(.bottom)
         .connectedToolbar(planeId: planeId)
+        .sheet(isPresented: $showServoCalibration) {
+            ServoCalibrationView(planeId: planeId)
+        }
         .task {
             loading = true
             let areaDefinition = await connectionManager.cache.readArea(planeId)

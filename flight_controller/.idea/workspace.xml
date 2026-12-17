@@ -35,6 +35,7 @@
       <config projectName="flight_controller" targetName="__idf_espressif__mpu6050" />
       <config projectName="flight_controller" targetName="encrypted-bootloader-flash" />
       <config projectName="flight_controller" targetName="__idf_esp_driver_tsens" />
+      <config projectName="flight_controller" targetName="__idf_servo_config" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_cam" />
       <config projectName="flight_controller" targetName="efuse_test_table" />
       <config projectName="flight_controller" targetName="__idf_esp_stdio" />
@@ -138,6 +139,7 @@
       <config projectName="flight_controller" targetName="gen_project_binary" />
       <config projectName="flight_controller" targetName="size-files" />
       <config projectName="flight_controller" targetName="idf_component_camera_com_master" />
+      <config projectName="flight_controller" targetName="idf_component_servo_config" />
       <config projectName="flight_controller" targetName="__idf_minmea" />
       <config projectName="flight_controller" targetName="idf_component_flight_data" />
       <config projectName="flight_controller" targetName="__idf_esp-tls" />
@@ -247,15 +249,32 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="add mote explicit compile warnings">
-      <change beforePath="$PROJECT_DIR$/../base_station/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../base_station/sdkconfig" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/sdkconfig" afterDir="false" />
+    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="supress esp idfs cmake configuration warnings">
+      <change afterPath="$PROJECT_DIR$/.idea/runConfigurations/gen_packets.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Localizable.xcstrings" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Localizable.xcstrings" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Models/BluetoothUUIDs.generated.swift" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Models/PlaneInfo.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Models/PlaneInfo.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/PacketParsing.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/PacketParsing.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/AreaView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/AreaView.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/RouteView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/RouteView.swift" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sdkconfig" beforeDir="false" afterPath="$PROJECT_DIR$/sdkconfig" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/flight_controller/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/flight_controller/FlightController.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/FlightController.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/motor_com/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/components/motor_com/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/motor_com/MotorCommunication.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/motor_com/MotorCommunication.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/motor_com_master/MotorComMaster_esp.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/motor_com_master/MotorComMaster_esp.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/route_planner/iroute_planner_test.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/test/route_planner/iroute_planner_test.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/route_planner/route_planner_test.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/test/route_planner/route_planner_test.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../hardware/cockpit/print.3mf" beforeDir="false" afterPath="$PROJECT_DIR$/../hardware/cockpit/print.3mf" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../vision_controller/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../vision_controller/sdkconfig" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/sdkconfig" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/Flight_Communication.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/PacketCodec.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/PacketCodec.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_data/geo_helper.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_data/geo_helper.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_data/serializer.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_data/serializer.hpp" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -440,61 +459,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.056606182087919" />
-      <entry key="MS500" value="1.9895483007640486" />
-      <entry key="S2" value="4.282198409882246" />
-      <entry key="S5" value="6.479855622207637" />
-      <entry key="S10" value="7.88931558702326" />
-      <entry key="S30" value="9.198410590903421" />
-      <entry key="S60" value="9.812407096244844" />
-      <entry key="M2" value="11.76025970009798" />
-      <entry key="M5" value="17.219819448902594" />
-      <entry key="M10" value="23.016598332331586" />
-      <entry key="M15" value="27.980624372394633" />
-      <entry key="M30" value="38.70272454049911" />
-      <entry key="H1" value="48.816493167377104" />
-      <entry key="H2" value="56.17703170233076" />
-      <entry key="H4" value="65.86558394006775" />
-      <entry key="D1" value="196.4639332096767" />
-      <entry key="W1" value="1261.7928495415983" />
+      <entry key="MS100" value="1.2103503888193306E-8" />
+      <entry key="MS500" value="0.02609649748213654" />
+      <entry key="S2" value="0.4019254953716144" />
+      <entry key="S5" value="0.6944825583197577" />
+      <entry key="S10" value="0.836270822360237" />
+      <entry key="S30" value="1.2758395684328376" />
+      <entry key="S60" value="3.0682096166893915" />
+      <entry key="M2" value="8.491050376915863" />
+      <entry key="M5" value="22.10469986654592" />
+      <entry key="M10" value="33.46440939327762" />
+      <entry key="M15" value="38.9573532797375" />
+      <entry key="M30" value="45.699784173047775" />
+      <entry key="H1" value="50.72796869349102" />
+      <entry key="H2" value="64.96598306115565" />
+      <entry key="H4" value="103.0617654167808" />
+      <entry key="D1" value="308.91048452434933" />
+      <entry key="W1" value="1393.690291616411" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="0.0" />
-      <entry key="S5" value="5.076857113362053E-165" />
-      <entry key="S10" value="7.125207003598678E-83" />
-      <entry key="S30" value="4.173443213946576E-28" />
-      <entry key="S60" value="2.3234161730863947E-14" />
-      <entry key="M2" value="2.3544396150645965E-7" />
-      <entry key="M5" value="0.004799459873188533" />
-      <entry key="M10" value="0.13717135037445571" />
-      <entry key="M15" value="0.4213173543495003" />
-      <entry key="M30" value="1.2968460198280856" />
-      <entry key="H1" value="2.2771311739653295" />
-      <entry key="H2" value="3.080895945849476" />
-      <entry key="H4" value="4.978447748332436" />
-      <entry key="D1" value="28.268973466436485" />
-      <entry key="W1" value="227.16552256385322" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0000029100996812" />
+      <entry key="S5" value="1.0061059599808044" />
+      <entry key="S10" value="1.080441697062912" />
+      <entry key="S30" value="1.6962727724127125" />
+      <entry key="S60" value="3.1568532505258786" />
+      <entry key="M2" value="6.793519954043783" />
+      <entry key="M5" value="14.327689761589367" />
+      <entry key="M10" value="19.62442702071256" />
+      <entry key="M15" value="21.98640441352998" />
+      <entry key="M30" value="24.75507276511615" />
+      <entry key="H1" value="26.824788077433745" />
+      <entry key="H2" value="32.46445334897322" />
+      <entry key="H4" value="45.198729104627354" />
+      <entry key="D1" value="93.39733468022338" />
+      <entry key="W1" value="298.2812667603323" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.035247165638528" />
-      <entry key="MS500" value="1.9826519984505644" />
-      <entry key="S2" value="4.278743263397381" />
-      <entry key="S5" value="6.477744727483774" />
-      <entry key="S10" value="7.888019014774582" />
-      <entry key="S30" value="9.197896859277282" />
-      <entry key="S60" value="9.81190626360512" />
-      <entry key="M2" value="11.759085264408657" />
-      <entry key="M5" value="17.222862023558974" />
-      <entry key="M10" value="23.1511334604312" />
-      <entry key="M15" value="28.398502781049153" />
-      <entry key="M30" value="39.99566754978988" />
-      <entry key="H1" value="51.09056072662984" />
-      <entry key="H2" value="59.25597616313379" />
-      <entry key="H4" value="70.84273886549131" />
-      <entry key="D1" value="224.73215246856154" />
-      <entry key="W1" value="1488.957437969872" />
+      <entry key="MS100" value="1.1092946457861641E-5" />
+      <entry key="MS500" value="0.10906914710338546" />
+      <entry key="S2" value="0.8542391886942459" />
+      <entry key="S5" value="1.4100842745199107" />
+      <entry key="S10" value="1.751349636679178" />
+      <entry key="S30" value="2.896012601593106" />
+      <entry key="S60" value="6.154869247668347" />
+      <entry key="M2" value="15.201053856129272" />
+      <entry key="M5" value="36.35334612984788" />
+      <entry key="M10" value="53.03199700521257" />
+      <entry key="M15" value="60.90055230828634" />
+      <entry key="M30" value="70.430087158517" />
+      <entry key="H1" value="77.53921538139817" />
+      <entry key="H2" value="97.42218893340632" />
+      <entry key="H4" value="148.25465899159795" />
+      <entry key="D1" value="402.30572648695744" />
+      <entry key="W1" value="1691.9704192437139" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -559,6 +578,7 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "Python.Visualise Corners.executor": "Run",
     "Python.attitude_view.executor": "Run",
+    "Python.gen_packets.executor": "Run",
     "Python.mag_calibrate.executor": "Run",
     "RunOnceActivity.MCP Project settings loaded": "true",
     "RunOnceActivity.RadMigrateCodeStyle": "true",
@@ -1267,6 +1287,11 @@
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
     </configuration>
+    <configuration name="__idf_servo_config" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="__idf_servo_config" CONFIG_NAME="Debug-ESP-IDF">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="__idf_soc" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="__idf_soc" CONFIG_NAME="Debug-ESP-IDF">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
@@ -1557,6 +1582,11 @@
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
     </configuration>
+    <configuration name="idf_component_servo_config" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="idf_component_servo_config" CONFIG_NAME="Debug-Native-Tests">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="lib" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="lib" CONFIG_NAME="Debug-ESP-IDF">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
@@ -1775,6 +1805,7 @@
       <item itemvalue="CMake Application.__idf_flight_com" />
       <item itemvalue="CMake Application.flight_com_ble_protocol" />
       <item itemvalue="CMake Application.idf_component_route_planner" />
+      <item itemvalue="CMake Application.idf_component_servo_config" />
       <item itemvalue="CMake Application.__idf_esp-idf-lib__ads111x" />
       <item itemvalue="CMake Application.__idf_espressif__mpu6050" />
       <item itemvalue="CMake Application.__idf_jgromes__radiolib" />
@@ -1916,6 +1947,7 @@
       <item itemvalue="CMake Application.__idf_protocomm" />
       <item itemvalue="CMake Application.__idf_rt" />
       <item itemvalue="CMake Application.__idf_sdmmc" />
+      <item itemvalue="CMake Application.__idf_servo_config" />
       <item itemvalue="CMake Application.__idf_soc" />
       <item itemvalue="CMake Application.__idf_spi_flash" />
       <item itemvalue="CMake Application.__idf_spiffs" />
@@ -1932,6 +1964,7 @@
       <item itemvalue="Google Test.flight_controller_test" />
       <item itemvalue="Google Test.Visualisation Tests" />
       <item itemvalue="Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners" />
+      <item itemvalue="Python.gen_packets" />
       <item itemvalue="Python.Visualise Corners" />
       <item itemvalue="Python.attitude_view" />
       <item itemvalue="Python.mag_calibrate" />
@@ -1946,6 +1979,12 @@
   </component>
   <component name="SelectedDebugProfileService"><![CDATA[{
   "profileIdByStamp": [
+    {
+      "first": {
+        "##RUN_CONFIGURATION##": "Python.gen_packets"
+      },
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+    },
     {
       "first": {
         "##RUN_CONFIGURATION##": "CMake Application.Upload & Monitor",
@@ -2014,7 +2053,7 @@
       "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     }
   ],
-  "modificationCount": 74
+  "modificationCount": 75
 }]]></component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
@@ -2196,7 +2235,6 @@
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/spiffs/spiffs" />
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/unity/unity" />
     </ignored-roots>
-    <MESSAGE value="fix sbus transistor orientation in schematic, increase resistors of sbus transistor" />
     <MESSAGE value="more complex cnn results printed and sent" />
     <MESSAGE value="fix battery connector order" />
     <MESSAGE value="fix barometer size and level shifter pin spacing" />
@@ -2221,7 +2259,8 @@
     <MESSAGE value="fix warnings and update oled text" />
     <MESSAGE value="update radiolib library and move to standard component directory" />
     <MESSAGE value="add mote explicit compile warnings" />
-    <option name="LAST_COMMIT_MESSAGE" value="add mote explicit compile warnings" />
+    <MESSAGE value="supress esp idfs cmake configuration warnings" />
+    <option name="LAST_COMMIT_MESSAGE" value="supress esp idfs cmake configuration warnings" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
