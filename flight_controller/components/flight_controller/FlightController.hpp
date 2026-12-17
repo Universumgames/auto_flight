@@ -22,7 +22,6 @@ public:
 
 private:
 
-    bool plannedAreaChanged = false;
     size_t nextWaypointIndex = 0;
 
     float targetAltitude = 60.0f; // meters; matches route planner cruise altitude

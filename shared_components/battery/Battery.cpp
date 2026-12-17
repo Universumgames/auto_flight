@@ -64,7 +64,7 @@ uint32_t BatteryClass::readChannelMillivolts(const ads111x_mux_t mux) {
     return static_cast<uint32_t>(adcVolts * voltageDividerRatio * 1000.0f);
 }
 
-std::array<int, MAX_BATTERY_CELL_COUNT> BatteryClass::getCellVoltagesMillivolts() {
+std::array<uint32_t, 3> BatteryClass::getCellVoltagesMillivolts() {
     // Indexed by the cell whose positive tap is read (0 = cell1+, nearest B-).
     // Plane PCB (JST-XH balance header): pin 4 = B- = GND (via JP3), pin 3
     // (cell1+) -> AIN2, pin 2 (cell2+) -> AIN1, pin 1 (cell3+/pack+) -> AIN0.
@@ -73,14 +73,15 @@ std::array<int, MAX_BATTERY_CELL_COUNT> BatteryClass::getCellVoltagesMillivolts(
         ADS111X_MUX_2_GND, ADS111X_MUX_1_GND, ADS111X_MUX_0_GND
     };
 
-    std::array<int, MAX_BATTERY_CELL_COUNT> cumulativeMillivolts{};
+    std::array<uint32_t, MAX_BATTERY_CELL_COUNT> cumulativeMillivolts{};
     for (int i = 0; i < batteryCellCount; i++) {
         cumulativeMillivolts[i] = readChannelMillivolts(channelMux[i]);
         ESP_LOGD(TAG_BATTERY, "Read cumulative voltage for cell %d: %d mV", i + 1, cumulativeMillivolts[i]);
     }
 
-    std::array<int, MAX_BATTERY_CELL_COUNT> cellVoltages{};
-    int previous = 0;
+
+    std::array<uint32_t, MAX_BATTERY_CELL_COUNT> cellVoltages{};
+    uint32_t previous = 0;
     for (int i = 0; i < batteryCellCount; i++) {
         cellVoltages[i] = cumulativeMillivolts[i] - previous;
         previous = cumulativeMillivolts[i];
@@ -93,8 +94,8 @@ std::array<int, MAX_BATTERY_CELL_COUNT> BatteryClass::getCellVoltagesMillivolts(
 
 uint32_t BatteryClass::getVoltageMillivolts() {
     const auto cells = getCellVoltagesMillivolts();
-    int sum = 0;
-    for (const int cellMillivolts : cells) {
+    uint32_t sum = 0;
+    for (const uint32_t cellMillivolts : cells) {
         sum += cellMillivolts;
     }
     return sum / batteryCellCount;

@@ -82,6 +82,12 @@ void FlightControllerClass::init() {
         ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Planned route sent");
     }, FlightStorageClass::DataUpdateType::ROUTE);
 
+    FlightStorage.registerDataChangeCallback([this](uint32_t) {
+        ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Planned area changed, recalculating route");
+        // Recalculate the route based on the new planned area
+            this->recalculateRoute(FlightStorage.getPlannedArea());
+    }, FlightStorageClass::DataUpdateType::AREA);
+
     vTaskDelay(pdMS_TO_TICKS(200));
 }
 
@@ -92,9 +98,6 @@ void FlightControllerClass::flightTaskEntry(void* param) {
 
 [[noreturn]] void FlightControllerClass::flightTask() {
     while (true) {
-        if (plannedAreaChanged) {
-            recalculateRoute(FlightStorage.getPlannedArea());
-        }
 
         auto currentTime = GPS_Reader.getGPSLatestTime();
         auto batteryPercentage = Battery.getVoltagePercentage();
@@ -175,19 +178,21 @@ void FlightControllerClass::sendUpdateTaskEntry(void* param) {
 
 void FlightControllerClass::communicationCallback(LoRaPacket packet) {
     auto decodedPacket = Flight_Communication::decodePacket(packet);
+    /// invalid packet, ignore
     if (!decodedPacket) {
         ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Received invalid packet");
-        return; // invalid packet, ignore
+        return;
     }
     auto basePacket = decodedPacket.get();
 
     ESP_LOGD(TAG_FLIGHT_CONTROLLER, "Received packet of type 0x%02x at time %ld", basePacket->type,
              basePacket->timestamp);
 
+    /// ignore packets from other planes
     if (basePacket->id != 0 && basePacket->id != DeviceId::get32()) {
         ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Received packet with unexpected source/destination ID: %u, expected: %u",
                  basePacket->id, DeviceId::get32());
-        return; // ignore packets from other planes
+        return;
     }
 
     switch (basePacket->type) {
@@ -211,7 +216,6 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
             break;
         }
         FlightStorage.updatePlannedArea(*plannedArea);
-        plannedAreaChanged = true;
         break;
     }
     case PacketType::PLANNED_ROUTE_CONFIRMATION: {
@@ -276,7 +280,6 @@ Coordinate FlightControllerClass::getNextWaypoint() const {
 
 
 void FlightControllerClass::recalculateRoute(const PlannedAreaPacket& newPlannedArea) {
-    plannedAreaChanged = false;
     if (newPlannedArea.getShape().empty()) {
         ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Cannot recalculate route: planned area is empty");
         return;

@@ -198,6 +198,6 @@ direct_dependencies:
 - johboh/nlohmann-json
 - lvgl/lvgl
 - waveshare/esp_oled_ssd1315
-manifest_hash: 59445a56ef2a20cc0a1560f875c0e1c7fcc2eb22e72eea480f0fbd69929a2b86
+manifest_hash: 0a03fd8b2800b3e35b25a182e3c576e85ee399ee7de35d9f58fdd668ee798647
 target: esp32s3
 version: 3.0.0

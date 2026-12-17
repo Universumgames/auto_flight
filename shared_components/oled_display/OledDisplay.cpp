@@ -242,11 +242,9 @@ void OledDisplayClass::statusTaskEntry(void* param) {
 
 [[noreturn]] void OledDisplayClass::statusTask() {
     while (true) {
-        const bool isPlane = isDevicePlane();
-
         std::array<std::string, STATUS_LABEL_COUNT> lines;
         size_t lineCount = 0;
-        lines[lineCount++] = std::string("Role: ") + (isPlane ? "PLANE" : "BASE");
+        lines[lineCount++] = "ID: " + std::to_string(DeviceId::get32());
 
 #ifdef FLIGHT_DEVICE_TYPE_PLANE
         const ConnectionState linkState = FlightStorage.getBaseConnectionState();
@@ -254,12 +252,16 @@ void OledDisplayClass::statusTaskEntry(void* param) {
             (linkState == ConnectionState::CONNECTED ? "CONNECTED" : "CONNECTING");
 #elif(defined(FLIGHT_DEVICE_TYPE_BASE_STATION))
         const auto& knownPlanes = Cache.getSourceLastUpdateTimes();
+        const auto knownPlanesCount = std::ranges::count_if(knownPlanes,
+                                                        [](const auto& plane) {
+                                                            return plane.first != DeviceId::BASE_STATION;
+                                                        });
         const auto connectionCount = std::ranges::count_if(knownPlanes,
                                                            [](const auto& plane) {
                                                                return plane.second > GPS_Reader.getGPSLatestTime() - 10000 && plane.first != DeviceId::BASE_STATION;
                                                            });
-        lines[lineCount++] = std::string("Connection: ") + std::to_string(connectionCount) + "/" + std::to_string(
-                knownPlanes.size()) +
+        lines[lineCount++] = std::string("Connections: ") + std::to_string(connectionCount) + "/" + std::to_string(
+                knownPlanesCount) +
             (connectionCount == knownPlanes.size() ? " OK" : " !!");
 #endif
 
@@ -275,13 +277,15 @@ void OledDisplayClass::statusTaskEntry(void* param) {
             FlightStorage.getPlaneCameraControlConnectionState()
         };
 
+        const auto batteryPercent = FlightStorage.getPlaneBatteryPercentage();
+
         static constexpr const char* planeDeviceNames[] = {
             "GPS", "Barometer",
             "MotorControl", "Magnetometer", "Accelerometer", "Battery", "Camera"
         };
         lines[lineCount++] =
-            "Plane: " + connectionSummary(planeDevices, planeDeviceNames, std::size(planeDevices));
-        lines[lineCount++] = "ID: " + std::to_string(DeviceId::get32());
+            "Components: " + connectionSummary(planeDevices, planeDeviceNames, std::size(planeDevices));
+        lines[lineCount++] = "Battery: " + std::to_string(batteryPercent) + "%";
 #elif(defined(FLIGHT_DEVICE_TYPE_BASE_STATION))
         auto components = Cache.getLatestComponentStatus(DeviceId::BASE_STATION);
         const ConnectionState baseDevices[] = {

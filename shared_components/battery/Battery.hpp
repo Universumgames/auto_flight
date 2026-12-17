@@ -28,7 +28,7 @@ public:
     // per-cell voltage is the difference between successive taps.
     // See channelMux in Battery.cpp.
     /// Voltage of each individual cell in millivolts, index 0 = cell nearest B-.
-    std::array<int, MAX_BATTERY_CELL_COUNT> getCellVoltagesMillivolts();
+    std::array<uint32_t, 3> getCellVoltagesMillivolts();
 
     /// Average per-cell voltage in millivolts, for feeding voltageToPercentage()
     /// which is calibrated against a single LiPo cell's discharge curve.
