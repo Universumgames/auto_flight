@@ -34,8 +34,10 @@ public:
     /// which is calibrated against a single LiPo cell's discharge curve.
     uint32_t getVoltageMillivolts();
 
+    /// Takes a new reading and returns the charge percentage (0-100) of the
+    /// smoothed voltage, so short throttle bursts don't make it jump.
     uint8_t getVoltagePercentage() {
-        lastMeasuredVoltagePercentage = voltageToPercentage(getVoltageMillivolts());
+        lastMeasuredVoltagePercentage = voltageToPercentage(smoothVoltage(getVoltageMillivolts()));
         return lastMeasuredVoltagePercentage;
     }
 
@@ -92,7 +94,21 @@ private:
     // ADC can't hang whoever is reading the battery state.
     static constexpr uint32_t maxConversionPollAttempts = 20;
 
+    // Time constant of the voltage smoothing: after a step in voltage the
+    // smoothed value has covered ~63% of it after this time, ~95% after 3x.
+    static constexpr float voltageSmoothingSeconds = 10.0f;
+
+    // Average cell voltages outside this range mean a failed read or no pack
+    // connected, and must not be mixed into the smoothed voltage.
+    static constexpr uint32_t minPlausibleCellMillivolts = 2000;
+    static constexpr uint32_t maxPlausibleCellMillivolts = 5000;
+
     static const char* TAG_BATTERY;
+
+    /// Feeds a per-cell voltage into the time-based moving average and returns
+    /// the smoothed voltage. An implausible voltage is returned unchanged and
+    /// restarts the average at the next plausible one.
+    uint32_t smoothVoltage(uint32_t millivolts);
 
     /// Starts a conversion on the given single-ended channel, waits for it to
     /// finish and returns the un-scaled (real, post-divider-correction) voltage
@@ -102,6 +118,8 @@ private:
     ads111x_handle_t adsHandle = nullptr;
     uint8_t batteryCellCount = MAX_BATTERY_CELL_COUNT;
     uint8_t lastMeasuredVoltagePercentage = 0;
+    float smoothedMillivolts = 0.0f; // 0 = no average yet
+    int64_t lastSmoothingTimeMicros = 0;
 };
 
 extern BatteryClass& Battery;

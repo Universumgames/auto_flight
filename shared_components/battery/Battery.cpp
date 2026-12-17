@@ -2,6 +2,7 @@
 
 #include <algorithm> // std::clamp
 
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "i2c_manager.hpp"
 
@@ -99,6 +100,25 @@ uint32_t BatteryClass::getVoltageMillivolts() {
         sum += cellMillivolts;
     }
     return sum / batteryCellCount;
+}
+
+uint32_t BatteryClass::smoothVoltage(const uint32_t millivolts) {
+    if (millivolts < minPlausibleCellMillivolts || millivolts > maxPlausibleCellMillivolts) {
+        smoothedMillivolts = 0.0f;
+        return millivolts;
+    }
+
+    const int64_t now = esp_timer_get_time();
+    const auto measured = static_cast<float>(millivolts);
+    if (smoothedMillivolts <= 0.0f) {
+        smoothedMillivolts = measured;
+    } else {
+        // Weight by elapsed time, so the smoothing doesn't depend on how often the battery is read.
+        const float elapsedSeconds = static_cast<float>(now - lastSmoothingTimeMicros) / 1e6f;
+        smoothedMillivolts += (measured - smoothedMillivolts) * elapsedSeconds / (voltageSmoothingSeconds + elapsedSeconds);
+    }
+    lastSmoothingTimeMicros = now;
+    return static_cast<uint32_t>(smoothedMillivolts + 0.5f);
 }
 
 uint8_t BatteryClass::voltageToPercentage(const uint32_t millivolts) {
