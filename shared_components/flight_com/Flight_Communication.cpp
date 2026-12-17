@@ -15,7 +15,14 @@ void Flight_Communication::begin() {}
 
 bool Flight_Communication::sendPacket(const BasePacket& packet) {
     auto [data, length] = packet.serialize();
+#ifdef FLIGHT_DEVICE_TYPE_BASE_STATION
+    return LoRa_Communication.sendData(data.get(), length,
+                                       packet.id == DeviceId::BASE_STATION
+                                           ? LoRa_CommunicationClass::PacketSendType::BROADCAST
+                                           : LoRa_CommunicationClass::PacketSendType::PEER_TO_PEER);
+#else
     return LoRa_Communication.sendData(data.get(), length);
+#endif
 }
 
 void Flight_Communication::sendPosition() {
@@ -101,7 +108,8 @@ void Flight_Communication::sendComponentStatus() {
     sendPacket(status);
 }
 
-void Flight_Communication::sendFlightData(FlightState state, size_t nextWaypointIndex, Coordinate nextWaypoint, float targetAltitude, const ScanResult& lastCheckedArea) {
+void Flight_Communication::sendFlightData(FlightState state, size_t nextWaypointIndex, Coordinate nextWaypoint,
+                                          float targetAltitude, const ScanResult& lastCheckedArea) {
     const FlightPacket packet = {
         GPS_Reader.getGPSLatestTime(),
         state,

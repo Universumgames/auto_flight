@@ -253,7 +253,7 @@ float LoRa_CommunicationClass::getLastPacketSNR() const {
     return (loraRadio == nullptr) ? 0.0f : loraRadio->getSNR();
 }
 
-bool LoRa_CommunicationClass::sendData(const uint8_t* data, const size_t size) {
+bool LoRa_CommunicationClass::sendData(const uint8_t* data, const size_t size, PacketSendType type) {
     if (data == nullptr || size == 0) {
         ESP_LOGE(TAG_LORA, "Invalid arguments passed");
         return false;
@@ -268,7 +268,7 @@ bool LoRa_CommunicationClass::sendData(const uint8_t* data, const size_t size) {
             ESP_LOGI(TAG_LORA, "Sending fragment %d/%d for messageId=%d with payload size %d",
                      fragmentHeader.fragmentId + 1, fragmentHeader.totalFragments, fragmentHeader.messageId,
                      fragmentHeader.payloadLength);
-            if (!sendRawPacket(fragmentHeader, data + offset, true)) {
+            if (!sendRawPacket(fragmentHeader, data + offset, type == PacketSendType::PEER_TO_PEER)) {
                 success = false;
                 break;
             }

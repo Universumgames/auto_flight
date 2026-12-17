@@ -111,6 +111,11 @@ private:
     static constexpr uint8_t RECENT_RX_MAX_MESSAGE_ID_LAG = 16;
 
 public:
+    enum class PacketSendType: uint8_t {
+        PEER_TO_PEER,
+        BROADCAST
+    };
+
     ~LoRa_CommunicationClass() = delete;
 
     /**
@@ -134,9 +139,10 @@ public:
      * Sends data packet via LoRa radio with encryption and optional acknowledgement
      * @param data Pointer to the data to be sent
      * @param size Number of bytes to send
+     * @param type The type of the packet to send
      * @return true if the data was sent successfully, false otherwise
      */
-    bool sendData(const uint8_t* data, size_t size);
+    bool sendData(const uint8_t* data, size_t size, PacketSendType type = PacketSendType::PEER_TO_PEER);
 
     /**
      * Gets the RSSI (Received Signal Strength Indicator) of the last received packet
