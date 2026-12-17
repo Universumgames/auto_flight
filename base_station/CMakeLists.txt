@@ -12,6 +12,8 @@ set(EXTRA_COMPONENT_DIRS components shared_components)
 add_compile_definitions(FLIGHT_DEVICE_TYPE_BASE_STATION=1)
 set(FLIGHT_DEVICE_TYPE_BASE_STATION 1)
 
+# Silence configure warnings caused by ESP-IDF and third-party components
+include(${CMAKE_CURRENT_LIST_DIR}/../cmake/idf_configure_warnings.cmake)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(base_station)
 

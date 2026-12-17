@@ -8,25 +8,10 @@ dependencies:
       type: local
     version: '*'
   esp-idf-lib/ads111x:
-    dependencies:
-    - name: idf
-      version: '>=4.0'
-    - name: espressif/i2c_bus
-      public: true
+    dependencies: []
     source:
       path: ../shared_components/esp-idf-lib__ads111x
       type: local
-    targets:
-    - esp32
-    - esp32c2
-    - esp32c3
-    - esp32c5
-    - esp32c6
-    - esp32c61
-    - esp32h2
-    - esp32p4
-    - esp32s2
-    - esp32s3
     version: 1.1.14
   esp-idf-lib/esp_idf_lib_helpers:
     component_hash: 2b46288d7500846fe9f5ca7bfa2597067de9e38d94fb0d6ff834639ab02734ba
@@ -155,11 +140,7 @@ dependencies:
       type: service
     version: 1.5.2
   espressif/mpu6050:
-    dependencies:
-    - name: idf
-      version: '>=4.0'
-    - name: espressif/i2c_bus
-      public: true
+    dependencies: []
     source:
       path: ../shared_components/espressif__mpu6050
       type: local
@@ -275,6 +256,6 @@ direct_dependencies:
 - johboh/nlohmann-json
 - lvgl/lvgl
 - waveshare/esp_oled_ssd1315
-manifest_hash: c17fa0003c7b0a3ae2530c36fe60dcc6fb9f7b984304fe6360ba3fb1c8839c02
+manifest_hash: 55a6049e934943f6fdc9e32337e7738dabfbfae163fc97ab30cd7d616aa44efc
 target: esp32s3
 version: 3.0.0

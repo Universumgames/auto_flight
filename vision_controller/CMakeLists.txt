@@ -14,6 +14,8 @@ option(VC_NATIVE_TESTS "Build the native GoogleTest suite instead of the ESP-IDF
 if(DEFINED ENV{ESP_IDF_VERSION} AND NOT VC_NATIVE_TESTS)
     set(EXTRA_COMPONENT_DIRS components shared_components)
 
+    # Silence configure warnings caused by ESP-IDF and third-party components
+    include(${CMAKE_CURRENT_LIST_DIR}/../cmake/idf_configure_warnings.cmake)
     include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 
     # Partially initialized designated initializers (e.g. ESP-IDF config structs) are intentional,

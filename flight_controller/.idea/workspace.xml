@@ -247,14 +247,15 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="update radiolib library and move to standard component directory">
+    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="add mote explicit compile warnings">
       <change beforePath="$PROJECT_DIR$/../base_station/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../base_station/sdkconfig" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/sdkconfig" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sdkconfig" beforeDir="false" afterPath="$PROJECT_DIR$/sdkconfig" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../hardware/cockpit/print.3mf" beforeDir="false" afterPath="$PROJECT_DIR$/../hardware/cockpit/print.3mf" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/barometer/Barometer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/barometer/Barometer.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/gps/GPS_Reader.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/gps/GPS_Reader.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../vision_controller/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../vision_controller/sdkconfig" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/sdkconfig" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -418,6 +419,7 @@
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/route_planner/route_planner.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/route_planner/route_planner.hpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/flight_com/packet_codec_test.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/barometer/Barometer.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/battery/Battery.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/battery/Battery.hpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/flight_com/Flight_Communication.cpp" root0="SKIP_HIGHLIGHTING" />
@@ -438,61 +440,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0423938852328931" />
-      <entry key="MS500" value="1.535472957016597" />
-      <entry key="S2" value="2.488106108265619" />
-      <entry key="S5" value="4.957369084375058" />
-      <entry key="S10" value="8.17750330153276" />
-      <entry key="S30" value="12.955014077251942" />
-      <entry key="S60" value="14.788675230127822" />
-      <entry key="M2" value="15.842479524877307" />
-      <entry key="M5" value="16.810620898647052" />
-      <entry key="M10" value="19.810478735348937" />
-      <entry key="M15" value="23.776095156576176" />
-      <entry key="M30" value="32.9960406451745" />
-      <entry key="H1" value="41.615714712344015" />
-      <entry key="H2" value="47.81235516008735" />
-      <entry key="H4" value="56.84581156730555" />
-      <entry key="D1" value="187.00457372713723" />
-      <entry key="W1" value="1252.310460657014" />
+      <entry key="MS100" value="1.056606182087919" />
+      <entry key="MS500" value="1.9895483007640486" />
+      <entry key="S2" value="4.282198409882246" />
+      <entry key="S5" value="6.479855622207637" />
+      <entry key="S10" value="7.88931558702326" />
+      <entry key="S30" value="9.198410590903421" />
+      <entry key="S60" value="9.812407096244844" />
+      <entry key="M2" value="11.76025970009798" />
+      <entry key="M5" value="17.219819448902594" />
+      <entry key="M10" value="23.016598332331586" />
+      <entry key="M15" value="27.980624372394633" />
+      <entry key="M30" value="38.70272454049911" />
+      <entry key="H1" value="48.816493167377104" />
+      <entry key="H2" value="56.17703170233076" />
+      <entry key="H4" value="65.86558394006775" />
+      <entry key="D1" value="196.4639332096767" />
+      <entry key="W1" value="1261.7928495415983" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
-      <entry key="S5" value="2.637402148844937E-143" />
-      <entry key="S10" value="5.135564566436834E-72" />
-      <entry key="S30" value="1.736833062698987E-24" />
-      <entry key="S60" value="1.4988521413623973E-12" />
-      <entry key="M2" value="1.8910519022529175E-6" />
-      <entry key="M5" value="0.0110438048023529" />
-      <entry key="M10" value="0.20807820488836618" />
-      <entry key="M15" value="0.5562262329303946" />
-      <entry key="M30" value="1.4900796134838028" />
-      <entry key="H1" value="2.4408920819593094" />
-      <entry key="H2" value="3.1897547701679088" />
-      <entry key="H4" value="5.065637238215108" />
-      <entry key="D1" value="28.35089195794025" />
-      <entry key="W1" value="227.2594467751713" />
+      <entry key="S5" value="5.076857113362053E-165" />
+      <entry key="S10" value="7.125207003598678E-83" />
+      <entry key="S30" value="4.173443213946576E-28" />
+      <entry key="S60" value="2.3234161730863947E-14" />
+      <entry key="M2" value="2.3544396150645965E-7" />
+      <entry key="M5" value="0.004799459873188533" />
+      <entry key="M10" value="0.13717135037445571" />
+      <entry key="M15" value="0.4213173543495003" />
+      <entry key="M30" value="1.2968460198280856" />
+      <entry key="H1" value="2.2771311739653295" />
+      <entry key="H2" value="3.080895945849476" />
+      <entry key="H4" value="4.978447748332436" />
+      <entry key="D1" value="28.268973466436485" />
+      <entry key="W1" value="227.16552256385322" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.987007440596308" />
-      <entry key="MS500" value="1.5207009382471441" />
-      <entry key="S2" value="2.4800886877212966" />
-      <entry key="S5" value="4.931651077429571" />
-      <entry key="S10" value="8.141022953261892" />
-      <entry key="S30" value="12.929750714256667" />
-      <entry key="S60" value="14.773468476306242" />
-      <entry key="M2" value="15.83413522277999" />
-      <entry key="M5" value="16.817748465076274" />
-      <entry key="M10" value="20.014599864718864" />
-      <entry key="M15" value="24.327805597197713" />
-      <entry key="M30" value="34.481646291864145" />
-      <entry key="H1" value="44.05332780791475" />
-      <entry key="H2" value="51.00009188364162" />
-      <entry key="H4" value="61.910134516156624" />
-      <entry key="D1" value="215.3547094850583" />
-      <entry key="W1" value="1479.5689729378932" />
+      <entry key="MS100" value="1.035247165638528" />
+      <entry key="MS500" value="1.9826519984505644" />
+      <entry key="S2" value="4.278743263397381" />
+      <entry key="S5" value="6.477744727483774" />
+      <entry key="S10" value="7.888019014774582" />
+      <entry key="S30" value="9.197896859277282" />
+      <entry key="S60" value="9.81190626360512" />
+      <entry key="M2" value="11.759085264408657" />
+      <entry key="M5" value="17.222862023558974" />
+      <entry key="M10" value="23.1511334604312" />
+      <entry key="M15" value="28.398502781049153" />
+      <entry key="M30" value="39.99566754978988" />
+      <entry key="H1" value="51.09056072662984" />
+      <entry key="H2" value="59.25597616313379" />
+      <entry key="H4" value="70.84273886549131" />
+      <entry key="D1" value="224.73215246856154" />
+      <entry key="W1" value="1488.957437969872" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -2194,7 +2196,6 @@
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/spiffs/spiffs" />
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/unity/unity" />
     </ignored-roots>
-    <MESSAGE value="add plane metadata with classifier info" />
     <MESSAGE value="fix sbus transistor orientation in schematic, increase resistors of sbus transistor" />
     <MESSAGE value="more complex cnn results printed and sent" />
     <MESSAGE value="fix battery connector order" />
@@ -2219,7 +2220,8 @@
     <MESSAGE value="fix unit tests and add differentiation between scan line and transit" />
     <MESSAGE value="fix warnings and update oled text" />
     <MESSAGE value="update radiolib library and move to standard component directory" />
-    <option name="LAST_COMMIT_MESSAGE" value="update radiolib library and move to standard component directory" />
+    <MESSAGE value="add mote explicit compile warnings" />
+    <option name="LAST_COMMIT_MESSAGE" value="add mote explicit compile warnings" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
