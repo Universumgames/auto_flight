@@ -47,12 +47,37 @@ public:
     static uint8_t voltageToPercentage(uint32_t millivolts);
 
 private:
-    // Per-cell thresholds for the 3S 1600mAh 11.1V (3.7V nominal) LiPo pack.
+    struct DischargePoint {
+        uint32_t millivolts;
+        uint32_t percent;
+    };
+
+    // Typical resting discharge curve of a single LiPo cell, ascending by
+    // voltage; voltageToPercentage() interpolates linearly between the points.
+    // The voltage is nearly flat between ~3.7V and ~3.9V, where most of the
+    // capacity sits, so a straight line from empty to full would drop unevenly.
     // Full is the standard 4.2V charge cutoff; empty is 3.5V rather than the
     // 3.0V absolute minimum, so 0% leaves margin to land before the cells
     // take damage (voltage also sags under load, reading lower than resting).
-    static constexpr uint32_t emptyVoltageMillivolts = 3500;
-    static constexpr uint32_t fullVoltageMillivolts = 4200;
+    static constexpr std::array<DischargePoint, 17> dischargeCurve{{
+        {3500, 0},
+        {3610, 5},
+        {3690, 10},
+        {3710, 15},
+        {3730, 20},
+        {3750, 25},
+        {3770, 30},
+        {3800, 40},
+        {3840, 50},
+        {3870, 60},
+        {3910, 65},
+        {3950, 70},
+        {3980, 75},
+        {4020, 80},
+        {4080, 85},
+        {4110, 90},
+        {4200, 100},
+    }};
 
     // Each AINx-to-GND channel goes through a 220k (top) / 47k (bottom) divider
     // (board Rev1.6_1; earlier boards used 47k / 10k = 5.7),

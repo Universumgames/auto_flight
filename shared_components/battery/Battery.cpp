@@ -1,6 +1,6 @@
 #include "Battery.hpp"
 
-#include <algorithm> // std::min, std::max
+#include <algorithm> // std::clamp
 
 #include "freertos/FreeRTOS.h"
 #include "i2c_manager.hpp"
@@ -47,7 +47,7 @@ uint32_t BatteryClass::readChannelMillivolts(const ads111x_mux_t mux) {
     I2C_ERROR_LOG(TAG_BATTERY, "start conversion failed", err);
 
     bool busy = true;
-    for (int attempt = 0; attempt < maxConversionPollAttempts && busy; attempt++) {
+    for (uint32_t attempt = 0; attempt < maxConversionPollAttempts && busy; attempt++) {
         vTaskDelay(pdMS_TO_TICKS(1));
         err = ads111x_is_busy(adsHandle, &busy);
         I2C_ERROR_LOG(TAG_BATTERY, "busy poll failed", err);
@@ -74,7 +74,7 @@ std::array<uint32_t, 3> BatteryClass::getCellVoltagesMillivolts() {
     };
 
     std::array<uint32_t, MAX_BATTERY_CELL_COUNT> cumulativeMillivolts{};
-    for (int i = 0; i < batteryCellCount; i++) {
+    for (size_t i = 0; i < batteryCellCount; i++) {
         cumulativeMillivolts[i] = readChannelMillivolts(channelMux[i]);
         ESP_LOGD(TAG_BATTERY, "Read cumulative voltage for cell %d: %d mV", i + 1, cumulativeMillivolts[i]);
     }
@@ -82,11 +82,11 @@ std::array<uint32_t, 3> BatteryClass::getCellVoltagesMillivolts() {
 
     std::array<uint32_t, MAX_BATTERY_CELL_COUNT> cellVoltages{};
     uint32_t previous = 0;
-    for (int i = 0; i < batteryCellCount; i++) {
+    for (size_t i = 0; i < batteryCellCount; i++) {
         cellVoltages[i] = cumulativeMillivolts[i] - previous;
         previous = cumulativeMillivolts[i];
     }
-    for (int i = 0; i < batteryCellCount; i++) {
+    for (size_t i = 0; i < batteryCellCount; i++) {
         ESP_LOGD(TAG_BATTERY, "Calculated voltage for cell %d: %d mV", i + 1, cellVoltages[i]);
     }
     return cellVoltages;
@@ -102,6 +102,13 @@ uint32_t BatteryClass::getVoltageMillivolts() {
 }
 
 uint8_t BatteryClass::voltageToPercentage(const uint32_t millivolts) {
-    const auto clamped = std::clamp(millivolts, emptyVoltageMillivolts, fullVoltageMillivolts);
-    return (clamped - emptyVoltageMillivolts) * 100 / (fullVoltageMillivolts - emptyVoltageMillivolts);
+    const uint32_t clamped = std::clamp(millivolts, dischargeCurve.front().millivolts, dischargeCurve.back().millivolts);
+
+    // Find the curve segment containing the voltage and interpolate within it.
+    size_t i = 1;
+    while (clamped > dischargeCurve[i].millivolts) i++;
+    const auto& lower = dischargeCurve[i - 1];
+    const auto& upper = dischargeCurve[i];
+    return static_cast<uint8_t>(lower.percent + (clamped - lower.millivolts) * (upper.percent - lower.percent) /
+                                                    (upper.millivolts - lower.millivolts));
 }
