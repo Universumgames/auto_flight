@@ -18,6 +18,10 @@ if(DEFINED ENV{ESP_IDF_VERSION} AND NOT FC_NATIVE_TESTS)
 
     include($ENV{IDF_PATH}/tools/cmake/project.cmake)
     project(flight_controller)
+
+    # Strict warnings for our own code, none for ESP-IDF and third-party code
+    include(${CMAKE_CURRENT_LIST_DIR}/../cmake/own_code_warnings.cmake)
+    af_apply_warning_policy()
 else()
     # Global compile definition for all targets
     add_compile_definitions(NATIVE_BUILD=1)

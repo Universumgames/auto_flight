@@ -47,7 +47,6 @@
       <config projectName="flight_controller" targetName="__idf_flight_data" />
       <config projectName="flight_controller" targetName="__idf_motor_com" />
       <config projectName="flight_controller" targetName="__idf_esp_blockdev_util" />
-      <config projectName="flight_controller" targetName="RadioLib" />
       <config projectName="flight_controller" targetName="__idf_driver" />
       <config projectName="flight_controller" targetName="__idf_esp_driver_rmt" />
       <config projectName="flight_controller" targetName="__ldgen_output_sections.ld" />
@@ -248,13 +247,14 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="add waypoint type and get rid of areadata and plannedroute, merge with packet types">
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/PacketParsing.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/PacketParsing.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/FlightView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/FlightView.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/RouteView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/RouteView.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/sharedLogic/src/androidHostTest/kotlin/de/universegame/auto_flight/app/PacketParserAndroidHostTest.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/src/androidHostTest/kotlin/de/universegame/auto_flight/app/PacketParserAndroidHostTest.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/sharedLogic/src/androidMain/kotlin/de/universegame/auto_flight/app/PacketParser.kt" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/src/androidMain/kotlin/de/universegame/auto_flight/app/PacketParser.kt" afterDir="false" />
+    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="update radiolib library and move to standard component directory">
+      <change beforePath="$PROJECT_DIR$/../base_station/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/CMakeLists.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../hardware/cockpit/print.3mf" beforeDir="false" afterPath="$PROJECT_DIR$/../hardware/cockpit/print.3mf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/barometer/Barometer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/barometer/Barometer.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/gps/GPS_Reader.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/gps/GPS_Reader.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../vision_controller/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/CMakeLists.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -418,6 +418,7 @@
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/route_planner/route_planner.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/route_planner/route_planner.hpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/flight_com/packet_codec_test.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/battery/Battery.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/battery/Battery.hpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/flight_com/Flight_Communication.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/flight_data/FlightStorage.cpp" root0="SKIP_HIGHLIGHTING" />
@@ -425,8 +426,10 @@
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/flight_data/PlaneVariables.inc" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/gyroscope/Gyroscope.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/gyroscope/GyroscopeAngles.hpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/lora_com/LoRa_Communication.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/magnetometer/Magnetometer.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/magnetometer/Magnetometer.hpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/oled_display/OledDisplay.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/vision_controller/components/camera/Camera.cpp" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="McpProjectServerCommands">
@@ -435,61 +438,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.000000000000588" />
-      <entry key="S2" value="1.003271168313772" />
-      <entry key="S5" value="1.4439097899877524" />
-      <entry key="S10" value="3.777051264319717" />
-      <entry key="S30" value="11.440947125238264" />
-      <entry key="S60" value="15.760251896735895" />
-      <entry key="M2" value="18.599065526727816" />
-      <entry key="M5" value="21.29067324492657" />
-      <entry key="M10" value="24.690123731595957" />
-      <entry key="M15" value="27.36582899384594" />
-      <entry key="M30" value="33.29312616968204" />
-      <entry key="H1" value="41.73202929322615" />
-      <entry key="H2" value="50.77407386203413" />
-      <entry key="H4" value="59.98227997291488" />
-      <entry key="D1" value="154.67322699796733" />
-      <entry key="W1" value="1221.9849723916686" />
+      <entry key="MS100" value="1.0423938852328931" />
+      <entry key="MS500" value="1.535472957016597" />
+      <entry key="S2" value="2.488106108265619" />
+      <entry key="S5" value="4.957369084375058" />
+      <entry key="S10" value="8.17750330153276" />
+      <entry key="S30" value="12.955014077251942" />
+      <entry key="S60" value="14.788675230127822" />
+      <entry key="M2" value="15.842479524877307" />
+      <entry key="M5" value="16.810620898647052" />
+      <entry key="M10" value="19.810478735348937" />
+      <entry key="M15" value="23.776095156576176" />
+      <entry key="M30" value="32.9960406451745" />
+      <entry key="H1" value="41.615714712344015" />
+      <entry key="H2" value="47.81235516008735" />
+      <entry key="H4" value="56.84581156730555" />
+      <entry key="D1" value="187.00457372713723" />
+      <entry key="W1" value="1252.310460657014" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
-      <entry key="S5" value="7.840818428810116E-299" />
-      <entry key="S10" value="1.6707215660919247E-149" />
-      <entry key="S30" value="6.94156502266874E-50" />
-      <entry key="S60" value="5.8114423966786935E-25" />
-      <entry key="M2" value="1.7096244620430462E-12" />
-      <entry key="M5" value="5.6376038396723E-5" />
-      <entry key="M10" value="0.020874610797803953" />
-      <entry key="M15" value="0.16131363569174592" />
-      <entry key="M30" value="1.3552323567438789" />
-      <entry key="H1" value="4.115064173933929" />
-      <entry key="H2" value="7.27535431275837" />
-      <entry key="H4" value="9.712192652836901" />
-      <entry key="D1" value="17.002541571178064" />
-      <entry key="W1" value="216.69399877158193" />
+      <entry key="S5" value="2.637402148844937E-143" />
+      <entry key="S10" value="5.135564566436834E-72" />
+      <entry key="S30" value="1.736833062698987E-24" />
+      <entry key="S60" value="1.4988521413623973E-12" />
+      <entry key="M2" value="1.8910519022529175E-6" />
+      <entry key="M5" value="0.0110438048023529" />
+      <entry key="M10" value="0.20807820488836618" />
+      <entry key="M15" value="0.5562262329303946" />
+      <entry key="M30" value="1.4900796134838028" />
+      <entry key="H1" value="2.4408920819593094" />
+      <entry key="H2" value="3.1897547701679088" />
+      <entry key="H4" value="5.065637238215108" />
+      <entry key="D1" value="28.35089195794025" />
+      <entry key="W1" value="227.2594467751713" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="7.726747207112346E-62" />
-      <entry key="MS500" value="1.1231437100912841E-12" />
-      <entry key="S2" value="0.004092234310063285" />
-      <entry key="S5" value="0.5018401225688744" />
-      <entry key="S10" value="3.017267541978377" />
-      <entry key="S30" value="11.062133359825067" />
-      <entry key="S60" value="15.548308688493027" />
-      <entry key="M2" value="18.486760487902878" />
-      <entry key="M5" value="21.244176077782164" />
-      <entry key="M10" value="24.687376037882153" />
-      <entry key="M15" value="27.5111043064044" />
-      <entry key="M30" value="34.6393522304413" />
-      <entry key="H1" value="45.84147802963097" />
-      <entry key="H2" value="58.0459882459388" />
-      <entry key="H4" value="69.69250482796791" />
-      <entry key="D1" value="171.67527529859856" />
-      <entry key="W1" value="1438.6780578680891" />
+      <entry key="MS100" value="0.987007440596308" />
+      <entry key="MS500" value="1.5207009382471441" />
+      <entry key="S2" value="2.4800886877212966" />
+      <entry key="S5" value="4.931651077429571" />
+      <entry key="S10" value="8.141022953261892" />
+      <entry key="S30" value="12.929750714256667" />
+      <entry key="S60" value="14.773468476306242" />
+      <entry key="M2" value="15.83413522277999" />
+      <entry key="M5" value="16.817748465076274" />
+      <entry key="M10" value="20.014599864718864" />
+      <entry key="M15" value="24.327805597197713" />
+      <entry key="M30" value="34.481646291864145" />
+      <entry key="H1" value="44.05332780791475" />
+      <entry key="H2" value="51.00009188364162" />
+      <entry key="H4" value="61.910134516156624" />
+      <entry key="D1" value="215.3547094850583" />
+      <entry key="W1" value="1479.5689729378932" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -605,11 +608,6 @@
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="RadioLib" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="RadioLib" CONFIG_NAME="Debug-Native-Tests">
-      <method v="2">
-        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
     </configuration>
     <configuration name="__idf_aircraft_math_physics" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="__idf_aircraft_math_physics" CONFIG_NAME="Debug-ESP-IDF">
@@ -1720,7 +1718,6 @@
       <item itemvalue="CMake Application.gen_project_binary" />
       <item itemvalue="CMake Application.menuconfig" />
       <item itemvalue="CMake Application.merge-bin" />
-      <item itemvalue="CMake Application.RadioLib" />
       <item itemvalue="CMake Application.__idf_lora_com" />
       <item itemvalue="CMake Application.__idf_magnetometer" />
       <item itemvalue="CMake Application.__idf_math_helper" />
@@ -2197,10 +2194,6 @@
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/spiffs/spiffs" />
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/unity/unity" />
     </ignored-roots>
-    <MESSAGE value="fix clion idf imports" />
-    <MESSAGE value="update I2C camera communication, add cnn metadata to serializable" />
-    <MESSAGE value="add camera connection state" />
-    <MESSAGE value="refactor bluetooth management and fix bugs" />
     <MESSAGE value="add plane metadata with classifier info" />
     <MESSAGE value="fix sbus transistor orientation in schematic, increase resistors of sbus transistor" />
     <MESSAGE value="more complex cnn results printed and sent" />
@@ -2222,7 +2215,11 @@
     <MESSAGE value="fix antenna placement" />
     <MESSAGE value="fix attitude with new pcb placement" />
     <MESSAGE value="add waypoint type and get rid of areadata and plannedroute, merge with packet types" />
-    <option name="LAST_COMMIT_MESSAGE" value="add waypoint type and get rid of areadata and plannedroute, merge with packet types" />
+    <MESSAGE value="use waypoint type in apps as well" />
+    <MESSAGE value="fix unit tests and add differentiation between scan line and transit" />
+    <MESSAGE value="fix warnings and update oled text" />
+    <MESSAGE value="update radiolib library and move to standard component directory" />
+    <option name="LAST_COMMIT_MESSAGE" value="update radiolib library and move to standard component directory" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

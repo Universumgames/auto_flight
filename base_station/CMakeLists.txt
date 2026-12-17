@@ -15,4 +15,8 @@ set(FLIGHT_DEVICE_TYPE_BASE_STATION 1)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(base_station)
 
+# Strict warnings for our own code, none for ESP-IDF and third-party code
+include(${CMAKE_CURRENT_LIST_DIR}/../cmake/own_code_warnings.cmake)
+af_apply_warning_policy()
+
 #littlefs_create_partition_image(storage static FLASH_IN_PROJECT)

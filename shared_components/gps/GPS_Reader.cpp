@@ -36,7 +36,7 @@ void GPS_ReaderClass::gps_readerTask(void* parameters) {
     uint8_t data[128];
 
     static char line_buf[LINE_BUF_SIZE];
-    int line_pos = 0;
+    size_t line_pos = 0;
 
     auto uart_queue = gps_reader->uart_queue;
     ESP_LOGI(TAG_GPS_READER, "GPS Reader UART task started, waiting for data...");
@@ -51,7 +51,7 @@ void GPS_ReaderClass::gps_readerTask(void* parameters) {
                 int len = uart_read_bytes(gps_reader->uartNum, data, event.size, portMAX_DELAY);
 
                 for (int i = 0; i < len; i++) {
-                    char c = (char)data[i];
+                    char c = static_cast<char>(data[i]);
 
                     // Line ending detected
                     if (c == '\n') {
@@ -195,12 +195,12 @@ void GPS_ReaderClass::handleReceive(const std::string& line) {
             this->lastGSV = frame;
             ESP_LOGD(TAG_GPS_READER, "$xxGSV: message %d of %d", frame.msg_nr, frame.total_msgs);
             ESP_LOGD(TAG_GPS_READER, "$xxGSV: satellites in view: %d", frame.total_sats);
-            for (int i = 0; i < 4; i++)
+            for (auto & sat : frame.sats)
                 ESP_LOGD(TAG_GPS_READER, "$xxGSV: sat nr %d, elevation: %d, azimuth: %d, snr: %f dbm",
-                    frame.sats[i].nr,
-                    frame.sats[i].elevation,
-                    frame.sats[i].azimuth,
-                    minmea_tofloat(&frame.sats[i].snr));
+                    sat.nr,
+                    sat.elevation,
+                    sat.azimuth,
+                    minmea_tofloat(&sat.snr));
         }
         else {
             ESP_LOGW(TAG_GPS_READER, "$xxGSV sentence is not parsed");

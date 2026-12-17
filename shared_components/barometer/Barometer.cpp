@@ -61,8 +61,8 @@ float BarometerClass::calculateAltitude(const float groundPressure, const float 
     // rho = air density at sea level (~1.225 kg/m^3)
     // g = acceleration due to gravity (~9.80665 m/s^2)
 
-    constexpr float rho = 1.225; // kg/m^3
-    constexpr float g = 9.80665; // m/s^2
+    constexpr float rho = 1.225f; // kg/m^3
+    constexpr float g = 9.80665f; // m/s^2
 
     float altitude = (groundPressure - currentPressure) / (rho * g);
     return altitude;
