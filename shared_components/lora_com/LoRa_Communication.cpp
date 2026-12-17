@@ -3,6 +3,7 @@
 #include "esp_log.h"
 #include <algorithm>
 #include <cstring>
+#include <optional>
 
 #include "DeviceId.hpp"
 #include "GPS_Reader.hpp"
@@ -17,10 +18,26 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "sdkconfig.h"
-#include "EspHal.h"
+#include <RadioLib.h> // also provides EspHal
 #include "mutex_helper.hpp"
 
 static LoRa_CommunicationClass* lo_ra_communication = nullptr;
+
+/// maps CONFIG_LORA_TCXO_VOLTAGE_MV to RadioLib's enum (0 = plain crystal), nullopt if the SX1262 can't supply it
+static constexpr std::optional<RadioLibTCXOVoltage_t> tcxoVoltageFromMillivolts(const int millivolts) {
+    switch (millivolts) {
+    case 0: return VoltageNone;
+    case 1600: return Voltage1V6;
+    case 1700: return Voltage1V7;
+    case 1800: return Voltage1V8;
+    case 2200: return Voltage2V2;
+    case 2400: return Voltage2V4;
+    case 2700: return Voltage2V7;
+    case 3000: return Voltage3V0;
+    case 3300: return Voltage3V3;
+    default: return std::nullopt;
+    }
+}
 
 LoRa_CommunicationClass& LoRa_Communication = LoRa_CommunicationClass::getInstance();
 
@@ -77,22 +94,30 @@ void LoRa_CommunicationClass::begin() {
     ESP_LOGI(TAG_LORA, "initializing LoRa radio");
 
     // Construct RadioLib HAL/Module and SX1262 instance
+    // Install the GPIO ISR service before RadioLib does: its EspHal would request ESP_INTR_FLAG_IRAM, but our
+    // handler calls FreeRTOS functions located in flash, which must not run while the flash cache is disabled.
+    const esp_err_t isrServiceRes = gpio_install_isr_service(0);
+    const bool isrServiceReady = isrServiceRes == ESP_OK || isrServiceRes == ESP_ERR_INVALID_STATE; // already installed
+
     auto* hal = new EspHal(CONFIG_LORA_SCK_GPIO, CONFIG_LORA_MISO_GPIO, CONFIG_LORA_MOSI_GPIO);
     auto module = new Module(hal, CONFIG_LORA_CS_GPIO, CONFIG_LORA_DIO0_PIN, CONFIG_LORA_RST_GPIO,
                              CONFIG_LORA_BUSY_GPIO);
     this->loraRadio = new SX1262(module);
 
-    // create SX1262 instance and initialize with RadioLib
-    int16_t initRes = this->loraRadio->begin(
-        static_cast<float>(CONFIG_LORA_FREQUENCY) / 1e6f, // freq in MHz
-        static_cast<float>(CONFIG_LORA_BANDWIDTH) / 1000.0f, // bw in kHz
-        static_cast<uint8_t>(CONFIG_LORA_SPREADING_FACTOR), // SF
-        static_cast<uint8_t>(CONFIG_LORA_CODING_RATE_DENOMINATOR), // coding rate denom
-        static_cast<uint8_t>(CONFIG_LORA_SYNC_WORD), // sync word
-        static_cast<int8_t>(CONFIG_LORA_TX_POWER), // tx power dBm
-        static_cast<uint16_t>(CONFIG_LORA_PREAMBLE_LENGTH), // preamble length
-        static_cast<float>(CONFIG_LORA_TCXO_VOLTAGE_MV) / 1000.0f // TCXO voltage in V
-    );
+    // has to be set before begin(), which would otherwise start the TCXO with RadioLib's default of 1.6 V
+    constexpr auto tcxoVoltage = tcxoVoltageFromMillivolts(CONFIG_LORA_TCXO_VOLTAGE_MV);
+    static_assert(tcxoVoltage.has_value(), "CONFIG_LORA_TCXO_VOLTAGE_MV is not a voltage the SX1262 can supply");
+    this->loraRadio->tcxoVoltage = *tcxoVoltage;
+
+    ConfigLoRa_t loraConfig;
+    loraConfig.frequency = CONFIG_LORA_FREQUENCY; // Hz
+    loraConfig.bandwidth = CONFIG_LORA_BANDWIDTH; // Hz
+    loraConfig.spreadingFactor = CONFIG_LORA_SPREADING_FACTOR;
+    loraConfig.codingRate = CONFIG_LORA_CODING_RATE_DENOMINATOR;
+    loraConfig.syncWord = CONFIG_LORA_SYNC_WORD;
+    loraConfig.power = CONFIG_LORA_TX_POWER; // dBm
+    loraConfig.preambleLength = CONFIG_LORA_PREAMBLE_LENGTH; // symbols
+    const int16_t initRes = this->loraRadio->begin(loraConfig);
     if (initRes != RADIOLIB_ERR_NONE) {
         ESP_LOGE(TAG_LORA, "LoRa RadioLib initialization failed (err=%d); skipping task startup", initRes);
         return;
@@ -152,7 +177,7 @@ void LoRa_CommunicationClass::begin() {
         io_conf.pull_up_en = GPIO_PULLUP_ENABLE;
         gpio_config(&io_conf);
 
-        if (gpio_install_isr_service(0) == ESP_OK) {
+        if (isrServiceReady) {
             if (gpio_isr_handler_add((gpio_num_t)CONFIG_LORA_DIO0_PIN, dio0_isr_handler,
                                      (void*)receiveTaskHandle) ==
                 ESP_OK) {
@@ -164,7 +189,7 @@ void LoRa_CommunicationClass::begin() {
             }
         }
         else {
-            ESP_LOGW(TAG_LORA, "Failed to install GPIO ISR service for DIO0");
+            ESP_LOGW(TAG_LORA, "Failed to install GPIO ISR service for DIO0: %s", esp_err_to_name(isrServiceRes));
         }
 #endif
     }

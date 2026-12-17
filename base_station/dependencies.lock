@@ -18,10 +18,25 @@ dependencies:
       type: local
     version: '*'
   esp-idf-lib/ads111x:
-    dependencies: []
+    dependencies:
+    - name: idf
+      version: '>=4.0'
+    - name: espressif/i2c_bus
+      public: true
     source:
       path: ../shared_components/esp-idf-lib__ads111x
       type: local
+    targets:
+    - esp32
+    - esp32c2
+    - esp32c3
+    - esp32c5
+    - esp32c6
+    - esp32c61
+    - esp32h2
+    - esp32p4
+    - esp32s2
+    - esp32s3
     version: 1.1.14
   esp-idf-lib/esp_idf_lib_helpers:
     component_hash: 2b46288d7500846fe9f5ca7bfa2597067de9e38d94fb0d6ff834639ab02734ba
@@ -102,7 +117,11 @@ dependencies:
       type: service
     version: 1.5.2
   espressif/mpu6050:
-    dependencies: []
+    dependencies:
+    - name: idf
+      version: '>=4.0'
+    - name: espressif/i2c_bus
+      public: true
     source:
       path: ../shared_components/espressif__mpu6050
       type: local
@@ -147,11 +166,15 @@ dependencies:
       type: idf
     version: 6.1.1
   jgromes/radiolib:
-    dependencies: []
+    component_hash: cb296f02e54759f76d5aa3caa4079ad5dbdfa63d28db12003e499e5854dd7f43
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=4.1'
     source:
-      path: ../shared_components/jgromes__radiolib
-      type: local
-    version: 7.6.0
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 8.0.0
   johboh/nlohmann-json:
     component_hash: 2a97e10124d755da820b0381e36a9a6504574328f262964ccea3f8b2f228fc66
     dependencies:
@@ -198,6 +221,6 @@ direct_dependencies:
 - johboh/nlohmann-json
 - lvgl/lvgl
 - waveshare/esp_oled_ssd1315
-manifest_hash: 0a03fd8b2800b3e35b25a182e3c576e85ee399ee7de35d9f58fdd668ee798647
+manifest_hash: 33544321def8bda67bcadf4b8dd24115c0b011f48764afe96971c460466cbdd5
 target: esp32s3
 version: 3.0.0

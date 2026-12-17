@@ -71,10 +71,10 @@ All radio and link parameters are exposed via `idf.py menuconfig` → *LoRa Comm
 
 ## Dependencies
 
-- [`jgromes/radiolib`](../jgromes__radiolib) (`^7.6.0`) — SX1262 driver, pulled in via [idf_component.yml](idf_component.yml).
+- [`jgromes/radiolib`](https://components.espressif.com/components/jgromes/radiolib) (`^8.0.0`) — SX1262 driver, pulled in via [idf_component.yml](idf_component.yml).
 - [`flight_data`](../flight_data) — `ConnectionState` type and `FlightStorage`/`helper.hpp` (`isDevicePlane()` / `isDeviceBaseStation()`) used to report connection state to the right side of the link.
 - ESP-IDF: `driver`, `freertos`, `esp_timer`, `mbedtls` (AES-GCM), `esp_driver_gpio`, `pthread` (see [CMakeLists.txt](CMakeLists.txt)).
-- [`EspHal.h`](EspHal.h) provides the RadioLib hardware abstraction layer for ESP32/ESP32-S3; other targets aren't supported.
+- RadioLib's built-in `EspHal` is the hardware abstraction layer (SPI + GPIO). [project_include.cmake](project_include.cmake) disables its `CONFIG_FREERTOS_HZ >= 1000` build check.
 
 ## Files
 
@@ -86,6 +86,6 @@ All radio and link parameters are exposed via `idf.py menuconfig` → *LoRa Comm
 | [LoRa_JoinFragmentsTask.cpp](LoRa_JoinFragmentsTask.cpp) | Reassembles complete multi-fragment messages. |
 | [LoRa_CallbackWorkerTask.cpp](LoRa_CallbackWorkerTask.cpp) | Dispatches fully-received packets to registered callbacks. |
 | [lora_encryption.cpp](lora_encryption.cpp) | AES-128-GCM encrypt/decrypt helpers (see caveat above). |
-| [EspHal.h](EspHal.h) | RadioLib HAL implementation for ESP32/ESP32-S3 (SPI + GPIO). |
+| [project_include.cmake](project_include.cmake) | Project-wide define that lets RadioLib's `EspHal` build with a 100 Hz tick. |
 | [mutex_helper.hpp](mutex_helper.hpp) | `WITH_MUTEX(...)` RAII-style scope-lock macros used throughout the task loops. |
 | [Kconfig](Kconfig) | Radio and pin configuration exposed via `idf.py menuconfig`. |

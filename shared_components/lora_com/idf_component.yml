@@ -6,5 +6,4 @@ dependencies:
     path: ../device_id
     require: public
   jgromes/radiolib:
-    version: ^7.6.0
-    path: ../jgromes__radiolib
+    version: ^8.0.0
