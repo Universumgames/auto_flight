@@ -4,7 +4,8 @@
 #endif
 #include <unordered_map>
 
-#include "MotorCommunication.hpp"
+#include "types.hpp"
+
 
 class MotorComMasterClass {
 

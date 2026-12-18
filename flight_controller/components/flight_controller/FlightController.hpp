@@ -46,7 +46,7 @@ private:
 
     static void sendUpdateTaskEntry(void* param);
 
-    [[noreturn]] void sendUpdateTask();
+    [[noreturn]] void sendUpdateTask() const;
 
     void recalculateRoute(const PlannedAreaPacket& newPlannedArea);
 
