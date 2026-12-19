@@ -1,19 +1,24 @@
-// Generates sweep paths for several shapes with every lane alignment (horizontal / vertical)
-// and every corner option and writes them to
-// route_planner_paths.json, so they can be checked visually with plot_route_paths.py:
+// Plans routes for several shapes (some with no-fly zones) with every available route algorithm, every lane
+// alignment and every corner option, and writes them to route_planner_paths.json, so they can be compared
+// visually with plot_route_paths.py:
 //
 //   ./build_native/flight_controller_test --gtest_filter='RoutePlannerVisualization*'
 //   python3 test/route_planner/plot_route_paths.py route_planner_paths.json
 //
+// Algorithms, corner options and lane alignments are enumerated from the generated enums, so values added to
+// packets.jtd.json show up automatically (algorithms only once RoutePlanner has an implementation for them).
+//
 // The output directory can be changed with the ROUTE_PLANNER_OUTPUT_DIR environment variable
 // (defaults to the current working directory).
 
-#include "BoustrophedonRoutePlanner.hpp"
+#include "route_planner.hpp"
 
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <string>
+#include <type_traits>
 
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
@@ -24,42 +29,65 @@ using namespace route_planner_test;
 
 namespace {
 
-struct NamedShape {
+struct VisualizedArea {
     std::string name;
-    std::vector<Coordinate> points;
+    std::vector<Coordinate> shape;
+    std::vector<NoFlyZone> noFlyZones;
 };
 
-std::vector<NamedShape> visualizationShapes() {
+std::vector<Coordinate> rectangleAt(float east, float north, float width, float height) {
     return {
-        {"rectangle 200x200 m", rectangle(200, 200)},
-        {"wide rectangle 400x120 m", rectangle(400, 120)},
-        {"triangle 300x250 m", triangle(300, 250)},
+        offsetMeters(east, north), offsetMeters(east + width, north),
+        offsetMeters(east + width, north + height), offsetMeters(east, north + height),
+    };
+}
+
+std::vector<VisualizedArea> visualizedAreas() {
+    return {
+        {"rectangle 200x200 m", rectangle(200, 200), {}},
+        {"wide rectangle 400x120 m", rectangle(400, 120), {}},
+        {"triangle 300x250 m", triangle(300, 250), {}},
         {"pentagon", {
             offsetMeters(40, 0), offsetMeters(260, 30), offsetMeters(300, 180),
             offsetMeters(150, 280), offsetMeters(0, 160)
-        }},
+        }, {}},
         {"concave U", {
             offsetMeters(0, 0), offsetMeters(300, 0), offsetMeters(300, 250), offsetMeters(200, 250),
             offsetMeters(200, 90), offsetMeters(100, 90), offsetMeters(100, 250), offsetMeters(0, 250)
+        }, {}},
+        {"square with no-fly zone", rectangle(300, 300), {NoFlyZone{.shape = rectangleAt(100, 100, 100, 100)}}},
+        {"two no-fly zones", rectangle(400, 300), {
+            NoFlyZone{.shape = rectangleAt(60, 60, 80, 120)},
+            NoFlyZone{.shape = {offsetMeters(250, 120), offsetMeters(330, 200), offsetMeters(230, 260)}},
         }},
     };
 }
 
-const std::vector<std::pair<std::string, RouteCornerOption>> kVisualizedCornerOptions = {
-    {"none", RouteCornerOption::NONE},
-    {"four_point_interpolation", RouteCornerOption::FOUR_POINT_INTERPOLATION},
-    {"bezier_quadratic", RouteCornerOption::BEZIER_QUADRATIC},
-};
+/**
+ * All values of a generated enum: every underlying value that survives the json round trip
+ * (NLOHMANN_JSON_SERIALIZE_ENUM maps unknown values to the first entry).
+ */
+template <typename Enum>
+std::vector<Enum> allEnumValues() {
+    using Underlying = std::underlying_type_t<Enum>;
+    std::vector<Enum> values;
+    for (int raw = std::numeric_limits<Underlying>::min(); raw <= std::numeric_limits<Underlying>::max(); ++raw) {
+        const auto value = static_cast<Enum>(raw);
+        if (nlohmann::json(value).template get<Enum>() == value) values.push_back(value);
+    }
+    return values;
+}
 
-const std::vector<std::pair<std::string, LaneAlignment>> kVisualizedLaneAlignments = {
-    {"horizontal", LaneAlignment::HORIZONTAL},
-    {"vertical", LaneAlignment::VERTICAL},
-};
+template <typename Enum>
+std::string nameOf(Enum value) {
+    return nlohmann::json(value).template get<std::string>();
+}
 
-RouteSettings settingsFor(RouteCornerOption corner, LaneAlignment alignment, int overlap) {
-    auto settings = settingsWith(corner, overlap);
-    settings.laneAlignment = alignment;
-    return settings;
+template <typename Enum>
+nlohmann::ordered_json namesOf(const std::vector<Enum>& values) {
+    auto array = nlohmann::ordered_json::array();
+    for (const auto value : values) array.push_back(nameOf(value));
+    return array;
 }
 
 nlohmann::ordered_json toJson(const std::vector<Coordinate>& points) {
@@ -68,32 +96,6 @@ nlohmann::ordered_json toJson(const std::vector<Coordinate>& points) {
         array.push_back({p.longitude, p.latitude});
     }
     return array;
-}
-
-std::vector<Coordinate> coordinatesOf(const std::vector<Waypoint>& path) {
-    std::vector<Coordinate> coordinates;
-    coordinates.reserve(path.size());
-    for (const auto& waypoint : path) {
-        coordinates.push_back(waypoint.coordinate);
-    }
-    return coordinates;
-}
-
-/** Waypoint types by their wire names ("scan", "transit", ...), parallel to the path's points. */
-nlohmann::ordered_json typesToJson(const std::vector<Waypoint>& path) {
-    auto array = nlohmann::ordered_json::array();
-    for (const auto& waypoint : path) {
-        array.push_back(waypoint.type);
-    }
-    return array;
-}
-
-float pathLengthMeters(const std::vector<Waypoint>& path) {
-    float length = 0.0f;
-    for (size_t i = 1; i < path.size(); ++i) {
-        length += distanceInMeters(path[i - 1].coordinate, path[i].coordinate);
-    }
-    return length;
 }
 
 std::filesystem::path outputDirectory() {
@@ -105,44 +107,64 @@ std::filesystem::path outputDirectory() {
 
 } // namespace
 
-TEST(RoutePlannerVisualization, writePathsForAllCornerOptions) {
+TEST(RoutePlannerVisualization, writePathsForAllAlgorithmsAndOptions) {
     constexpr int overlap = 10;
+
+    std::vector<RouteAlgorithm> algorithms;
+    for (const auto algorithm : allEnumValues<RouteAlgorithm>()) {
+        if (RoutePlanner.supportsAlgorithm(algorithm)) algorithms.push_back(algorithm);
+    }
+    const auto cornerOptions = allEnumValues<RouteCornerOption>();
+    const auto laneAlignments = allEnumValues<LaneAlignment>();
+    ASSERT_FALSE(algorithms.empty());
 
     nlohmann::ordered_json output;
     output["overlapPercentage"] = overlap;
     output["footprintMeters"] = kFootprintMeters;
+    output["algorithms"] = namesOf(algorithms);
+    output["cornerOptions"] = namesOf(cornerOptions);
+    output["laneAlignments"] = namesOf(laneAlignments);
     output["shapes"] = nlohmann::ordered_json::array();
 
-    for (const auto& [name, shape] : visualizationShapes()) {
-        for (const auto& [alignmentName, alignment] : kVisualizedLaneAlignments) {
-            SCOPED_TRACE(name + " / " + alignmentName);
-            nlohmann::ordered_json shapeJson;
-            shapeJson["name"] = name;
-            shapeJson["alignment"] = alignmentName;
-            shapeJson["shape"] = toJson(shape);
-
-            const auto lines = BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(
-                shape, settingsFor(RouteCornerOption::NONE, alignment, overlap));
-            auto linesJson = nlohmann::ordered_json::array();
-            for (const auto& [first, second] : lines) {
-                linesJson.push_back(toJson({first, second}));
-            }
-            shapeJson["sweepLines"] = linesJson;
-
-            shapeJson["paths"] = nlohmann::ordered_json::object();
-            shapeJson["waypointTypes"] = nlohmann::ordered_json::object();
-            shapeJson["pathLengthsMeters"] = nlohmann::ordered_json::object();
-            for (const auto& [cornerName, corner] : kVisualizedCornerOptions) {
-                const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(
-                    shape, settingsFor(corner, alignment, overlap));
-                EXPECT_FALSE(path.empty()) << "corner option " << cornerName << ", alignment " << alignmentName;
-                shapeJson["paths"][cornerName] = toJson(coordinatesOf(path));
-                shapeJson["waypointTypes"][cornerName] = typesToJson(path);
-                shapeJson["pathLengthsMeters"][cornerName] = pathLengthMeters(path);
-            }
-
-            output["shapes"].push_back(shapeJson);
+    for (const auto& area : visualizedAreas()) {
+        nlohmann::ordered_json shapeJson;
+        shapeJson["name"] = area.name;
+        shapeJson["shape"] = toJson(area.shape);
+        shapeJson["noFlyZones"] = nlohmann::ordered_json::array();
+        for (const auto& zone : area.noFlyZones) {
+            shapeJson["noFlyZones"].push_back(toJson(zone.shape));
         }
+
+        shapeJson["routes"] = nlohmann::ordered_json::array();
+        for (const auto algorithm : algorithms) {
+            for (const auto alignment : laneAlignments) {
+                for (const auto corner : cornerOptions) {
+                    SCOPED_TRACE(area.name + " / " + nameOf(algorithm) + " / " + nameOf(alignment) + " / " +
+                                 nameOf(corner));
+                    auto settings = settingsWith(corner, overlap, algorithm);
+                    settings.laneAlignment = alignment;
+
+                    const auto route = RoutePlanner.planRoute(area.shape, area.noFlyZones, settings);
+                    EXPECT_TRUE(route.isInitialized());
+
+                    std::vector<Coordinate> coordinates;
+                    auto types = nlohmann::ordered_json::array();
+                    for (const auto& waypoint : route.getRoute()) {
+                        coordinates.push_back(waypoint.coordinate);
+                        types.push_back(waypoint.type);
+                    }
+                    shapeJson["routes"].push_back({
+                        {"algorithm", nameOf(algorithm)},
+                        {"laneAlignment", nameOf(alignment)},
+                        {"cornerOption", nameOf(corner)},
+                        {"path", toJson(coordinates)},
+                        {"waypointTypes", types},
+                        {"lengthMeters", route.getMetadata().length},
+                    });
+                }
+            }
+        }
+        output["shapes"].push_back(shapeJson);
     }
 
     const auto file = outputDirectory() / "route_planner_paths.json";
