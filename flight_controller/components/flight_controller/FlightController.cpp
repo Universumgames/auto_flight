@@ -167,6 +167,7 @@ void FlightControllerClass::recalculateRoute(const PlannedAreaPacket& newPlanned
         return;
     }
     auto plannedRoute = RoutePlanner.planRoute(newPlannedArea.getShape(),
+                                               newPlannedArea.getNoFlyZones(),
                                                newPlannedArea.getSettings());
     FlightStorage.updatePlannedRoute(plannedRoute);
     nextWaypointIndex = 0;

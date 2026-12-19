@@ -1,5 +1,8 @@
 #include "route_planner.hpp"
 
+#include <algorithm>
+
+#include "BoustrophedonCellDecomposition.hpp"
 #include "BoustrophedonRoutePlanner.hpp"
 #include "esp_log.h"
 #include "geo_helper.hpp"
@@ -41,15 +44,19 @@ RoutePlannerClass& RoutePlannerClass::getInstance() {
 }
 
 RoutePlannerClass::RoutePlannerClass() {
+    // the first implementation supporting the requested algorithm is used
     implementations = {
+        new BoustrophedonCellDecomposition(),
         new BoustrophedonRoutePlanner()
     };
 }
 
-PlannedRoutePacket RoutePlannerClass::planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) const {
+PlannedRoutePacket RoutePlannerClass::planRoute(const std::vector<Coordinate>& shape,
+                                                const std::vector<NoFlyZone>& noFlyZones,
+                                                const RouteSettings& settings) const {
     for (auto& impl : implementations) {
         if (impl->supportsAlgorithm(settings.routeAlgorithm)) {
-            auto rawPath = impl->planRoute(shape, settings);
+            auto rawPath = impl->planRoute(shape, noFlyZones, settings);
             if (rawPath.empty()) {
                 ESP_LOGW("RoutePlanner", "No raw path generated for the given shape, cannot plan route");
                 return {};
@@ -66,4 +73,9 @@ PlannedRoutePacket RoutePlannerClass::planRoute(const std::vector<Coordinate>& s
         }
     }
     return {};
+}
+
+bool RoutePlannerClass::supportsAlgorithm(RouteAlgorithm algorithm) const {
+    return std::any_of(implementations.begin(), implementations.end(),
+                       [algorithm](const IRoutePlanner* impl) { return impl->supportsAlgorithm(algorithm); });
 }

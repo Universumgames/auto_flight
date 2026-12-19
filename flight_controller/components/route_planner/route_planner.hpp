@@ -22,7 +22,20 @@ public:
      * @param settings the route settings to use
      * @return route of waypoints covering the given shape, including its metadata (hash, length, ...); not initialized if none could be planned
      */
-    [[nodiscard]] PlannedRoutePacket planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) const;
+    [[nodiscard]] PlannedRoutePacket planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) const {
+        return planRoute(shape, {}, settings);
+    }
+
+    /**
+     * Same as planRoute(shape, settings), but the route avoids the given no-fly zones
+     * (if the selected algorithm supports them).
+     */
+    [[nodiscard]] PlannedRoutePacket planRoute(const std::vector<Coordinate>& shape,
+                                               const std::vector<NoFlyZone>& noFlyZones,
+                                               const RouteSettings& settings) const;
+
+    /// whether an implementation for the given algorithm is registered
+    [[nodiscard]] bool supportsAlgorithm(RouteAlgorithm algorithm) const;
 
 private:
     std::vector<IRoutePlanner*> implementations;

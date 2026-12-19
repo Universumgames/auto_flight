@@ -4,7 +4,10 @@
 class BoustrophedonRoutePlanner : public IRoutePlanner {
 public:
     ~BoustrophedonRoutePlanner() override = default;
-    std::vector<Waypoint> planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) override;
+    using IRoutePlanner::planRoute;
+    /// no-fly zones are ignored by this simple planner
+    std::vector<Waypoint> planRoute(const std::vector<Coordinate>& shape, const std::vector<NoFlyZone>& noFlyZones,
+                                    const RouteSettings& settings) override;
     [[nodiscard]] RouteAlgorithm getImplementedAlgorithm() const override {
         return RouteAlgorithm::BOUSTROPHEDON;
     }

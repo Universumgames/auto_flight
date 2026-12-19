@@ -5,6 +5,7 @@
 #include "geometry_helper.hpp"
 
 std::vector<Waypoint> BoustrophedonRoutePlanner::planRoute(const std::vector<Coordinate>& shape,
+                                                             const std::vector<NoFlyZone>& /*noFlyZones*/,
                                                              const RouteSettings& settings) {
     auto rawPath = generateSimpleSweepPath(
         shape, settings);
