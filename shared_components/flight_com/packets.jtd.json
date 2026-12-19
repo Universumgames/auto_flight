@@ -31,6 +31,7 @@
       "POSITION": { "value": "0x11", "packet": "PositionUpdate" },
       "COMPONENT_STATUS": { "value": "0x12", "packet": "ComponentStatus" },
       "SERVO_CALIBRATION": { "value": "0x20", "packet": "ServoCalibrationPacket" },
+      "AVAILABLE_ROUTE_ALGORITHMS": { "value": "0x21", "packet": "AvailableRouteAlgorithmsPacket", "description": "the route algorithms the plane supports, with their features" },
       "PLANNED_ROUTE": { "value": "0x30", "packet": "PlannedRoutePacket", "group": "flight data", "description": "the planned route by the plane to cover a specified area" },
       "PLANNED_AREA": { "value": "0x31", "packet": "PlannedAreaPacket", "description": "the area the plane has to cover" },
       "ROUTE_HISTORY": { "value": "0x32", "packet": "FlightHistoryPacket", "description": "the complete history of the plane's route since takeoff" },
@@ -94,10 +95,19 @@
       }
     },
     "RouteAlgorithm": {
-      "enum": ["basic", "boustrophedon"],
+      "enum": ["basic", "boustrophedon", "boustrophedon_cell_decomposition"],
       "metadata": {
-        "values": { "basic": "0x01", "boustrophedon": "0x02" },
-        "descriptions": { "boustrophedon": "is the basic algorithm meant by \"BASIC\"" }
+        "values": { "basic": "0x01", "boustrophedon": "0x02", "boustrophedon_cell_decomposition": "0x03" },
+        "descriptions": {
+          "boustrophedon": "is the basic algorithm meant by \"BASIC\"",
+          "boustrophedon_cell_decomposition": "boustrophedon cell decomposition, handles concave areas and no-fly zones"
+        }
+      }
+    },
+    "RouteAlgorithmFeature": {
+      "enum": ["handles_no_fly_zones"],
+      "metadata": {
+        "values": { "handles_no_fly_zones": "0x01" }
       }
     },
 
@@ -495,6 +505,19 @@
         "saveOnExit": { "type": "boolean", "metadata": { "description": "true = save the calibrations when exiting calibration mode, false = discard changes" } }
       },
       "metadata": { "extends": "BasePacket", "kotlinDecoder": "decodeServoCalibration" }
+    },
+    "AvailableRouteAlgorithm": {
+        "properties": {
+            "algorithm": { "ref": "RouteAlgorithm" },
+            "features": { "elements": { "ref": "RouteAlgorithmFeature" } }
+        },
+        "metadata": { "description": "A route algorithm available on the plane, with its features" }
+    },
+    "AvailableRouteAlgorithmsPacket": {
+        "properties": {
+            "algorithms": { "elements": { "ref": "AvailableRouteAlgorithm" } }
+        },
+        "metadata": { "extends": "BasePacket", "kotlinDecoder": "decodeAvailableRouteAlgorithms" }
     }
   }
 }

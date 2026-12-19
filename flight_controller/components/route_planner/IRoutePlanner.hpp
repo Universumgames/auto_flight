@@ -34,6 +34,8 @@ public:
 
     [[nodiscard]] virtual RouteAlgorithm getImplementedAlgorithm() const = 0;
 
+    [[nodiscard]] virtual std::vector<RouteAlgorithmFeature> getImplementedFeatures() const = 0;
+
     [[nodiscard]] virtual bool supportsAlgorithm(RouteAlgorithm algorithm) const {
         return algorithm == getImplementedAlgorithm();
     }

@@ -58,6 +58,9 @@ final class PlaneInfo {
 
     var cnnClassifierInfo: wire.CNNClassifierMetadata? = nil
 
+    /// Route algorithms the plane supports, with their features, nil until received.
+    var availableRouteAlgorithms: [wire.AvailableRouteAlgorithm]?
+
     var wizardStep: [ConfigurationState] = []
 
     init(id: PlaneID) {

@@ -146,6 +146,17 @@ enum PacketParsing {
         plane.cnnClassifierInfo = packet
     }
     
+    static func applyAvailableRouteAlgorithmsPacket(
+        _ current: AppState,
+        _ packet: wire.AvailableRouteAlgorithmsPacket
+    ){
+        if packet.sourceId == SharedLogic.BASE_ID {
+            return
+        }
+        let plane = self.plane(current, id: packet.sourceId)
+        plane.availableRouteAlgorithms = packet.algorithms
+    }
+
     static func applyBasicCNNMetadataPacket(
         _ current: AppState,
         _ packet: wire.BasicCNNClassifierMetadata

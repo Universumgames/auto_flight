@@ -89,6 +89,8 @@ final class ConnectionManager {
                 handle(topic, data, packets.decodeCNNClassifierMetadata) { PacketParsing.applyCNNMetadataPacket(state, $0) }
             case .servoCalibration:
                 handle(topic, data, packets.decodeServoCalibration) { PacketParsing.applyServoCalibrationPacket(state, $0) }
+            case .availableRouteAlgorithms:
+                handle(topic, data, packets.decodeAvailableRouteAlgorithms) { PacketParsing.applyAvailableRouteAlgorithmsPacket(state, $0) }
             case .routeHistory, .routeHistoryRequest, .plannedRouteConfirmation, .dataRequest:
                 Log.packets.debug("[\(topic.logName, privacy: .public)] no handler, ignoring \(data.count) bytes")
         }
@@ -202,6 +204,12 @@ final class ConnectionManager {
     func requestServoCalibration(_ sourceId: PlaneID) {
         Task { _ = await bluetooth.requestRefresh(.servoCalibration) }
         requestUpdate(sourceId, wire.PacketType.SERVO_CALIBRATION)
+    }
+
+    /// Refreshes `PlaneInfo.availableRouteAlgorithms` from the base station's cache and the plane.
+    func requestAvailableRouteAlgorithms(_ sourceId: PlaneID) {
+        Task { _ = await bluetooth.requestRefresh(.availableRouteAlgorithms) }
+        requestUpdate(sourceId, wire.PacketType.AVAILABLE_ROUTE_ALGORITHMS)
     }
 
     private func requestUpdate(_ sourceId: PlaneID, _ type: wire.PacketType){

@@ -12,8 +12,12 @@ public:
         return RouteAlgorithm::BOUSTROPHEDON;
     }
 
-    bool supportsAlgorithm(RouteAlgorithm algorithm) const override {
+    [[nodiscard]] bool supportsAlgorithm(RouteAlgorithm algorithm) const override {
         return algorithm == RouteAlgorithm::BOUSTROPHEDON || algorithm == RouteAlgorithm::BASIC;
+    }
+
+    [[nodiscard]] std::vector<RouteAlgorithmFeature> getImplementedFeatures() const override {
+        return {};
     }
 
 public:

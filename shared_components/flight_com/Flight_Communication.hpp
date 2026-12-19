@@ -30,6 +30,8 @@ public:
     static void sendCNNClassifierMetadata();
 
     static void sendServoCalibration(const ServoCalibrationPacket& calibrationPacket);
+
+    static void sendAvailableRouteAlgorithms(const AvailableRouteAlgorithmsPacket& algorithmsPacket);
 #endif
 
 #ifdef FLIGHT_DEVICE_TYPE_BASE_STATION

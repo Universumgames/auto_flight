@@ -134,4 +134,11 @@ void Flight_Communication::sendServoCalibration(const ServoCalibrationPacket& ca
     packet.id = DeviceId::get32();
     sendPacket(packet);
 }
+
+void Flight_Communication::sendAvailableRouteAlgorithms(const AvailableRouteAlgorithmsPacket& algorithmsPacket) {
+    AvailableRouteAlgorithmsPacket packet = algorithmsPacket;
+    packet.updateTimestamp(GPS_Reader.getGPSLatestTime());
+    packet.id = DeviceId::get32();
+    sendPacket(packet);
+}
 #endif

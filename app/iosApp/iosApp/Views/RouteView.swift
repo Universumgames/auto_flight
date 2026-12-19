@@ -37,6 +37,7 @@ struct RouteView: View {
             VStack(alignment: .leading, spacing: 12) {
                 CollapsableRouteSettingsView(
                     routeSettings: .constant(routeSettings),
+                    availableAlgorithms: appState.planes[planeId]?.availableRouteAlgorithms,
                     readOnly: true
                 )
             }
@@ -118,8 +119,6 @@ struct RouteView: View {
         NavigationStack {
             RouteView(planeId: DEFAULT_PLANE_ID)
         }
-
-        WizardProgressBar(wizardStep: .ROUTE_APPROVAL)
     }
     .environment(ConnectionManager())
     .environment(AppState.shared)

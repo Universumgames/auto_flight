@@ -11,8 +11,26 @@ import SharedLogic
 /// Editor for all fields of `RouteSettings` as defined in packets.jtd.json.
 struct RouteSettingsView: View {
     @Binding var routeSettings: SwiftRouteSettings
+
+    /// Algorithms the plane reported (`PlaneInfo.availableRouteAlgorithms`), nil = not known yet.
+    var availableAlgorithms: [wire.AvailableRouteAlgorithm]? = nil
     
     let readOnly: Bool
+
+    /// The plane's algorithms, or every known one while the plane hasn't answered.
+    private var algorithms: [wire.RouteAlgorithm] {
+        availableAlgorithms?.map(\.algorithm) ?? [wire.RouteAlgorithm.BASIC]
+    }
+
+    /// Comma-separated features of the selected algorithm, nil if there are none (or unknown).
+    private var selectedFeatures: String? {
+        guard let features = availableAlgorithms?
+            .first(where: { $0.algorithm == routeSettings.routeAlgorithm })?
+            .features,
+            !features.isEmpty
+        else { return nil }
+        return features.map { displayName($0.description) }.joined(separator: ", ")
+    }
 
     var body: some View {
         VStack {
@@ -21,13 +39,19 @@ struct RouteSettingsView: View {
                     "area.settings.algorithm",
                     selection: $routeSettings.routeAlgorithm
                 ) {
-                    ForEach(wire.RouteAlgorithm.allCases, id: \.self) { algorithm in
+                    ForEach(algorithms, id: \.self) { algorithm in
                         Text(displayName(algorithm.description))
                             .tag(algorithm)
                     }
                 }
             } label: {
                 Text("area.settings.algorithm")
+            }
+            if let selectedFeatures {
+                Text(selectedFeatures)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
             LabeledContent {
                 HStack {
@@ -77,6 +101,11 @@ struct RouteSettingsView: View {
             )
         }
         .disabled(readOnly)
+        .onChange(of: algorithms, initial: true) { _, available in
+            // Keep the picker from showing an empty selection the plane doesn't support.
+            guard !readOnly, !available.isEmpty, !available.contains(routeSettings.routeAlgorithm) else { return }
+            routeSettings.routeAlgorithm = available[0]
+        }
     }
 
     /// Turns a Kotlin enum name like `FOUR_POINT_INTERPOLATION` into `Four Point Interpolation`.
@@ -87,6 +116,8 @@ struct RouteSettingsView: View {
 
 struct CollapsableRouteSettingsView: View{
     @Binding var routeSettings: SwiftRouteSettings
+
+    var availableAlgorithms: [wire.AvailableRouteAlgorithm]? = nil
     
     let readOnly: Bool
     
@@ -94,7 +125,7 @@ struct CollapsableRouteSettingsView: View{
     
     var body: some View{
         Section(isExpanded: $settingsOpen) {
-            RouteSettingsView(routeSettings: $routeSettings, readOnly: readOnly)
+            RouteSettingsView(routeSettings: $routeSettings, availableAlgorithms: availableAlgorithms, readOnly: readOnly)
         } header: {
             Button {
                 withAnimation {
@@ -116,7 +147,11 @@ struct CollapsableRouteSettingsView: View{
 
 #Preview {
     RouteSettingsView(
-        routeSettings: .constant(SwiftRouteSettings.standard),
+        routeSettings: .constant(SwiftRouteSettings(algorithm: .BOUSTROPHEDON_CELL_DECOMPOSITION, overlapPercent: 20)),
+        availableAlgorithms: [
+            wire.AvailableRouteAlgorithm(algorithm: .BOUSTROPHEDON, features: []),
+            wire.AvailableRouteAlgorithm(algorithm: .BOUSTROPHEDON_CELL_DECOMPOSITION, features: [.HANDLES_NO_FLY_ZONES]),
+        ],
         readOnly: false
     )
 }

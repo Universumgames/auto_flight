@@ -37,6 +37,12 @@ public:
     /// whether an implementation for the given algorithm is registered
     [[nodiscard]] bool supportsAlgorithm(RouteAlgorithm algorithm) const;
 
+    /**
+     * Get the list of available route algorithms.
+     * @return the list of available route algorithms
+     */
+    [[nodiscard]] AvailableRouteAlgorithmsPacket getSupportedAlgorithms() const;
+
 private:
     std::vector<IRoutePlanner*> implementations;
 

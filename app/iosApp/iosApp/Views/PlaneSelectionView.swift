@@ -67,6 +67,9 @@ struct PlaneSelectionView: View {
                 if !collapsed {
                     HStack {
                         Button(String(localized: "connection.btn.nextStep")) {
+                            if pair.value.availableRouteAlgorithms == nil {
+                                connectionManager.requestAvailableRouteAlgorithms(pair.value.id)
+                            }
                             pair.value
                                 .wizardStep = [ConfigurationState.Companion.shared
                                     .fromFlightState(flightState: pair.value.flightState)]

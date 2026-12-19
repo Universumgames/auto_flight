@@ -8,7 +8,7 @@
 #include "geo_helper.hpp"
 #include "types.hpp"
 
-namespace {
+namespace{
     /// Identifies a route (settings + coordinates), echoed back by the base station to confirm it
     size_t calculateHash(const std::vector<Waypoint>& route, const RouteSettings& settings) {
         size_t hash = settings.hash();
@@ -78,4 +78,12 @@ PlannedRoutePacket RoutePlannerClass::planRoute(const std::vector<Coordinate>& s
 bool RoutePlannerClass::supportsAlgorithm(RouteAlgorithm algorithm) const {
     return std::any_of(implementations.begin(), implementations.end(),
                        [algorithm](const IRoutePlanner* impl) { return impl->supportsAlgorithm(algorithm); });
+}
+
+AvailableRouteAlgorithmsPacket RoutePlannerClass::getSupportedAlgorithms() const {
+    std::vector<AvailableRouteAlgorithm> algorithms;
+    for (const auto& impl : implementations) {
+        algorithms.push_back({impl->getImplementedAlgorithm(), impl->getImplementedFeatures()});
+    }
+    return AvailableRouteAlgorithmsPacket{0, std::move(algorithms)};
 }

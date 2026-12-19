@@ -154,6 +154,8 @@
 			);
 			inputPaths = (
 				"$(SRCROOT)/../../shared_components/flight_com/ble_protocol.json",
+				"$(SRCROOT)/../../shared_components/flight_com/packets.jtd.json",
+				"$(SRCROOT)/../../shared_components/flight_com/gen_ble_protocol.py",
 			);
 			outputFileListPaths = (
 			);

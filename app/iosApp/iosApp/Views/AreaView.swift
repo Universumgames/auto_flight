@@ -29,6 +29,7 @@ struct AreaView: View {
                 Text(String(localized: "area.instructions")).font(.subheadline).foregroundStyle(.secondary)
                 CollapsableRouteSettingsView(
                     routeSettings: $routeSettings,
+                    availableAlgorithms: appState.planes[planeId]?.availableRouteAlgorithms,
                     readOnly: false
                 )
                 Button {

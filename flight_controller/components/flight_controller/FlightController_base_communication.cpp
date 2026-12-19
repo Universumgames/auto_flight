@@ -129,6 +129,9 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
             Flight_Communication::sendServoCalibration(lastCalibrationPacket.value_or(
                 ServoCalibrationPacket(GPS_Reader.getGPSLatestTime(), ServoConfig.getCalibrations(), false, {})));
             break;
+        case PacketType::AVAILABLE_ROUTE_ALGORITHMS:
+            Flight_Communication::sendAvailableRouteAlgorithms(RoutePlanner.getSupportedAlgorithms());
+            break;
         default:
             ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Unhandled requested type: 0x%02x", request->requestedType);
             break;
@@ -187,6 +190,10 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
     }
     case PacketType::ROUTE_HISTORY_REQUEST: {
         ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Received route history request packet, not implemented");
+        break;
+    }
+    case PacketType::AVAILABLE_ROUTE_ALGORITHMS: {
+        ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Received available route algorithms packet, discarding");
         break;
     }
     default:
