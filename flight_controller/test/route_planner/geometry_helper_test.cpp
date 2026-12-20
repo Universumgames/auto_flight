@@ -61,7 +61,7 @@ TEST(GeometryHelperShapeIntersection, verticalSegmentCrossedByHorizontalLine) {
     const auto intersections = GeometryHelper::getShapeIntersection(
         shape, {.longitude = -1, .latitude = 0}, {.longitude = 1, .latitude = 0});
 
-    EXPECT_COORD_EQ((Coordinate{.longitude = 0, .latitude = 0}), intersections.first);
+    EXPECT_COORD_EQ((Coordinate{.longitude = 0, .latitude = 0}), intersections->first);
 }
 
 TEST(GeometryHelperShapeIntersection, squareReturnsLeftThenRightEdge) {
@@ -74,7 +74,7 @@ TEST(GeometryHelperShapeIntersection, squareReturnsLeftThenRightEdge) {
 
     // the line is passed right-to-left, the result must still be ordered left-to-right
     const auto [left, right] = GeometryHelper::getShapeIntersection(
-        square, {.longitude = 20, .latitude = 4}, {.longitude = -20, .latitude = 4});
+        square, {.longitude = 20, .latitude = 4}, {.longitude = -20, .latitude = 4}).value();
 
     EXPECT_COORD_NEAR((Coordinate{.longitude = 0, .latitude = 4}), left, 1e-5);
     EXPECT_COORD_NEAR((Coordinate{.longitude = 10, .latitude = 4}), right, 1e-5);
@@ -90,7 +90,7 @@ TEST(GeometryHelperShapeIntersection, lineIsTreatedAsInfiniteNotAsSegment) {
 
     // both line points lie inside the square, the intersections are still found on the edges
     const auto [left, right] = GeometryHelper::getShapeIntersection(
-        square, {.longitude = 4, .latitude = 5}, {.longitude = 6, .latitude = 5});
+        square, {.longitude = 4, .latitude = 5}, {.longitude = 6, .latitude = 5}).value();
 
     EXPECT_COORD_NEAR((Coordinate{.longitude = 0, .latitude = 5}), left, 1e-5);
     EXPECT_COORD_NEAR((Coordinate{.longitude = 10, .latitude = 5}), right, 1e-5);
@@ -104,7 +104,7 @@ TEST(GeometryHelperShapeIntersection, triangleIntersectionNarrowsTowardsTip) {
     };
 
     const auto [left, right] = GeometryHelper::getShapeIntersection(
-        shape, {.longitude = 0, .latitude = 5}, {.longitude = 1, .latitude = 5});
+        shape, {.longitude = 0, .latitude = 5}, {.longitude = 1, .latitude = 5}).value();
 
     EXPECT_COORD_NEAR((Coordinate{.longitude = 2.5f, .latitude = 5}), left, 1e-5);
     EXPECT_COORD_NEAR((Coordinate{.longitude = 7.5f, .latitude = 5}), right, 1e-5);
@@ -124,7 +124,7 @@ TEST(GeometryHelperShapeIntersection, concaveShapeReturnsOuterMostIntersections)
     };
 
     const auto [left, right] = GeometryHelper::getShapeIntersection(
-        shape, {.longitude = 0, .latitude = 6}, {.longitude = 1, .latitude = 6});
+        shape, {.longitude = 0, .latitude = 6}, {.longitude = 1, .latitude = 6}).value();
 
     EXPECT_COORD_NEAR((Coordinate{.longitude = 0, .latitude = 6}), left, 1e-5);
     EXPECT_COORD_NEAR((Coordinate{.longitude = 10, .latitude = 6}), right, 1e-5);
@@ -140,7 +140,7 @@ TEST(GeometryHelperShapeIntersection, squareVerticalLineReturnsBottomThenTop) {
 
     // the line is passed top-to-bottom, the result must still be ordered bottom-to-top
     const auto [first, second] = GeometryHelper::getShapeIntersection(
-        square, {.longitude = 4, .latitude = 20}, {.longitude = 4, .latitude = -20});
+        square, {.longitude = 4, .latitude = 20}, {.longitude = 4, .latitude = -20}).value();
 
     EXPECT_COORD_NEAR((Coordinate{.longitude = 4, .latitude = 0}), first, 1e-5);
     EXPECT_COORD_NEAR((Coordinate{.longitude = 4, .latitude = 10}), second, 1e-5);
@@ -160,7 +160,7 @@ TEST(GeometryHelperShapeIntersection, concaveShapeVerticalLineReturnsOuterMostIn
     };
 
     const auto [first, second] = GeometryHelper::getShapeIntersection(
-        shape, {.longitude = 6, .latitude = 0}, {.longitude = 6, .latitude = 1});
+        shape, {.longitude = 6, .latitude = 0}, {.longitude = 6, .latitude = 1}).value();
 
     EXPECT_COORD_NEAR((Coordinate{.longitude = 6, .latitude = 0}), first, 1e-5);
     EXPECT_COORD_NEAR((Coordinate{.longitude = 6, .latitude = 10}), second, 1e-5);
@@ -174,11 +174,10 @@ TEST(GeometryHelperShapeIntersection, degenerateLineYieldsNan) {
         {.longitude = 10, .latitude = 0},
     };
 
-    const auto [first, second] = GeometryHelper::getShapeIntersection(
+    const auto intersections = GeometryHelper::getShapeIntersection(
         square, {.longitude = 5, .latitude = 5}, {.longitude = 5, .latitude = 5});
 
-    EXPECT_TRUE(isNan(first));
-    EXPECT_TRUE(isNan(second));
+    EXPECT_FALSE(intersections.has_value());
 }
 
 TEST(GeometryHelperShapeIntersection, lineMissingShapeYieldsNan) {
@@ -189,11 +188,10 @@ TEST(GeometryHelperShapeIntersection, lineMissingShapeYieldsNan) {
         {.longitude = 10, .latitude = 0},
     };
 
-    const auto [left, right] = GeometryHelper::getShapeIntersection(
+    const auto intersections = GeometryHelper::getShapeIntersection(
         square, {.longitude = 0, .latitude = 20}, {.longitude = 10, .latitude = 20});
 
-    EXPECT_TRUE(isNan(left));
-    EXPECT_TRUE(isNan(right));
+    EXPECT_FALSE(intersections.has_value());
 }
 
 TEST(GeometryHelperShapeIntersection, antiMeridianShapeIsUnwrapped) {
@@ -206,7 +204,7 @@ TEST(GeometryHelperShapeIntersection, antiMeridianShapeIsUnwrapped) {
     };
 
     const auto [left, right] = GeometryHelper::getShapeIntersection(
-        shape, {.longitude = 170, .latitude = 0}, {.longitude = 190, .latitude = 0});
+        shape, {.longitude = 170, .latitude = 0}, {.longitude = 190, .latitude = 0}).value();
 
     // longitudes west of the anti meridian are shifted by +360 so the shape stays contiguous
     EXPECT_NEAR(170.0f, left.longitude, 1e-4);

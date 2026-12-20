@@ -111,9 +111,12 @@ std::vector<std::pair<Coordinate, Coordinate>> BoustrophedonRoutePlanner::genera
     std::vector<std::pair<Coordinate, Coordinate>> lines;
     for (const auto& line : simpleLines) {
         auto intersections = GeometryHelper::getShapeIntersection(shape, line.first, line.second);
-        if (!std::isnan(intersections.first.latitude) && !std::isnan(intersections.first.longitude) &&
-            !std::isnan(intersections.second.latitude) && !std::isnan(intersections.second.longitude)) {
-            lines.push_back(intersections);
+
+        if (intersections && !std::isnan(intersections->first.latitude) && !std::isnan(intersections->first.longitude) &&
+            !std::isnan(intersections->second.latitude) && !std::isnan(intersections->second.longitude)) {
+            lines.push_back(*intersections);
+        }else {
+            lines.push_back(line);
         }
     }
     return lines;

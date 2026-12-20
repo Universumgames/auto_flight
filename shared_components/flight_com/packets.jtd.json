@@ -105,9 +105,9 @@
       }
     },
     "RouteAlgorithmFeature": {
-      "enum": ["handles_no_fly_zones"],
+      "enum": ["handles_no_fly_zones", "custom_orientation"],
       "metadata": {
-        "values": { "handles_no_fly_zones": "0x01" }
+        "values": { "handles_no_fly_zones": "0x01", "custom_orientation": "0x02" }
       }
     },
 

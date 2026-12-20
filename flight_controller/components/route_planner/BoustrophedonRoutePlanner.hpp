@@ -17,7 +17,7 @@ public:
     }
 
     [[nodiscard]] std::vector<RouteAlgorithmFeature> getImplementedFeatures() const override {
-        return {};
+        return {RouteAlgorithmFeature::CUSTOM_ORIENTATION};
     }
 
 public:

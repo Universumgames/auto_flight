@@ -12,7 +12,9 @@ namespace GeometryHelper{
      * @param p2 The second point of the line
      * @return A pair of coordinates representing the intersection points. If there are no intersections, both coordinates will be (NAN, NAN)
      */
-    std::pair<Coordinate, Coordinate> getShapeIntersection(const std::vector<Coordinate>& shape, const Coordinate& p1, const Coordinate& p2);
+    std::optional<std::pair<Coordinate, Coordinate>> getShapeIntersection(const std::vector<Coordinate>& shape, const Coordinate& p1, const Coordinate& p2);
+
+    std::vector<Coordinate> getShapeIntersections(const std::vector<Coordinate>& shape, const Coordinate& p1, const Coordinate& p2);
 
     /**
      * Get the point of intersection between the lines ab and cd
