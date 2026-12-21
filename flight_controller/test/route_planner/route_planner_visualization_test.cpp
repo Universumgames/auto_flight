@@ -12,6 +12,7 @@
 // (defaults to the current working directory).
 
 #include "route_planner.hpp"
+#include "BoustrophedonCellDecomposition.hpp"
 
 #include <cstdlib>
 #include <filesystem>
@@ -133,6 +134,13 @@ TEST(RoutePlannerVisualization, writePathsForAllAlgorithmsAndOptions) {
         shapeJson["noFlyZones"] = nlohmann::ordered_json::array();
         for (const auto& zone : area.noFlyZones) {
             shapeJson["noFlyZones"].push_back(toJson(zone.shape));
+        }
+
+        // cells of the boustrophedon cell decomposition, drawn below its routes
+        shapeJson["cells"] = nlohmann::ordered_json::array();
+        BoustrophedonCellDecomposition bcd;
+        for (const auto& cell : bcd.decompose(area.shape, area.noFlyZones, RouteSettings{})) {
+            shapeJson["cells"].push_back(toJson(cell.toShape()));
         }
 
         shapeJson["routes"] = nlohmann::ordered_json::array();

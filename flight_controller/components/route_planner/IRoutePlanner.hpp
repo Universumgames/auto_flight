@@ -2,6 +2,8 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+
+#include "geometry_helper.hpp"
 #include "homog2d.hpp"
 #include "types.hpp"
 #include "geo_helper.hpp"
@@ -172,9 +174,8 @@ public:
         mergedPath.push_back({lineSegments.front().first, WaypointType::SCAN});
         mergedPath.push_back({lineSegments.front().second, WaypointType::SCAN});
 
-        for (size_t i = 1; i < lineSegments.size(); ++i) {
-            const auto& lastLine = lineSegments[i - 1];
-            const auto& line = lineSegments[i];
+        auto addCorner = [&](const std::pair<Coordinate, Coordinate>& lastLine,
+                         const std::pair<Coordinate, Coordinate>& line) {
             switch (settings.cornerOption) {
             case RouteCornerOption::FOUR_POINT_INTERPOLATION: {
                 CORNER_CHECK_LINES_NOT_CONNECTED();
@@ -183,7 +184,7 @@ public:
             }
             case RouteCornerOption::BEZIER_QUADRATIC: {
                 CORNER_CHECK_LINES_NOT_CONNECTED();
-                generateBezierCorner(lastLine, line, metersToLatitudeDegree(40), 5, mergedPath, settings);
+                generateBezierCorner(lastLine, line, GeometryHelper::distanceBetweenCoordinates(lastLine.second, line.second) * 0.7f, 5, mergedPath, settings);
                 break;
             }
             case RouteCornerOption::NONE:
@@ -194,7 +195,16 @@ public:
                 break;
             }
             }
+        };
+
+        for (size_t i = 1; i < lineSegments.size(); ++i) {
+            const auto& lastLine = lineSegments[i - 1];
+            const auto& line = lineSegments[i];
+            addCorner(lastLine, line);
         }
+
+        addCorner(lineSegments.back(), {lineSegments.front().first, lineSegments.front().second});
+
         return mergedPath;
     }
 };

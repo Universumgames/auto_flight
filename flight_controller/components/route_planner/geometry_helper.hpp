@@ -34,4 +34,6 @@ namespace GeometryHelper{
      * @return true if the shape is crossing the anti meridian line, false otherwise
      */
     bool isCrossingAntiMeridian(const std::vector<Coordinate>& shape);
+
+    float distanceBetweenCoordinates(const Coordinate& a, const Coordinate& b);
 }

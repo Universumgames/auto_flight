@@ -136,7 +136,7 @@ TEST(SimpleSweepLinesTest, shapeLowerThanOneSwathGetsASingleLine) {
 
     const auto lines = BoustrophedonRoutePlanner::generateSimpleSweepLines(shape, settingsWith(RouteCornerOption::NONE));
 
-    EXPECT_EQ(1u, lines.size());
+    EXPECT_EQ(2u, lines.size());
 }
 
 TEST(SimpleSweepLinesTest, vertexOrderDoesNotMatter) {

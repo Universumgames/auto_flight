@@ -34,32 +34,37 @@ std::vector<std::pair<Coordinate, Coordinate>> BoustrophedonRoutePlanner::genera
              leftMost.longitude, leftMost.latitude, rightMost.longitude, rightMost.latitude,
              topMost.longitude, topMost.latitude, bottomMost.longitude, bottomMost.latitude);
 
-    const float swathDistance =
+    const auto swathDistance =
         metersToLatitudeDegree(40) * (1.0f - ((float)settings.overlapPercentage / 100.0f));
 
-    const double rawLength = settings.laneAlignment == LaneAlignment::HORIZONTAL
+    const auto rawWidth = settings.laneAlignment == LaneAlignment::HORIZONTAL
                                  ? (topMost.latitude - bottomMost.latitude)
                                  : (rightMost.longitude - leftMost.longitude);
-    const double length = rawLength - swathDistance * 0.9f;
-    int lineCount = std::ceil(length / swathDistance);
+    const auto width = rawWidth - swathDistance * 0.9f;
+    auto lineCount = std::ceil(width / swathDistance);
     // offset of the first line from the top/left edge of the shape
     float firstLineOffset = 0.5f * swathDistance;
-    double lineDistance;
+    float lineDistance;
     if (lineCount <= 1) {
         // shape fits within (roughly) one swath: a single line through the middle of the shape covers it
         lineCount = 1;
         lineDistance = 0.0;
-        firstLineOffset = std::min(firstLineOffset, (float)(rawLength / 2.0));
+        firstLineOffset = std::min(firstLineOffset, rawWidth / 2.0f);
     }
     else {
-        lineDistance = length / (float)lineCount;
+        lineDistance = width / lineCount;
+    }
+
+    if (lineCount * lineDistance < rawWidth) {
+        // rounding error: the last line would be outside the shape, so we need one more line
+        lineCount++;
     }
 
     ESP_LOGI("RoutePlanner",
              "Generating %d sweep lines with distance %.6f degrees for shape with diff %.6f degrees, with swathDistance %.6f",
-             lineCount, lineDistance, length, swathDistance);
+             lineCount, lineDistance, width, swathDistance);
 
-    if (std::isnan(lineDistance) || std::isnan(firstLineOffset) || lineDistance < 0.0 || rawLength <= 0.0) {
+    if (std::isnan(lineDistance) || std::isnan(firstLineOffset) || lineDistance < 0.0 || rawWidth <= 0.0) {
         std::cerr << "Calculated line distance is NaN or shape has no extent, cannot generate sweep lines" << std::endl;
         return {};
     }

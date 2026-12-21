@@ -104,3 +104,9 @@ std::vector<Coordinate> GeometryHelper::getShapeIntersections(
     return {};
 
 }
+
+float GeometryHelper::distanceBetweenCoordinates(const Coordinate& a, const Coordinate& b) {
+    const auto dLon = b.longitude - a.longitude;
+    const auto dLat = b.latitude - a.latitude;
+    return std::sqrt(dLon * dLon + dLat * dLat);
+}

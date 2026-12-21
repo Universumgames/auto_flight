@@ -20,7 +20,8 @@ page up/down, home/end). --fit instead shrinks the rows so all of them fit.
 
 Coordinates are converted to local meters (east/north of the shape's south-west corner) so distances and
 turn shapes are shown undistorted. Waypoints are drawn in the color and marker of their type (scan,
-transit, takeoff, landing). A path segment is a scan segment if both of its ends are scan waypoints,
+transit, takeoff, landing). For the boustrophedon cell decomposition the cells are drawn as well: dashed
+outlines, numbered in the order the planner returns them. A path segment is a scan segment if both of its ends are scan waypoints,
 otherwise it takes the color of its non-scan end. The camera footprint is drawn around every scan lane,
 no-fly zones in red.
 """
@@ -44,7 +45,10 @@ WAYPOINT_STYLES = {
     "landing": ("#4a3aa7", "X"),
 }
 UNKNOWN_STYLE = ("dimgrey", "o")  # types added to the schema later
-LEGEND_ORDER = ["shape", "no-fly zone", "footprint", "scan lanes", *WAYPOINT_STYLES, "start", "end"]
+# cells of the boustrophedon cell decomposition, only drawn for that algorithm
+CELL_ALGORITHM = "boustrophedon_cell_decomposition"
+CELL_COLOR = "#7d3c98"
+LEGEND_ORDER = ["shape", "no-fly zone", "cell", "footprint", "scan lanes", *WAYPOINT_STYLES, "start", "end"]
 
 # layout in inches
 CELL_MIN_WIDTH = 3.2
@@ -143,6 +147,17 @@ def plot_footprints(ax, lanes, footprint):
                 label="scan lanes" if i == 0 else None)
 
 
+def plot_decomposition_cells(ax, cells, origin_lon, origin_lat):
+    """Cell outlines; where two cells meet, the shared vertical edge is where one ends and the next starts."""
+    for i, cell in enumerate(cells):
+        cx, cy = to_local_meters(cell + cell[:1], origin_lon, origin_lat)
+        ax.fill(cx, cy, color=CELL_COLOR, alpha=0.06 if i % 2 == 0 else 0.14, linewidth=0, zorder=0)
+        ax.plot(cx, cy, color=CELL_COLOR, linestyle="--", linewidth=1, zorder=1, label="cell" if i == 0 else None)
+        # number at the center of the cell's bounding box, the cells are monotone so it lies inside for most
+        ax.text((min(cx) + max(cx)) / 2, (min(cy) + max(cy)) / 2, str(i), color=CELL_COLOR, fontsize=8,
+                fontweight="bold", ha="center", va="center", zorder=5)
+
+
 def plot_cell(ax, data, shape_name, alignment, algorithm, corner):
     shape_data = data.shapes[shape_name]
     shape = shape_data["shape"]
@@ -155,6 +170,8 @@ def plot_cell(ax, data, shape_name, alignment, algorithm, corner):
     for i, zone in enumerate(shape_data.get("noFlyZones", [])):
         zx, zy = to_local_meters(zone + zone[:1], origin_lon, origin_lat)
         ax.fill(zx, zy, color="tab:red", alpha=0.25, zorder=1, label="no-fly zone" if i == 0 else None)
+    if algorithm == CELL_ALGORITHM:
+        plot_decomposition_cells(ax, shape_data.get("cells", []), origin_lon, origin_lat)
 
     title = f"{shape_name} - {display_name(alignment)}\n{display_name(algorithm)}\n{display_name(corner)}"
     route = data.routes.get((shape_name, algorithm, alignment, corner))
