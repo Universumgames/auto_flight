@@ -5,6 +5,7 @@
 #include "FlightStorage.hpp"
 #include "i2c_manager.hpp"
 #include "esp_gmf_app_cli.h"
+#include "bench_covered_polygon.hpp"
 
 static const esp_console_cmd_t cmds[] = {
     {
@@ -32,6 +33,7 @@ extern "C" int app_main() {
         for (const auto& cmd : cmds) {
             ESP_ERROR_CHECK(esp_console_cmd_register(&cmd));
         }
+        registerCoveredPolygonBenchmarkCommand();
     });
 
     FlightController.init();

@@ -8,7 +8,8 @@
 
 std::vector<Waypoint> BoustrophedonCellDecomposition::planRoute(const std::vector<Coordinate>& shape,
                                                                 const std::vector<NoFlyZone>& noFlyZones,
-                                                                const RouteSettings& settings) {
+                                                                const RouteSettings& settings,
+                                                                const CameraInfo& /*cameraInfo*/) {
     if (shape.size() < 3) return {};
 
     // the cells are only guaranteed to be simple along north-south lines: a horizontal lane could cross a

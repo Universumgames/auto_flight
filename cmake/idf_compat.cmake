@@ -11,6 +11,12 @@ set(IDF_COMPAT_NATIVE_STUBS_DIR "${CMAKE_CURRENT_LIST_DIR}/native_stubs")
 # Global interface target collecting all component properties
 add_library(idf_components INTERFACE)
 
+# The collector lists below live in the cache so idf_component_register() can append to them
+# from any directory scope. Reset them on every configure, otherwise they keep growing and keep
+# targets of components that were renamed or removed (breaking the configure step).
+set(IDF_COMPONENT_TARGETS "" CACHE INTERNAL "All component targets")
+set(IDF_ALL_INCLUDE_DIRS "" CACHE INTERNAL "All component include dirs")
+
 # -----------------------------------------------------------------------------
 # Mock idf_component_register()
 # -----------------------------------------------------------------------------

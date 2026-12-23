@@ -198,9 +198,9 @@ TEST(BcdPlanRouteTest, returnToStartConnectsTheInsetLineEnds) {
     settings.insetRouteForCorners = true;
     settings.returnToStart = RouteReturnToStart::NONE;
     BoustrophedonCellDecomposition bcd;
-    const auto sweep = bcd.planRoute(rectangle(300, 300), {}, settings);
+    const auto sweep = bcd.planRoute(rectangle(300, 300), {}, settings, CameraInfo{});
     settings.returnToStart = RouteReturnToStart::STRAIGHT;
-    const auto closed = bcd.planRoute(rectangle(300, 300), {}, settings);
+    const auto closed = bcd.planRoute(rectangle(300, 300), {}, settings, CameraInfo{});
 
     ASSERT_GE(sweep.size(), 2u);
     // the sweep is unchanged, followed by a transit from where it ended back onto the (inset) first line

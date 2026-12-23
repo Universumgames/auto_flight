@@ -227,6 +227,6 @@ direct_dependencies:
 - magnetometer
 - motor_com_master
 - waveshare/esp_oled_ssd1315
-manifest_hash: ccf6045432ab56a89bf0a27ef0f011859d94a71ec287c5e2a5bd1ce0c77f44d8
+manifest_hash: 9594d561098c02b0c6c2ba932c94c599a5f2090e293658dc8cd77cd2f4b29ba9
 target: esp32s3
 version: 3.0.0

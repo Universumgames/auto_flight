@@ -5,7 +5,7 @@
 class BoustrophedonCellDecomposition : public IRoutePlanner {
 public:
     std::vector<Waypoint> planRoute(const std::vector<Coordinate>& shape, const std::vector<NoFlyZone>& noFlyZones,
-                                    const RouteSettings& settings) override;
+                                    const RouteSettings& settings, const CameraInfo& cameraInfo) override;
 
     [[nodiscard]] RouteAlgorithm getImplementedAlgorithm() const override {
         return RouteAlgorithm::BOUSTROPHEDON_CELL_DECOMPOSITION;

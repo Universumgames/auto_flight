@@ -3,6 +3,7 @@
 #include <cmath>
 #include <iterator>
 
+#include "Packets.hpp"
 #include "geometry_helper.hpp"
 #include "homog2d.hpp"
 #include "types.hpp"
@@ -20,18 +21,20 @@ public:
      * @param shape The shape to cover
      * @param noFlyZones Areas inside the shape the route must not enter (implementations may ignore them)
      * @param settings The route settings to use, including the algorithm and overlap percentage
+     * @param cameraInfo The camera information to use
      * @return The planned route
      */
     virtual std::vector<Waypoint> planRoute(const std::vector<Coordinate>& shape,
                                             const std::vector<NoFlyZone>& noFlyZones,
-                                            const RouteSettings& settings) = 0;
+                                            const RouteSettings& settings,
+                                            const CameraInfo& cameraInfo) = 0;
 
     /**
      * Plan a route for the given shape without any no-fly zones.
      * Derived classes need `using IRoutePlanner::planRoute;` to keep this overload visible.
      */
-    std::vector<Waypoint> planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) {
-        return planRoute(shape, {}, settings);
+    std::vector<Waypoint> planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings, const CameraInfo& cameraInfo) {
+        return planRoute(shape, {}, settings, cameraInfo);
     }
 
     [[nodiscard]] virtual RouteAlgorithm getImplementedAlgorithm() const = 0;

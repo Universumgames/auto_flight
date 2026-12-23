@@ -22,8 +22,8 @@ public:
      * @param settings the route settings to use
      * @return route of waypoints covering the given shape, including its metadata (hash, length, ...); not initialized if none could be planned
      */
-    [[nodiscard]] PlannedRoutePacket planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings) const {
-        return planRoute(shape, {}, settings);
+    [[nodiscard]] PlannedRoutePacket planRoute(const std::vector<Coordinate>& shape, const RouteSettings& settings, const CameraInfo& cameraInfo) const {
+        return planRoute(shape, {}, settings, cameraInfo);
     }
 
     /**
@@ -32,7 +32,8 @@ public:
      */
     [[nodiscard]] PlannedRoutePacket planRoute(const std::vector<Coordinate>& shape,
                                                const std::vector<NoFlyZone>& noFlyZones,
-                                               const RouteSettings& settings) const;
+                                               const RouteSettings& settings,
+                                               const CameraInfo& cameraInfo) const;
 
     /// whether an implementation for the given algorithm is registered
     [[nodiscard]] bool supportsAlgorithm(RouteAlgorithm algorithm) const;

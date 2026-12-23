@@ -14,7 +14,7 @@ get_filename_component(AF_REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
 
 # Vendored libraries living next to our own components. Directories containing "__"
 # (component registry naming, e.g. jgromes__radiolib) are always treated as third-party.
-set(AF_THIRD_PARTY_COMPONENTS glm minmea homog2d)
+set(AF_THIRD_PARTY_COMPONENTS glm minmea homog2d clipper2)
 
 # Components whose headers override toolchain headers (esp_libc wraps picolibc's sys/lock.h etc.).
 # They must stay -I: the toolchain adds picolibc with -isystem, which would otherwise win.

@@ -1,0 +1,4 @@
+version: "3.0.0"
+description: Clipper2 polygon clipping and offsetting library, from upstream PolyClipping/Clipper2
+url: https://github.com/PolyClipping/Clipper2
+license: BSL-1.0

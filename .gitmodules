@@ -10,3 +10,6 @@
 [submodule "shared_components/glm/upstream"]
 	path = shared_components/glm/upstream
 	url = https://github.com/g-truc/glm
+[submodule "flight_controller/components/clipper2/upstream"]
+	path = flight_controller/components/clipper2/upstream
+	url = https://github.com/PolyClipping/Clipper2.git

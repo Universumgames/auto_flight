@@ -320,13 +320,13 @@ TEST(BoustrophedonPlanRouteTest, matchesSweepPath) {
     const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
     for (auto corner : kCornerOptions) {
         const auto settings = settingsWith(corner);
-        EXPECT_EQ(BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings), planner.planRoute(shape, settings));
+        EXPECT_EQ(BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings), planner.planRoute(shape, settings, CameraInfo{}));
     }
 }
 
 TEST(BoustrophedonPlanRouteTest, emptyForDegenerateShape) {
     BoustrophedonRoutePlanner planner;
-    EXPECT_TRUE(planner.planRoute({kOrigin, offsetMeters(10, 0)}, settingsWith(RouteCornerOption::NONE)).empty());
+    EXPECT_TRUE(planner.planRoute({kOrigin, offsetMeters(10, 0)}, settingsWith(RouteCornerOption::NONE), CameraInfo{}).empty());
 }
 
 // ---------------------------------------------------------
@@ -343,7 +343,7 @@ TEST(RoutePlannerClassTest, plansRouteForEverySupportedAlgorithm) {
     for (auto algorithm : {RouteAlgorithm::BOUSTROPHEDON, RouteAlgorithm::BASIC}) {
         const auto settings = settingsWith(RouteCornerOption::NONE, 20, algorithm);
 
-        const auto route = RoutePlanner.planRoute(shape, settings);
+        const auto route = RoutePlanner.planRoute(shape, settings, CameraInfo{});
 
         EXPECT_TRUE(route.isInitialized());
         EXPECT_EQ(settings, route.getSettings());
@@ -361,13 +361,13 @@ TEST(RoutePlannerClassTest, routeLengthCoversAllLines) {
     const auto settings = settingsWith(RouteCornerOption::NONE);
     const auto lineCount = BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(shape, settings).size();
 
-    const auto route = RoutePlanner.planRoute(shape, settings);
+    const auto route = RoutePlanner.planRoute(shape, settings, CameraInfo{});
 
     // at least every line flown across the full width
     EXPECT_GE(route.getMetadata().length, static_cast<float>(lineCount) * kShapeSizeMeters * 0.99f);
 }
 
 TEST(RoutePlannerClassTest, degenerateShapeYieldsUninitializedRoute) {
-    const auto route = RoutePlanner.planRoute({kOrigin}, settingsWith(RouteCornerOption::NONE));
+    const auto route = RoutePlanner.planRoute({kOrigin}, settingsWith(RouteCornerOption::NONE), CameraInfo{});
     EXPECT_FALSE(route.isInitialized());
 }

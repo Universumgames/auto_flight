@@ -53,10 +53,11 @@ RoutePlannerClass::RoutePlannerClass() {
 
 PlannedRoutePacket RoutePlannerClass::planRoute(const std::vector<Coordinate>& shape,
                                                 const std::vector<NoFlyZone>& noFlyZones,
-                                                const RouteSettings& settings) const {
+                                                const RouteSettings& settings,
+                                                const CameraInfo& cameraInfo) const {
     for (auto& impl : implementations) {
         if (impl->supportsAlgorithm(settings.routeAlgorithm)) {
-            auto rawPath = impl->planRoute(shape, noFlyZones, settings);
+            auto rawPath = impl->planRoute(shape, noFlyZones, settings, cameraInfo);
             if (rawPath.empty()) {
                 ESP_LOGW("RoutePlanner", "No raw path generated for the given shape, cannot plan route");
                 return {};

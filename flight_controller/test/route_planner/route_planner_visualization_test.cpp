@@ -152,7 +152,7 @@ TEST(RoutePlannerVisualization, writePathsForAllAlgorithmsAndOptions) {
                     auto settings = settingsWith(corner, overlap, algorithm);
                     settings.laneAlignment = alignment;
 
-                    const auto route = RoutePlanner.planRoute(area.shape, area.noFlyZones, settings);
+                    const auto route = RoutePlanner.planRoute(area.shape, area.noFlyZones, settings, CameraInfo{});
                     EXPECT_TRUE(route.isInitialized());
 
                     std::vector<Coordinate> coordinates;
