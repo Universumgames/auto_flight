@@ -29,6 +29,8 @@ namespace CameraCommunication {
         GroundAngle groundAngle{};
         float heading{};
         float heightAboveGround{};
+        /// Degrees the camera is tilted forward from looking straight down (0 = straight down)
+        float cameraMountTiltDeg{};
     };
 
     /// Defined in packets.jtd.json (flight_com), sent as CBOR via the chunked transfer below

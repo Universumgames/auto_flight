@@ -11,8 +11,11 @@ the flight controller as the four corners of `ScanResult::area`.
 |-----------------------|-------------------|-----------------------------------------------------------------|
 | `CAMERA_MODULE`       | XIAO OV2640       | Fitted camera module; selects sensor, capture size and lens FOV |
 | `CAMERA_JPEG_QUALITY` | 16                | JPEG compression 0–63, lower is better quality and larger files |
-| `CAMERA_MOUNT_TILT`   | 30                | Degrees the camera is tilted forward from looking straight down |
 | `CAMERA_MAX_DISTANCE` | 20                | Meters; ground corners farther away than this are clamped       |
+
+The mount tilt (degrees the camera is tilted forward from looking straight down) is not configured
+here: the flight controller sends it with every scan in `ScanRequest::cameraMountTiltDeg`
+(flight controller Kconfig option `CAMERA_MOUNT_TILT`).
 
 ### Camera modules
 

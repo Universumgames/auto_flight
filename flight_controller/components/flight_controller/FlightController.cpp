@@ -264,7 +264,8 @@ std::optional<ScanResult> FlightControllerClass::checkArea(float height, Coordin
             .position = currentPosition,
             .groundAngle = groundAngle,
             .heading = Magnetometer.getHeading(groundAngle),
-            .heightAboveGround = height
+            .heightAboveGround = height,
+            .cameraMountTiltDeg = static_cast<float>(CONFIG_CAMERA_MOUNT_TILT)
         };
         CameraComMaster.requestScan(request);
         return std::nullopt;

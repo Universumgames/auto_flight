@@ -82,7 +82,6 @@ std::array<Coordinate, 4> Camera::getFrustumCorners(const CameraCommunication::S
         .diagonalFovDeg = cameraModule.diagonalFovDeg,
         .imageWidth = cameraModule.width,
         .imageHeight = cameraModule.height,
-        .mountTiltDeg = static_cast<float>(CONFIG_CAMERA_MOUNT_TILT),
         .maxGroundDistance = static_cast<float>(CONFIG_CAMERA_MAX_DISTANCE)
     };
     return GroundIntersectionBoundingBox::calculateGroundCorners(request, optics);

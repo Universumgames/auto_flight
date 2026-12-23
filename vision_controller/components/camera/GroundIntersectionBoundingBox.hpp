@@ -15,7 +15,8 @@
  * - heading: degrees clockwise from north
  * - pitch: degrees, nose up is positive
  * - roll: degrees, right wing down is positive
- * - mount tilt: degrees the camera is tilted forward from looking straight down (0 = straight down)
+ * - mount tilt: degrees the camera is tilted forward from looking straight down (0 = straight down),
+ *   sent by the flight controller in ScanRequest::cameraMountTiltDeg
  *
  * Assumes flat ground and small distances (flat-earth approximation for the lat/lon conversion).
  * See README.md in this component for the math step by step and sources.
@@ -25,14 +26,13 @@ namespace GroundIntersectionBoundingBox {
         float diagonalFovDeg;    // field of view across the image diagonal
         int imageWidth;          // pixels, used to split the diagonal FOV into horizontal/vertical
         int imageHeight;         // pixels
-        float mountTiltDeg;      // forward tilt of the camera from straight down
         float maxGroundDistance; // meters, rays hitting the ground farther away (or never) are clamped to this
     };
 
     /**
      * Calculate the ground coordinates of the four image corners.
-     * @param request plane position, height above ground, heading and roll/pitch at capture time
-     * @param optics camera lens and mounting parameters
+     * @param request plane position, height above ground, heading and roll/pitch at capture time, camera mount tilt
+     * @param optics camera lens parameters and clamping distance
      * @return corners in image order: top-left, top-right, bottom-right, bottom-left (top of image = towards the nose)
      */
     std::array<Coordinate, 4> calculateGroundCorners(const CameraCommunication::ScanRequest& request,

@@ -26,13 +26,6 @@ menu "Camera"
           The driver's JPEG frame buffer holds width * height / 5 bytes; a frame larger than that
           is cut off (cam_hal: NO-EOI) and the capture fails. Raise this value if that happens.
 
-    config CAMERA_MOUNT_TILT
-        int "Camera Mount Tilt"
-        default 30
-        range 0 90
-        help
-          Set how many degrees the camera is tilted forward from looking straight down (0 = straight down).
-
     config CAMERA_MAX_DISTANCE
         int "Camera Maximum Distance"
         default 20

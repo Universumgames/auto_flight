@@ -43,13 +43,14 @@ CameraCommunication::ScanRequest makeRequest(float height, float heading = 0, fl
     return request;
 }
 
-CameraOptics makeOptics(float fov = 90, float tilt = 0, float maxDistance = 1000, int width = 640,
-                        int height = 480) {
-    return {.diagonalFovDeg = fov,
-            .imageWidth = width,
-            .imageHeight = height,
-            .mountTiltDeg = tilt,
-            .maxGroundDistance = maxDistance};
+/// Copy of request with the camera mount tilted forward by tilt degrees
+CameraCommunication::ScanRequest withTilt(CameraCommunication::ScanRequest request, float tilt) {
+    request.cameraMountTiltDeg = tilt;
+    return request;
+}
+
+CameraOptics makeOptics(float fov = 90, float maxDistance = 1000, int width = 640, int height = 480) {
+    return {.diagonalFovDeg = fov, .imageWidth = width, .imageHeight = height, .maxGroundDistance = maxDistance};
 }
 
 /// Corners as metres north/east of the request position (inverse of the flat-earth offset)
@@ -139,7 +140,7 @@ TEST(GroundIntersectionBoundingBox, CornerOrderIsTopLeftTopRightBottomRightBotto
 }
 
 TEST(GroundIntersectionBoundingBox, PortraitImageSwapsFootprintAspect) {
-    const auto corners = cornersInMeters(makeRequest(10), makeOptics(90, 0, 1000, 480, 640));
+    const auto corners = cornersInMeters(makeRequest(10), makeOptics(90, 1000, 480, 640));
     expectCornersNear(corners, {{{+8, -6}, {+8, +6}, {-8, +6}, {-8, -6}}});
 }
 
@@ -199,7 +200,7 @@ TEST_P(ForwardTiltTest, MountTiltMovesFootprintTowardsTheNose) {
     const float height = 10;
     const float fov = 60;
     const float maxDistance = 1000;
-    const auto corners = cornersInMeters(makeRequest(height), makeOptics(fov, tilt, maxDistance));
+    const auto corners = cornersInMeters(withTilt(makeRequest(height), tilt), makeOptics(fov, maxDistance));
     const auto slopes = cornerSlopes(fov, 640, 480);
 
     std::array<NorthEast, 4> expected{};
@@ -211,15 +212,15 @@ TEST_P(ForwardTiltTest, MountTiltMovesFootprintTowardsTheNose) {
 
 TEST_P(ForwardTiltTest, PitchNoseUpEqualsMountTiltForward) {
     const float angle = GetParam();
-    const auto byPitch = cornersInMeters(makeRequest(10, 0, 0, angle), makeOptics(60, 0));
-    const auto byTilt = cornersInMeters(makeRequest(10), makeOptics(60, angle));
+    const auto byPitch = cornersInMeters(makeRequest(10, 0, 0, angle), makeOptics(60));
+    const auto byTilt = cornersInMeters(withTilt(makeRequest(10), angle), makeOptics(60));
     expectCornersNear(byPitch, byTilt);
 }
 
 TEST_P(ForwardTiltTest, PitchNoseDownCancelsMountTilt) {
     const float angle = GetParam();
-    const auto tiltedAndPitchedDown = cornersInMeters(makeRequest(10, 0, 0, -angle), makeOptics(60, angle));
-    const auto nadir = cornersInMeters(makeRequest(10), makeOptics(60, 0));
+    const auto tiltedAndPitchedDown = cornersInMeters(withTilt(makeRequest(10, 0, 0, -angle), angle), makeOptics(60));
+    const auto nadir = cornersInMeters(makeRequest(10), makeOptics(60));
     expectCornersNear(tiltedAndPitchedDown, nadir);
 }
 
@@ -228,7 +229,7 @@ INSTANTIATE_TEST_SUITE_P(GroundIntersectionBoundingBox, ForwardTiltTest,
 
 TEST(GroundIntersectionBoundingBox, NarrowFovCenterHitsAtHeightTimesTanTilt) {
     // nearly a single ray: the footprint centre lies h * tan(tilt) ahead of the plane
-    const auto c = cornersInMeters(makeRequest(10), makeOptics(0.01f, 30));
+    const auto c = cornersInMeters(withTilt(makeRequest(10), 30), makeOptics(0.01f));
     for (const auto& corner : c) {
         EXPECT_NEAR(corner.north, 10 * std::tan(30 * DEG), 0.01);
         EXPECT_NEAR(corner.east, 0, 0.01);
@@ -270,7 +271,7 @@ TEST(GroundIntersectionBoundingBox, RollAtHeadingEastShiftsFootprintNorth) {
 TEST(GroundIntersectionBoundingBox, FarCornersAreClampedToMaxDistance) {
     // 60° tilt + 60° FOV: the top corners hit the ground ~57 m ahead, beyond the 15 m limit
     const float maxDistance = 15;
-    const auto corners = cornersInMeters(makeRequest(10), makeOptics(60, 60, maxDistance));
+    const auto corners = cornersInMeters(withTilt(makeRequest(10), 60), makeOptics(60, maxDistance));
     const auto slopes = cornerSlopes(60, 640, 480);
 
     for (const Corner i : {TOP_LEFT, TOP_RIGHT}) {
@@ -286,7 +287,7 @@ TEST(GroundIntersectionBoundingBox, FarCornersAreClampedToMaxDistance) {
 TEST(GroundIntersectionBoundingBox, RaysAboveHorizonAreClampedInTheirHorizontalDirection) {
     // 80° tilt + 90° FOV: the top edge looks ~30° above the horizon
     const float maxDistance = 20;
-    const auto corners = cornersInMeters(makeRequest(10), makeOptics(90, 80, maxDistance));
+    const auto corners = cornersInMeters(withTilt(makeRequest(10), 80), makeOptics(90, maxDistance));
     const auto slopes = cornerSlopes(90, 640, 480);
 
     for (const Corner i : {TOP_LEFT, TOP_RIGHT}) {
@@ -297,7 +298,7 @@ TEST(GroundIntersectionBoundingBox, RaysAboveHorizonAreClampedInTheirHorizontalD
 }
 
 TEST(GroundIntersectionBoundingBox, CameraLookingStraightUpIsClampedNotNan) {
-    const auto corners = cornersInMeters(makeRequest(10), makeOptics(60, 180, 20));
+    const auto corners = cornersInMeters(withTilt(makeRequest(10), 180), makeOptics(60, 20));
     for (const auto& corner : corners) {
         EXPECT_FALSE(std::isnan(corner.north));
         EXPECT_FALSE(std::isnan(corner.east));
@@ -331,9 +332,9 @@ TEST(GroundIntersectionBoundingBox, LongitudeDegreesGrowWithLatitude) {
 }
 
 TEST(GroundIntersectionBoundingBox, RealWorldPositionKeepsSubMeterAccuracy) {
-    const auto request = makeRequest(50, 30, 5, -3, 50.1f, 8.6f);
-    const auto optics = makeOptics(90, 30, 200);
-    const auto atOrigin = cornersInMeters(makeRequest(50, 30, 5, -3), optics);
+    const auto request = withTilt(makeRequest(50, 30, 5, -3, 50.1f, 8.6f), 30);
+    const auto optics = makeOptics(90, 200);
+    const auto atOrigin = cornersInMeters(withTilt(makeRequest(50, 30, 5, -3), 30), optics);
     const auto atRealPosition = cornersInMeters(request, optics);
     // the geometry must not depend on where the plane is, apart from float rounding of lat/lon
     for (size_t i = 0; i < 4; i++) {

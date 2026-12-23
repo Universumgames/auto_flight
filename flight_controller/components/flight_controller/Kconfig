@@ -63,4 +63,13 @@ menu "Flight Controller Settings"
           "Number of recent magnetometer heading readings averaged together
           before being used for rudder control."
 
+    config CAMERA_MOUNT_TILT
+        int "Camera mount tilt (degrees)"
+        range 0 90
+        default 30
+        help
+          "Degrees the camera is tilted forward from looking straight down
+          (0 = straight down). Sent to the vision controller with every scan
+          request, which uses it to calculate the ground area of the picture."
+
 endmenu
