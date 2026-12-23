@@ -35,6 +35,7 @@ struct CameraModule {
     const char* name;
     uint16_t sensorPid;     ///< expected sensor ID, checked in Camera::init()
     framesize_t frameSize;
+    const char* frameSizeName; ///< name of frameSize as reported in CameraInfo (e.g. "UXGA")
     int width;
     int height;
     float diagonalFovDeg;   ///< from the module/lens datasheet, not the sensor
@@ -46,6 +47,7 @@ inline constexpr CameraModule cameraModule{
     .name = "XIAO ESP32S3 Sense OV2640",
     .sensorPid = OV2640_PID,
     .frameSize = FRAMESIZE_UXGA,
+    .frameSizeName = "UXGA",
     .width = 1600,
     .height = 1200,
     .diagonalFovDeg = 90.0f,
@@ -55,6 +57,7 @@ inline constexpr CameraModule cameraModule{
     .name = "OV5640",
     .sensorPid = OV5640_PID,
     .frameSize = FRAMESIZE_QSXGA,
+    .frameSizeName = "QSXGA",
     .width = 2560,
     .height = 1920,
     .diagonalFovDeg = 120.0f,
@@ -203,6 +206,15 @@ public:
         return cameraModule.diagonalFovDeg;
     }
 
+    /**
+     * Describe the selected camera module and its capture settings for the flight controller (CAMERA_INFO).
+     * mountTiltDeg is left at 0, the mount tilt is configured on the flight controller.
+     * @return the info, initialized is false until init() succeeded
+     */
+    [[nodiscard]] CameraInfo getInfo() const;
+
 private:
+    bool initialized = false;
+
     void processImage(const camera_fb_t* frame, const std::function<void(FrameData)>& callback);
 };

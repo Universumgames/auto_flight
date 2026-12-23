@@ -29,4 +29,8 @@ std::optional<CNNClassifierMetadata> CameraComMasterClass::getCNNClassifierMetad
 std::optional<BasicCNNClassifierMetadata> CameraComMasterClass::getBasicClassifierMetadata() const {
     return std::nullopt;
 }
+
+std::optional<CameraInfo> CameraComMasterClass::getCameraInfo() const {
+    return std::nullopt;
+}
 #endif

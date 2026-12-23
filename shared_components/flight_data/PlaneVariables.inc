@@ -22,3 +22,4 @@ FLIGHT_VAR_PLANE(flightRoute,                       FlightRoute,                
 FLIGHT_VAR_PLANE(plannedArea,                       PlannedArea,                       PlannedAreaPacket,   PlannedAreaPacket{},     AREA,       { info.plannedRoute = PlannedRoutePacket{}; })
 FLIGHT_VAR_PLANE(flightState,                       FlightState,                       FlightState,      FlightState::PLANNING,       STATE,      {})
 FLIGHT_VAR_PLANE(cnnMetadata,                       CNNClassifierMetadata,             CNNClassifierMetadata, CNNClassifierMetadata{}, METADATA,   {})
+FLIGHT_VAR_PLANE(cameraInfo,                        CameraInfo,                        CameraInfo,       CameraInfo{},                METADATA,   {})

@@ -59,6 +59,8 @@ void ScannerControllerClass::init() {
     if (camera->init() != ESP_OK) {
         ESP_LOGE(TAG_SCANNER_CONTROLLER, "Failed to initialize camera");
     }
+    // Also on failure, initialized = false tells the master why scans do not work
+    setCameraInfo(camera->getInfo());
     classifier = new CNN();
     if (classifier->init() != ESP_OK) {
         ESP_LOGE(TAG_SCANNER_CONTROLLER, "Failed to initialize CNN classifier");
@@ -111,6 +113,13 @@ void ScannerControllerClass::setFullClassifierMetadata(const CNNClassifierMetada
     xSemaphoreGive(stateMutex);
 }
 
+void ScannerControllerClass::setCameraInfo(const CameraInfo& info) {
+    auto cbor = encodeCbor(info);
+    xSemaphoreTake(stateMutex, portMAX_DELAY);
+    cameraInfoCbor = std::move(cbor);
+    xSemaphoreGive(stateMutex);
+}
+
 void ScannerControllerClass::handleReceive(const uint8_t* data, size_t length) {
     // A bare command byte only selects what the next read returns, that is already tracked by the I2C manager
     if (data[0] == SCAN_REQUEST) {
@@ -123,7 +132,8 @@ void ScannerControllerClass::handleReceive(const uint8_t* data, size_t length) {
             xQueueOverwrite(scanRequestQueue, &*request);
         }
     }
-    else if (data[0] == METADATA_BASIC || data[0] == METADATA_FULL || data[0] == SCAN_RESULT_DATA) {
+    else if (data[0] == METADATA_BASIC || data[0] == METADATA_FULL || data[0] == CAMERA_INFO ||
+             data[0] == SCAN_RESULT_DATA) {
         // Selects the chunk the following read returns, see CameraCommunication::CHUNK_SIZE
         const uint32_t offset = decodeChunkOffset(data + 1, length - 1);
         xSemaphoreTake(stateMutex, portMAX_DELAY);
@@ -175,6 +185,13 @@ void ScannerControllerClass::handleRequest(uint8_t command) {
         auto res = sendFullMetadata(fullMetadataCbor, chunkOffset, slaveHandle);
         if (!res) {
             ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send full metadata");
+        }
+        break;
+    }
+    case CAMERA_INFO: {
+        auto res = sendCameraInfo(cameraInfoCbor, chunkOffset, slaveHandle);
+        if (!res) {
+            ESP_LOGW(TAG_SCANNER_CONTROLLER, "Failed to send camera info");
         }
         break;
     }

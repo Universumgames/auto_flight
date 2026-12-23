@@ -58,6 +58,14 @@ void FlightControllerClass::init() {
     else {
         ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Could not read the classifier metadata from the camera controller");
     }
+    if (auto cameraInfo = CameraComMaster.getCameraInfo()) {
+        // The mount tilt is configured here, the camera controller only receives it with each scan request
+        cameraInfo->mountTiltDeg = static_cast<float>(CONFIG_CAMERA_MOUNT_TILT);
+        FlightStorage.updateCameraInfo(*cameraInfo);
+    }
+    else {
+        ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Could not read the camera info from the camera controller");
+    }
     Magnetometer.begin();
     Gyroscope.begin();
     Barometer.begin();

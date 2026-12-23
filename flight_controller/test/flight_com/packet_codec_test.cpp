@@ -36,6 +36,43 @@ TEST(PacketCodecTest, positionUpdateRoundTrips) {
     EXPECT_TRUE(positionUpdate->position == position);
 }
 
+TEST(PacketCodecTest, cameraInfoRoundTrips) {
+    CameraInfo original;
+    original.timestamp = 333;
+    original.initialized = true;
+    original.moduleName = "XIAO ESP32S3 Sense OV2640";
+    original.sensorPid = 0x2642;
+    original.frameSize = "UXGA";
+    original.width = 1600;
+    original.height = 1200;
+    original.pixelFormat = "JPEG";
+    original.jpegQuality = 16;
+    original.diagonalFovDeg = 90.0f;
+    original.horizontalFovDeg = 77.3f;
+    original.verticalFovDeg = 61.9f;
+    original.maxGroundDistanceM = 20;
+    original.mountTiltDeg = 30.0f;
+    const auto decoded = roundTrip(original);
+    ASSERT_NE(decoded, nullptr);
+    ASSERT_EQ(decoded->type, PacketType::CAMERA_INFO);
+    const auto* cameraInfo = dynamic_cast<CameraInfo*>(decoded.get());
+    ASSERT_NE(cameraInfo, nullptr);
+    EXPECT_EQ(cameraInfo->timestamp, 333);
+    EXPECT_TRUE(cameraInfo->initialized);
+    EXPECT_EQ(cameraInfo->moduleName, "XIAO ESP32S3 Sense OV2640");
+    EXPECT_EQ(cameraInfo->sensorPid, 0x2642);
+    EXPECT_EQ(cameraInfo->frameSize, "UXGA");
+    EXPECT_EQ(cameraInfo->width, 1600);
+    EXPECT_EQ(cameraInfo->height, 1200);
+    EXPECT_EQ(cameraInfo->pixelFormat, "JPEG");
+    EXPECT_EQ(cameraInfo->jpegQuality, 16);
+    EXPECT_FLOAT_EQ(cameraInfo->diagonalFovDeg, 90.0f);
+    EXPECT_FLOAT_EQ(cameraInfo->horizontalFovDeg, 77.3f);
+    EXPECT_FLOAT_EQ(cameraInfo->verticalFovDeg, 61.9f);
+    EXPECT_EQ(cameraInfo->maxGroundDistanceM, 20);
+    EXPECT_FLOAT_EQ(cameraInfo->mountTiltDeg, 30.0f);
+}
+
 TEST(PacketCodecTest, routeHistoryRequestRoundTrips) {
     const BasePacket original(111, PacketType::ROUTE_HISTORY_REQUEST);
     const auto decoded = roundTrip(original);

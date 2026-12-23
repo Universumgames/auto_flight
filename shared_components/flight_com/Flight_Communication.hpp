@@ -29,6 +29,8 @@ public:
 
     static void sendCNNClassifierMetadata();
 
+    static void sendCameraInfo();
+
     static void sendServoCalibration(const ServoCalibrationPacket& calibrationPacket);
 
     static void sendAvailableRouteAlgorithms(const AvailableRouteAlgorithmsPacket& algorithmsPacket);

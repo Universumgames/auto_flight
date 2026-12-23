@@ -55,6 +55,12 @@ public:
      */
     void setFullClassifierMetadata(const CNNClassifierMetadata& metadata);
 
+    /**
+     * Set the camera info the master reads via CAMERA_INFO
+     * @param info the camera info to hand to the master
+     */
+    void setCameraInfo(const CameraInfo& info);
+
     using ManualScanCallback = std::function<void(const Camera::FrameData& frame,
                                                   const std::optional<CameraCommunication::ScanResult>& result,
                                                   const std::vector<float>& scores)>;
@@ -93,8 +99,10 @@ private:
     // CBOR encoded once (CameraCommunication::encodeCbor), the master reads them in chunks
     std::vector<uint8_t> basicMetadataCbor;
     std::vector<uint8_t> fullMetadataCbor;
+    std::vector<uint8_t> cameraInfoCbor;
     std::vector<uint8_t> scanResultCbor;
-    // Chunk offset of the last METADATA_BASIC / METADATA_FULL / SCAN_RESULT_DATA write, used by the following read
+    // Chunk offset of the last METADATA_BASIC / METADATA_FULL / CAMERA_INFO / SCAN_RESULT_DATA write, used by the
+    // following read
     uint32_t chunkOffset = 0;
 
     Camera* camera = nullptr;

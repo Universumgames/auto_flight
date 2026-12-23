@@ -49,7 +49,7 @@ public:
         BATTERY,
         /// Flight state changes (planning/planned/flying/returning)
         STATE,
-        /// CNN classifier metadata changes
+        /// CNN classifier metadata or camera info changes
         METADATA
     };
 

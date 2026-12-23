@@ -120,6 +120,9 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
         case PacketType::CNN_CLASSIFIER_METADATA:
             Flight_Communication::sendCNNClassifierMetadata();
             break;
+        case PacketType::CAMERA_INFO:
+            Flight_Communication::sendCameraInfo();
+            break;
         case PacketType::FLIGHT_DATA:
             Flight_Communication::sendFlightData(FlightStorage.getFlightState(), nextWaypointIndex,
                                                  getNextWaypoint()->coordinate,
@@ -178,6 +181,10 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
     }
     case PacketType::CNN_CLASSIFIER_METADATA_BASIC: {
         ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Received CNN classifier metadata basic packet, discarding");
+        break;
+    }
+    case PacketType::CAMERA_INFO: {
+        ESP_LOGW(TAG_FLIGHT_CONTROLLER, "Received camera info packet, discarding");
         break;
     }
     case PacketType::PLANNED_ROUTE: {

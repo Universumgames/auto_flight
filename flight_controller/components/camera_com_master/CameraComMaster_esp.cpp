@@ -50,4 +50,11 @@ std::optional<BasicCNNClassifierMetadata> CameraComMasterClass::getBasicClassifi
     }
     return CameraCommunication::readClassifierMetadata(devHandle);
 }
+
+std::optional<CameraInfo> CameraComMasterClass::getCameraInfo() const {
+    if (!devHandle) {
+        return std::nullopt;
+    }
+    return CameraCommunication::readCameraInfo(devHandle);
+}
 #endif

@@ -138,6 +138,10 @@ namespace CameraCommunication{
         return readCbor<CNNClassifierMetadata>(devHandle, METADATA_FULL);
     }
 
+    std::optional<CameraInfo> readCameraInfo(i2c_bus_device_handle_t devHandle) {
+        return readCbor<CameraInfo>(devHandle, CAMERA_INFO);
+    }
+
     void resetTransmitBuffer(i2c_slave_dev_handle_t slaveHandle) {
 #if !CONFIG_IDF_TARGET_ESP32
         const esp_err_t err = i2c_slave_reset_tx_fifo(slaveHandle);
@@ -158,6 +162,11 @@ namespace CameraCommunication{
 
     bool sendFullMetadata(const std::vector<uint8_t>& cbor, uint32_t offset, i2c_slave_dev_handle_t slaveHandle,
                           int timeoutMs) {
+        return sendCborChunk(cbor, offset, slaveHandle, timeoutMs);
+    }
+
+    bool sendCameraInfo(const std::vector<uint8_t>& cbor, uint32_t offset, i2c_slave_dev_handle_t slaveHandle,
+                        int timeoutMs) {
         return sendCborChunk(cbor, offset, slaveHandle, timeoutMs);
     }
 

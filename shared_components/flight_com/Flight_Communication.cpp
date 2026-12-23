@@ -128,6 +128,13 @@ void Flight_Communication::sendCNNClassifierMetadata() {
     sendPacket(metadata);
 }
 
+void Flight_Communication::sendCameraInfo() {
+    auto info = FlightStorage.getCameraInfo();
+    info.updateTimestamp(GPS_Reader.getGPSLatestTime());
+    info.id = DeviceId::get32();
+    sendPacket(info);
+}
+
 void Flight_Communication::sendServoCalibration(const ServoCalibrationPacket& calibrationPacket) {
     ServoCalibrationPacket packet = calibrationPacket;
     packet.updateTimestamp(GPS_Reader.getGPSLatestTime());

@@ -22,6 +22,7 @@ namespace CameraCommunication {
         SCAN_RESULT_DATA = 0x03,
         METADATA_BASIC = 0x04,
         METADATA_FULL = 0x05,
+        CAMERA_INFO = 0x06,
     };
 
     struct ScanRequest {
@@ -37,7 +38,7 @@ namespace CameraCommunication {
     using ScanResult = ::ScanResult;
 
     /**
-     * Classifier metadata (METADATA_BASIC / METADATA_FULL) and scan results (SCAN_RESULT_DATA) are CBOR
+     * Classifier metadata (METADATA_BASIC / METADATA_FULL), camera info (CAMERA_INFO) and scan results (SCAN_RESULT_DATA) are CBOR
      * (nlohmann::json::to_cbor of the types generated from packets.jtd.json) and can be larger than the slave's
      * transmit buffer, so they are read in chunks:
      *   master writes [command][offset:u32 LE]
@@ -58,7 +59,7 @@ namespace CameraCommunication {
     constexpr uint32_t CBOR_MAX_SIZE = 16 * 1024;
 
     /**
-     * Encode a type generated from packets.jtd.json (classifier metadata, ScanResult) as CBOR, to be handed to the
+     * Encode a type generated from packets.jtd.json (classifier metadata, CameraInfo, ScanResult) as CBOR, to be handed to the
      * chunked send functions. Encode once and keep the result, every chunk request reuses it.
      */
     template <typename T>
@@ -98,6 +99,13 @@ namespace CameraCommunication {
      * @return the metadata, std::nullopt if a transaction failed or the payload is malformed
      */
     std::optional<CNNClassifierMetadata> readFullClassifierMetadata(i2c_bus_device_handle_t devHandle);
+
+    /**
+     * Read the camera info from the slave in chunks via CAMERA_INFO (see CHUNK_SIZE)
+     * @param devHandle i2c_bus device of the slave
+     * @return the camera info, std::nullopt if a transaction failed or the payload is malformed
+     */
+    std::optional<CameraInfo> readCameraInfo(i2c_bus_device_handle_t devHandle);
 
     /**
      * Send a scan request to the slave, written as [SCAN_REQUEST][ScanRequest]
@@ -181,6 +189,17 @@ namespace CameraCommunication {
      * @return true if the chunk was written, false otherwise
      */
     bool sendFullMetadata(const std::vector<uint8_t>& cbor, uint32_t offset, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
+
+    /**
+     * Write one chunk of the camera info into the slave's transmit buffer, to be read by the master via
+     * readCameraInfo. Must not be called from ISR context.
+     * @param cbor the complete camera info, encoded with encodeCbor(CameraInfo)
+     * @param offset start of the chunk within cbor, as requested by the master (see decodeChunkOffset)
+     * @param slaveHandle slave device handle
+     * @param timeoutMs time to wait for space in the transmit buffer, -1 waits forever
+     * @return true if the chunk was written, false otherwise
+     */
+    bool sendCameraInfo(const std::vector<uint8_t>& cbor, uint32_t offset, i2c_slave_dev_handle_t slaveHandle, int timeoutMs = 100);
 
 
 #endif

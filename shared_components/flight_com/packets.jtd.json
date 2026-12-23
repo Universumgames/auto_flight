@@ -40,6 +40,7 @@
       "FLIGHT_DATA": { "value": "0x40", "packet": "FlightPacket", "description": "current information about the route the plane is flying" },
       "CNN_CLASSIFIER_METADATA_BASIC": { "value": "0x50", "packet": "BasicCNNClassifierMetadata", "description": "Metadata for the CNN classifier used in the camera module" },
       "CNN_CLASSIFIER_METADATA": { "value": "0x51", "packet": "CNNClassifierMetadata", "description": "Full metadata of the CNN classifier used in the camera module (training config, split, history)" },
+      "CAMERA_INFO": { "value": "0x52", "packet": "CameraInfo", "description": "Camera module of the camera controller: sensor, capture resolution, field of view and mount tilt" },
       "DATA_REQUEST": { "value": "0xFF", "packet": "DataRequest", "description": "requesting a specific type of data from the plane, use with caution to avoid flooding the plane with requests" }
     }
   },
@@ -385,6 +386,45 @@
         "extends": "BasePacket",
         "description": "Metadata for the CNN classifier used in the camera module",
         "kotlinDecoder": "decodeBasicCNNClassifierMetadata"
+      }
+    },
+    "CameraInfo": {
+      "//": "Built by the vision controller from its Kconfig selected camera module (Camera.hpp cameraModule), read by the flight controller via I2C (CameraCommunication CAMERA_INFO), which adds the mount tilt from its own Kconfig. Sent to the base station (and therefore the app) only on request.",
+      "properties": {
+        "initialized": { "type": "boolean", "metadata": { "description": "whether the camera initialized, false if the sensor did not answer or does not match the selected module" } },
+        "moduleName": { "type": "string", "metadata": { "description": "name of the camera module selected in the vision controller's Kconfig" } },
+        "sensorPid": { "type": "int32", "metadata": { "description": "expected sensor product id (e.g. 0x2642 for the OV2640)" } },
+        "frameSize": { "type": "string", "metadata": { "description": "esp32-camera frame size name (e.g. UXGA)" } },
+        "width": { "type": "int32", "metadata": { "description": "capture width in pixels" } },
+        "height": { "type": "int32", "metadata": { "description": "capture height in pixels" } },
+        "pixelFormat": { "type": "string", "metadata": { "description": "esp32-camera pixel format of the captured frames (e.g. JPEG)" } },
+        "jpegQuality": { "type": "int32", "metadata": { "description": "JPEG quality setting of the sensor (0-63, lower is better)" } },
+        "diagonalFovDeg": { "type": "float32", "metadata": { "description": "diagonal field of view in degrees, from the lens datasheet" } },
+        "horizontalFovDeg": { "type": "float32", "metadata": { "description": "horizontal field of view in degrees, derived from the diagonal one and the aspect ratio" } },
+        "verticalFovDeg": { "type": "float32", "metadata": { "description": "vertical field of view in degrees, derived from the diagonal one and the aspect ratio" } },
+        "maxGroundDistanceM": { "type": "int32", "metadata": { "description": "ground corners farther away than this are clamped when calculating the scanned area, in meters" } },
+        "mountTiltDeg": { "type": "float32", "metadata": { "description": "degrees the camera is tilted forward from looking straight down (0 = straight down), set by the flight controller" } }
+      },
+      "metadata": {
+        "extends": "BasePacket",
+        "description": "Camera module used by the camera controller",
+        "cppBody": [
+          "[[nodiscard]] bool operator==(const CameraInfo& other) const {",
+          "    return initialized == other.initialized &&",
+          "    moduleName == other.moduleName &&",
+          "    sensorPid == other.sensorPid &&",
+          "    frameSize == other.frameSize &&",
+          "    width == other.width &&",
+          "    height == other.height &&",
+          "    pixelFormat == other.pixelFormat &&",
+          "    jpegQuality == other.jpegQuality &&",
+          "    diagonalFovDeg == other.diagonalFovDeg &&",
+          "    horizontalFovDeg == other.horizontalFovDeg &&",
+          "    verticalFovDeg == other.verticalFovDeg &&",
+          "    maxGroundDistanceM == other.maxGroundDistanceM &&",
+          "    mountTiltDeg == other.mountTiltDeg;",
+          "}"
+        ]
       }
     },
     "CNNClassifierMetadata": {
