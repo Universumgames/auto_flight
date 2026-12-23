@@ -1,4 +1,5 @@
-# Camera mount (OV5640 bare module) build helpers
+# Camera mount (OV5640 module held by its lens barrel, heatsink on the back)
+# build helpers. Hardware: M3 only, see the header of camera_mount.scad.
 #
 #   make        export stl/base.stl and stl/cradle.stl in print orientation
 #   make clean  remove the stl files
