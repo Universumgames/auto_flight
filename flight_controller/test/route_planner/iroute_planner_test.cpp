@@ -290,15 +290,13 @@ TEST(MergeLineSegmentsTest, emptyInputYieldsEmptyPath) {
     }
 }
 
-TEST(MergeLineSegmentsTest, singleLineIsClosedBackOntoItself) {
+TEST(MergeLineSegmentsTest, singleLineIsReturnedAsIs) {
     for (auto corner : {RouteCornerOption::NONE, RouteCornerOption::FOUR_POINT_INTERPOLATION,
                         RouteCornerOption::BEZIER_QUADRATIC}) {
         const auto path = IRoutePlanner::mergeLineSegments({kOrientedLines[0]}, settingsWithoutInset(corner));
-        ASSERT_EQ(2 + waypointsPerCorner(corner), path.size());
+        ASSERT_EQ(2u, path.size());
         EXPECT_WAYPOINT_EQ(kOrientedLines[0].first, WaypointType::SCAN, path[0]);
         EXPECT_WAYPOINT_EQ(kOrientedLines[0].second, WaypointType::SCAN, path[1]);
-        EXPECT_WAYPOINT_EQ(kOrientedLines[0].first, WaypointType::SCAN, path[path.size() - 2]);
-        EXPECT_WAYPOINT_EQ(kOrientedLines[0].second, WaypointType::SCAN, path.back());
     }
 }
 
@@ -306,24 +304,25 @@ TEST(MergeLineSegmentsTest, noCornerOptionMarksTransitBetweenLines) {
     const auto path = IRoutePlanner::mergeLineSegments(kOrientedLines, settingsWithoutInset(RouteCornerOption::NONE));
 
     // both points of every line, in between the line's end is repeated as start of the transit to the next line
-    ASSERT_EQ(2 + 3 * kOrientedLines.size(), path.size());
+    ASSERT_EQ(3 * kOrientedLines.size() - 1, path.size());
     for (size_t i = 0; i < kOrientedLines.size(); ++i) {
         SCOPED_TRACE("line " + std::to_string(i));
         EXPECT_WAYPOINT_EQ(kOrientedLines[i].first, WaypointType::SCAN, path[3 * i]);
         EXPECT_WAYPOINT_EQ(kOrientedLines[i].second, WaypointType::SCAN, path[3 * i + 1]);
-        EXPECT_WAYPOINT_EQ(kOrientedLines[i].second, WaypointType::TRANSIT, path[3 * i + 2]);
+        if (i + 1 < kOrientedLines.size()) {
+            EXPECT_WAYPOINT_EQ(kOrientedLines[i].second, WaypointType::TRANSIT, path[3 * i + 2]);
+        }
     }
-    // the route is closed back onto the first line
-    EXPECT_WAYPOINT_EQ(kOrientedLines[0].first, WaypointType::SCAN, path[path.size() - 2]);
-    EXPECT_WAYPOINT_EQ(kOrientedLines[0].second, WaypointType::SCAN, path.back());
+    // the route is not closed, returning to the start is done by generateConnectToStart
+    EXPECT_WAYPOINT_EQ(kOrientedLines.back().second, WaypointType::SCAN, path.back());
 }
 
 TEST(MergeLineSegmentsTest, fourPointCornerAddsTwoPointsPerTurn) {
     const auto path = IRoutePlanner::mergeLineSegments(kOrientedLines,
                                                        settingsWithoutInset(RouteCornerOption::FOUR_POINT_INTERPOLATION));
 
-    // one corner after every line, the last one closes the route
-    ASSERT_EQ(2 + 4 * kOrientedLines.size(), path.size());
+    // one corner between every two lines
+    ASSERT_EQ(2 + 4 * (kOrientedLines.size() - 1), path.size());
     expectContainsLinesInOrder(kOrientedLines, path);
 }
 
@@ -332,7 +331,7 @@ TEST(MergeLineSegmentsTest, bezierCornerAddsCurvePointsPerTurn) {
                                                        settingsWithoutInset(RouteCornerOption::BEZIER_QUADRATIC));
 
     // per turn: 4 turn points + both points of the next line
-    ASSERT_EQ(2 + 6 * kOrientedLines.size(), path.size());
+    ASSERT_EQ(2 + 6 * (kOrientedLines.size() - 1), path.size());
     expectContainsLinesInOrder(kOrientedLines, path);
 }
 
@@ -340,9 +339,7 @@ TEST(MergeLineSegmentsTest, latitudeNeverIncreasesForSouthwardSweep) {
     for (auto corner : {RouteCornerOption::NONE, RouteCornerOption::FOUR_POINT_INTERPOLATION,
                         RouteCornerOption::BEZIER_QUADRATIC}) {
         const auto path = IRoutePlanner::mergeLineSegments(kOrientedLines, settingsWithoutInset(corner));
-        // the corner closing the route has to go back north
-        const size_t sweepEnd = path.size() - waypointsPerCorner(corner);
-        for (size_t i = 1; i < sweepEnd; ++i) {
+        for (size_t i = 1; i < path.size(); ++i) {
             EXPECT_LE(path[i].coordinate.latitude, path[i - 1].coordinate.latitude + 1e-5f)
                 << "corner option " << static_cast<int>(corner) << " at index " << i;
         }
@@ -372,7 +369,7 @@ TEST(InsetRouteTest, everyLineEndIsInsetByTheSameAmount) {
         const auto lanes = parallelLanes(count, 300);
         const auto path = IRoutePlanner::mergeLineSegments(lanes, settingsWith(RouteCornerOption::NONE));
 
-        ASSERT_EQ(2 + 3 * count, path.size());
+        ASSERT_EQ(3 * count - 1, path.size());
         for (size_t i = 0; i < count; ++i) {
             SCOPED_TRACE("line " + std::to_string(i) + " of " + std::to_string(count));
             const float inset = i % 2 == 0 ? expectedInset : -expectedInset;
@@ -391,7 +388,7 @@ TEST(InsetRouteTest, shortLinesKeepTheirDirection) {
     const auto lanes = parallelLanes(4, 20);
     const auto path = IRoutePlanner::mergeLineSegments(lanes, settingsWith(RouteCornerOption::NONE));
 
-    ASSERT_EQ(2 + 3 * lanes.size(), path.size());
+    ASSERT_EQ(3 * lanes.size() - 1, path.size());
     for (size_t i = 0; i < lanes.size(); ++i) {
         const float flown = path[3 * i + 1].coordinate.longitude - path[3 * i].coordinate.longitude;
         EXPECT_GT(i % 2 == 0 ? flown : -flown, 0.0f) << "line " << i;
@@ -401,4 +398,31 @@ TEST(InsetRouteTest, shortLinesKeepTheirDirection) {
 TEST(InsetRouteTest, onlyZeroLengthLinesYieldEmptyPath) {
     const std::vector<Line> lines = {{kOrigin, kOrigin}};
     EXPECT_TRUE(IRoutePlanner::mergeLineSegments(lines, settingsWith(RouteCornerOption::NONE)).empty());
+}
+
+// ---------------------------------------------------------
+// generateConnectToStart
+// ---------------------------------------------------------
+
+TEST(ConnectToStartTest, noneAddsNothing) {
+    auto settings = settingsWithoutInset(RouteCornerOption::NONE);
+    settings.returnToStart = RouteReturnToStart::NONE;
+    EXPECT_TRUE(IRoutePlanner::generateConnectToStart({}, settings, {}, kOrientedLines.front(), kOrientedLines.back())
+                    .empty());
+}
+
+TEST(ConnectToStartTest, straightTurnsFromTheLastLineOntoTheFirstOne) {
+    for (auto corner : {RouteCornerOption::NONE, RouteCornerOption::FOUR_POINT_INTERPOLATION,
+                        RouteCornerOption::BEZIER_QUADRATIC}) {
+        SCOPED_TRACE("corner option " + std::to_string(static_cast<int>(corner)));
+        auto settings = settingsWithoutInset(corner);
+        settings.returnToStart = RouteReturnToStart::STRAIGHT;
+
+        const auto path = IRoutePlanner::generateConnectToStart({}, settings, {}, kOrientedLines.front(),
+                                                                kOrientedLines.back());
+
+        ASSERT_EQ(waypointsPerCorner(corner), path.size());
+        EXPECT_WAYPOINT_EQ(kOrientedLines.front().first, WaypointType::SCAN, path[path.size() - 2]);
+        EXPECT_WAYPOINT_EQ(kOrientedLines.front().second, WaypointType::SCAN, path.back());
+    }
 }

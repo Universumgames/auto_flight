@@ -194,74 +194,86 @@ public:
     }
 
     /**
-     * Merge line segments into a single path. The line segments are expected to already be
-     * ordered and oriented in flight direction (first = entry point, second = exit point).
+     * Shorten every line at both ends to leave room for the corners, if settings.insetRouteForCorners is set,
+     * otherwise the lines are returned unchanged. Zero-length lines are dropped when insetting. The line segments
+     * are expected to already be ordered and oriented in flight direction (first = entry point, second = exit point).
      */
-    static std::vector<Waypoint> mergeLineSegments(const std::vector<std::pair<Coordinate, Coordinate>>& lineSegments,
-                                                   const RouteSettings& settings) {
+    static std::vector<std::pair<Coordinate, Coordinate>> insetLineSegments(
+        const std::vector<std::pair<Coordinate, Coordinate>>& lineSegments, const RouteSettings& settings) {
+        if (!settings.insetRouteForCorners) return lineSegments;
+
+        std::vector<std::pair<Coordinate, Coordinate>> insetLines;
+        const size_t count = lineSegments.size();
+        for (size_t i = 0; i < count; ++i) {
+            const auto& line = lineSegments[i];
+            const auto lineVector = line.second - line.first;
+            const float length = GeometryHelper::distanceBetweenCoordinates(line.first, line.second);
+            if (length <= 0.0f) {
+                ESP_LOGW("RoutePlanner", "Line segment has zero length, skipping: (%f, %f) -> (%f, %f)",
+                         line.first.longitude, line.first.latitude, line.second.longitude, line.second.latitude);
+                continue;
+            }
+
+            const float distanceToPrevious = i > 0
+                                                 ? GeometryHelper::distanceBetweenCoordinates(
+                                                     lineSegments[i - 1].second, line.first)
+                                                 : 0.0f;
+            const float distanceToNext = i + 1 < count
+                                             ? GeometryHelper::distanceBetweenCoordinates(
+                                                 line.second, lineSegments[i + 1].first)
+                                             : 0.0f;
+
+            // The leg closing the route is much longer than a normal turn and would inset the route's start and
+            // end too far, so these two ends use the same inset as the other end of their line.
+            float startInset = inset(i > 0 ? distanceToPrevious : distanceToNext);
+            float endInset = inset(i + 1 < count ? distanceToNext : distanceToPrevious);
+
+            // keep at least 10% of short lines, otherwise start and end would swap and reverse the line
+            const float maxInset = length * 0.9f;
+            if (const float totalInset = startInset + endInset; totalInset > maxInset) {
+                startInset *= maxInset / totalInset;
+                endInset *= maxInset / totalInset;
+            }
+
+            const auto alongLine = [&](float distance) {
+                return Coordinate{
+                    .longitude = lineVector.longitude / length * distance,
+                    .latitude = lineVector.latitude / length * distance
+                };
+            };
+            insetLines.emplace_back(line.first + alongLine(startInset), line.second - alongLine(endInset));
+        }
+        return insetLines;
+    }
+
+    /**
+     * Connect line segments into a single path with the corner option from the settings, without insetting them.
+     * The line segments are expected to already be ordered and oriented in flight direction.
+     */
+    static std::vector<Waypoint> connectLineSegments(const std::vector<std::pair<Coordinate, Coordinate>>& lineSegments,
+                                                     const RouteSettings& settings) {
         std::vector<Waypoint> mergedPath;
         if (lineSegments.empty()) return mergedPath;
 
-        std::vector<std::pair<Coordinate, Coordinate>> lineSegmentsToUse;
-
-        if (settings.insetRouteForCorners) {
-            const size_t count = lineSegments.size();
-            for (size_t i = 0; i < count; ++i) {
-                const auto& line = lineSegments[i];
-                const auto lineVector = line.second - line.first;
-                const float length = GeometryHelper::distanceBetweenCoordinates(line.first, line.second);
-                if (length <= 0.0f) {
-                    ESP_LOGW("RoutePlanner", "Line segment has zero length, skipping: (%f, %f) -> (%f, %f)",
-                             line.first.longitude, line.first.latitude, line.second.longitude, line.second.latitude);
-                    continue;
-                }
-
-                const float distanceToPrevious = i > 0
-                                                     ? GeometryHelper::distanceBetweenCoordinates(
-                                                         lineSegments[i - 1].second, line.first)
-                                                     : 0.0f;
-                const float distanceToNext = i + 1 < count
-                                                 ? GeometryHelper::distanceBetweenCoordinates(
-                                                     line.second, lineSegments[i + 1].first)
-                                                 : 0.0f;
-
-                // The leg closing the route is much longer than a normal turn and would inset the route's start and
-                // end too far, so these two ends use the same inset as the other end of their line.
-                float startInset = inset(i > 0 ? distanceToPrevious : distanceToNext);
-                float endInset = inset(i + 1 < count ? distanceToNext : distanceToPrevious);
-
-                // keep at least 10% of short lines, otherwise start and end would swap and reverse the line
-                const float maxInset = length * 0.9f;
-                if (const float totalInset = startInset + endInset; totalInset > maxInset) {
-                    startInset *= maxInset / totalInset;
-                    endInset *= maxInset / totalInset;
-                }
-
-                const auto alongLine = [&](float distance) {
-                    return Coordinate{
-                        .longitude = lineVector.longitude / length * distance,
-                        .latitude = lineVector.latitude / length * distance
-                    };
-                };
-                lineSegmentsToUse.emplace_back(line.first + alongLine(startInset), line.second - alongLine(endInset));
-            }
-            if (lineSegmentsToUse.empty()) return mergedPath;
-        }
-        else {
-            lineSegmentsToUse = lineSegments;
-        }
-
         // first line has no preceding corner
-        mergedPath.push_back({lineSegmentsToUse.front().first, WaypointType::SCAN});
-        mergedPath.push_back({lineSegmentsToUse.front().second, WaypointType::SCAN});
+        mergedPath.push_back({lineSegments.front().first, WaypointType::SCAN});
+        mergedPath.push_back({lineSegments.front().second, WaypointType::SCAN});
 
-        for (size_t i = 1; i < lineSegmentsToUse.size(); ++i) {
-            const auto& lastLine = lineSegmentsToUse[i - 1];
-            const auto& line = lineSegmentsToUse[i];
-            addCorner(lastLine, line, mergedPath, settings);
+        for (size_t i = 1; i < lineSegments.size(); ++i) {
+            addCorner(lineSegments[i - 1], lineSegments[i], mergedPath, settings);
         }
 
         return mergedPath;
+    }
+
+    /**
+     * Merge line segments into a single path: inset them (see insetLineSegments), then connect them. The line
+     * segments are expected to already be ordered and oriented in flight direction (first = entry point,
+     * second = exit point).
+     */
+    static std::vector<Waypoint> mergeLineSegments(const std::vector<std::pair<Coordinate, Coordinate>>& lineSegments,
+                                                   const RouteSettings& settings) {
+        return connectLineSegments(insetLineSegments(lineSegments, settings), settings);
     }
 
     static std::vector<Waypoint> generateConnectToStart(const std::vector<NoFlyZone>& noFlyZones,

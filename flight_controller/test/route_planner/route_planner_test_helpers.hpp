@@ -82,7 +82,6 @@ inline RouteSettings settingsWithoutInset(RouteCornerOption corner) {
 
 /**
  * Number of waypoints a corner adds, including both points of the line it leads to.
- * Routes are closed: one more corner leads from the last line back onto the first one.
  */
 inline size_t waypointsPerCorner(RouteCornerOption corner) {
     switch (corner) {

@@ -56,9 +56,13 @@ std::vector<Waypoint> BoustrophedonCellDecomposition::planRoute(const std::vecto
         sweepLines.erase(sweepLines.begin() + static_cast<std::ptrdiff_t>(closestIndex));
     }
 
-    auto path = mergeLineSegments(sortedSweepLines, laneSettings);
+    // inset once, so the corner returning to the start connects the same line ends the path ends and starts at
+    const auto insetLines = insetLineSegments(sortedSweepLines, laneSettings);
+    if (insetLines.empty()) return {};
 
-    auto returnPath = generateConnectToStart({}, {}, {}, sortedSweepLines.back(), sortedSweepLines.front());
+    auto path = connectLineSegments(insetLines, laneSettings);
+
+    auto returnPath = generateConnectToStart(noFlyZones, laneSettings, {}, insetLines.front(), insetLines.back());
     path.insert(path.end(), returnPath.begin(), returnPath.end());
 
     return path;

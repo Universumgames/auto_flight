@@ -192,3 +192,23 @@ TEST(BcdCellDecompositionTest, noFlyZoneCuttingTheAreaInTwo) {
     expectWellFormed(cells);
     expectCoversArea(cells, areaMeters(rectangleAt(0, 0, 150, 200)) + areaMeters(rectangleAt(200, 0, 100, 200)));
 }
+
+TEST(BcdPlanRouteTest, returnToStartConnectsTheInsetLineEnds) {
+    auto settings = settingsWith(RouteCornerOption::NONE);
+    settings.insetRouteForCorners = true;
+    settings.returnToStart = RouteReturnToStart::NONE;
+    BoustrophedonCellDecomposition bcd;
+    const auto sweep = bcd.planRoute(rectangle(300, 300), {}, settings);
+    settings.returnToStart = RouteReturnToStart::STRAIGHT;
+    const auto closed = bcd.planRoute(rectangle(300, 300), {}, settings);
+
+    ASSERT_GE(sweep.size(), 2u);
+    // the sweep is unchanged, followed by a transit from where it ended back onto the (inset) first line
+    ASSERT_EQ(sweep.size() + 3, closed.size());
+    for (size_t i = 0; i < sweep.size(); ++i) {
+        EXPECT_WAYPOINT_EQ(sweep[i].coordinate, sweep[i].type, closed[i]);
+    }
+    EXPECT_WAYPOINT_EQ(sweep.back().coordinate, WaypointType::TRANSIT, closed[sweep.size()]);
+    EXPECT_WAYPOINT_EQ(sweep[0].coordinate, WaypointType::SCAN, closed[sweep.size() + 1]);
+    EXPECT_WAYPOINT_EQ(sweep[1].coordinate, WaypointType::SCAN, closed[sweep.size() + 2]);
+}
