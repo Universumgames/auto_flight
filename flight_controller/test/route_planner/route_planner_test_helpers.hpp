@@ -73,6 +73,26 @@ inline RouteSettings settingsWith(RouteCornerOption corner, int overlap = 20,
     return settings;
 }
 
+/** Same as settingsWith, but the lines keep their original end points. */
+inline RouteSettings settingsWithoutInset(RouteCornerOption corner) {
+    auto settings = settingsWith(corner);
+    settings.insetRouteForCorners = false;
+    return settings;
+}
+
+/**
+ * Number of waypoints a corner adds, including both points of the line it leads to.
+ * Routes are closed: one more corner leads from the last line back onto the first one.
+ */
+inline size_t waypointsPerCorner(RouteCornerOption corner) {
+    switch (corner) {
+    case RouteCornerOption::FOUR_POINT_INTERPOLATION: return 4; // 2 turn points
+    case RouteCornerOption::BEZIER_QUADRATIC: return 6; // 4 turn points
+    case RouteCornerOption::NONE: break;
+    }
+    return 3; // repeated end of the previous line
+}
+
 inline bool isNan(const Coordinate& c) {
     return std::isnan(c.longitude) && std::isnan(c.latitude);
 }

@@ -20,12 +20,12 @@ int gib_calculate_ground_corners(double latitude, double longitude, double heigh
     request.heading = static_cast<float>(heading);
     request.groundAngle.roll = static_cast<float>(roll);
     request.groundAngle.pitch = static_cast<float>(pitch);
+    request.cameraMountTiltDeg = static_cast<float>(mountTiltDeg);
 
     const GroundIntersectionBoundingBox::CameraOptics optics{
         .diagonalFovDeg = static_cast<float>(diagonalFovDeg),
         .imageWidth = imageWidth,
         .imageHeight = imageHeight,
-        .mountTiltDeg = static_cast<float>(mountTiltDeg),
         .maxGroundDistance = static_cast<float>(maxGroundDistance),
     };
 

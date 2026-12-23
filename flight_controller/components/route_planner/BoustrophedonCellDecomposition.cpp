@@ -37,7 +37,7 @@ std::vector<Waypoint> BoustrophedonCellDecomposition::planRoute(const std::vecto
         size_t closestIndex = 0;
         double closestDistance = std::numeric_limits<double>::infinity();
         for (size_t i = 0; i < sweepLines.size(); ++i) {
-            const double distance = std::min(GeometryHelper::distanceBetweenCoordinates(lastEnd, sweepLines[i].first),
+            const auto distance = std::min(GeometryHelper::distanceBetweenCoordinates(lastEnd, sweepLines[i].first),
                                              GeometryHelper::distanceBetweenCoordinates(lastEnd, sweepLines[i].second));
             if (distance < closestDistance) {
                 closestDistance = distance;
@@ -57,8 +57,9 @@ std::vector<Waypoint> BoustrophedonCellDecomposition::planRoute(const std::vecto
     }
 
     auto path = mergeLineSegments(sortedSweepLines, laneSettings);
-    if (path.empty()) return {};
-    auto front = sortedSweepLines.front();
+
+    auto returnPath = generateConnectToStart({}, {}, {}, sortedSweepLines.back(), sortedSweepLines.front());
+    path.insert(path.end(), returnPath.begin(), returnPath.end());
 
     return path;
 }
@@ -107,7 +108,7 @@ std::vector<BoustrophedonCellDecomposition::Cell> BoustrophedonCellDecomposition
 
             if (isFree && !wasFree) floor = crossing;                        // interval starts
             if (!isFree && wasFree && crossing.latitude - floor.latitude > kEps) {
-                intervals.push_back({floor, crossing});                      // interval ends
+                intervals.push_back({.floor = floor, .ceiling = crossing});                      // interval ends
             }
             wasFree = isFree;
         }
@@ -137,7 +138,7 @@ std::vector<BoustrophedonCellDecomposition::Cell> BoustrophedonCellDecomposition
                 nextCells.push_back({std::move(currentCells[c].cell), intervals[n]});
             } else {
                 // start of the area, IN (a cell was split) or the cell following an OUT (cells were merged)
-                nextCells.push_back({Cell{}, intervals[n]});
+                nextCells.push_back({.cell = Cell{}, .interval = intervals[n]});
             }
             addBounds(nextCells.back(), event);
         }
@@ -178,12 +179,12 @@ std::vector<double> BoustrophedonCellDecomposition::eventLongitudes(const std::v
         for (size_t j = i + 1; j < edges.size(); ++j) {
             const auto [aMin, aMax] = std::minmax({edges[i].a.longitude, edges[i].b.longitude});
             const auto [bMin, bMax] = std::minmax({edges[j].a.longitude, edges[j].b.longitude});
-            const double from = std::max(aMin, bMin);
-            const double to = std::min(aMax, bMax);
+            const auto from = std::max(aMin, bMin);
+            const auto to = std::min(aMax, bMax);
             if (from >= to) continue;
             // the edges cross if their order differs between both ends of the shared range
-            const double diffFrom = edges[i].latitudeAt(from) - edges[j].latitudeAt(from);
-            const double diffTo = edges[i].latitudeAt(to) - edges[j].latitudeAt(to);
+            const auto diffFrom = edges[i].latitudeAt(from) - edges[j].latitudeAt(from);
+            const auto diffTo = edges[i].latitudeAt(to) - edges[j].latitudeAt(to);
             if (diffFrom * diffTo < 0) events.push_back(from + (to - from) * diffFrom / (diffFrom - diffTo));
         }
     }

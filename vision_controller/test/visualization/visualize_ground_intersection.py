@@ -94,7 +94,7 @@ def main():
     parser.add_argument("--lon", type=float, default=8.6, help="plane longitude for the coordinate labels")
     parser.add_argument("--width", type=int, default=640, help="image width in pixels (width of cameraModule in Camera.hpp)")
     parser.add_argument("--height", type=int, default=480, help="image height in pixels (height of cameraModule in Camera.hpp)")
-    parser.add_argument("--tilt", type=float, default=30.0, help="mount tilt in degrees (CAMERA_MOUNT_TILT)")
+    parser.add_argument("--tilt", type=float, default=30.0, help="mount tilt in degrees (ScanRequest::cameraMountTiltDeg)")
     parser.add_argument("--fov", type=float, default=90.0, help="diagonal FOV in degrees (diagonalFovDeg of cameraModule in Camera.hpp)")
     parser.add_argument("--altitude", type=float, default=10.0, help="height above ground in metres")
     parser.add_argument("--heading", type=float, default=0.0)

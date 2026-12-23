@@ -78,6 +78,7 @@ public:
 
     static void generateFourPointCorner(const std::pair<Coordinate, Coordinate>& lastLine,
                                         const std::pair<Coordinate, Coordinate>& line,
+                                        float overshoot,
                                         std::vector<Waypoint>& path, const RouteSettings& settings,
                                         WaypointType cornerWaypointType = WaypointType::TRANSIT,
                                         WaypointType linePointWaypointType = WaypointType::SCAN) {
@@ -87,15 +88,14 @@ public:
         auto nextNextPointV = nextNextPoint.toVec2();
         auto lastPointV = lastLine.second.toVec2();
         auto lastLastPointV = lastLine.first.toVec2();
-        const auto linesDist = glm::distance(lastPointV, nextPointV);
         auto directionComing = glm::normalize(lastPointV - lastLastPointV);
         auto directionGoing = glm::normalize(nextNextPointV - nextPointV);
         auto directionTurn = glm::normalize(nextPointV - lastPointV);
 
-        auto intermediateV = lastPointV + directionComing * 0.2f * linesDist - directionGoing * 0.7f * linesDist +
-            directionTurn * 0.4f * linesDist;
-        auto intermediate2V = nextPointV + directionComing * 0.8f * linesDist - directionGoing * 0.2f * linesDist -
-            directionTurn * 0.1f * linesDist;
+        auto intermediateV = lastPointV + directionComing * 0.2f * overshoot - directionGoing * 0.7f * overshoot +
+            directionTurn * 0.4f * overshoot;
+        auto intermediate2V = nextPointV + directionComing * 0.8f * overshoot - directionGoing * 0.2f * overshoot -
+            directionTurn * 0.1f * overshoot;
 
         path.push_back({Coordinate::fromVec2(intermediateV), cornerWaypointType});
         path.push_back({Coordinate::fromVec2(intermediate2V), cornerWaypointType});
@@ -128,9 +128,6 @@ public:
         const auto [lastDirLon, lastDirLat] = direction(lastLine.first, lastLine.second);
         const auto [nextDirLon, nextDirLat] = direction(line.first, line.second);
 
-        const auto dist = settings.considerPointDistance
-                              ? glm::distance(lastLine.second.toVec2(), line.first.toVec2())
-                              : overshoot;
 
         const Coordinate& p0 = lastLine.second;
         const Coordinate p1 = {
@@ -139,8 +136,8 @@ public:
         };
         const Coordinate& p3 = line.first;
         const Coordinate p2 = {
-            .longitude = p3.longitude - nextDirLon * overshoot * (dist / overshoot),
-            .latitude = p3.latitude - nextDirLat * overshoot * (dist / overshoot)
+            .longitude = p3.longitude - nextDirLon * overshoot,
+            .latitude = p3.latitude - nextDirLat * overshoot
         };
 
         auto curve = calculateCubicBezierCurve(p0, p1, p2, p3, numPoints);
@@ -161,6 +158,41 @@ public:
     break;\
 }
 
+    static float overshoot(float distance) {
+        return std::min(metersToLatitudeDegree(40), std::pow(distance, 1.1f));
+    }
+
+    static float inset(float distance) {
+        return overshoot(distance) * 1.1f;
+    }
+
+    static void addCorner(const std::pair<Coordinate, Coordinate>& lastLine,
+                          const std::pair<Coordinate, Coordinate>& line,
+                          std::vector<Waypoint>& mergedPath,
+                          const RouteSettings& settings) {
+        switch (settings.cornerOption) {
+        case RouteCornerOption::FOUR_POINT_INTERPOLATION: {
+            CORNER_CHECK_LINES_NOT_CONNECTED();
+            auto distance = GeometryHelper::distanceBetweenCoordinates(lastLine.second, line.first);
+            generateFourPointCorner(lastLine, line, overshoot(distance), mergedPath, settings);
+            break;
+        }
+        case RouteCornerOption::BEZIER_QUADRATIC: {
+            CORNER_CHECK_LINES_NOT_CONNECTED();
+            auto distance = GeometryHelper::distanceBetweenCoordinates(lastLine.second, line.first);
+            generateBezierCorner(lastLine, line, overshoot(distance), 5, mergedPath, settings);
+            break;
+        }
+        case RouteCornerOption::NONE:
+        default: {
+            mergedPath.push_back({lastLine.second, WaypointType::TRANSIT});
+            mergedPath.push_back({line.first, WaypointType::SCAN});
+            mergedPath.push_back({line.second, WaypointType::SCAN});
+            break;
+        }
+        }
+    }
+
     /**
      * Merge line segments into a single path. The line segments are expected to already be
      * ordered and oriented in flight direction (first = entry point, second = exit point).
@@ -170,41 +202,85 @@ public:
         std::vector<Waypoint> mergedPath;
         if (lineSegments.empty()) return mergedPath;
 
-        // first line has no preceding corner
-        mergedPath.push_back({lineSegments.front().first, WaypointType::SCAN});
-        mergedPath.push_back({lineSegments.front().second, WaypointType::SCAN});
+        std::vector<std::pair<Coordinate, Coordinate>> lineSegmentsToUse;
 
-        auto addCorner = [&](const std::pair<Coordinate, Coordinate>& lastLine,
-                         const std::pair<Coordinate, Coordinate>& line) {
-            switch (settings.cornerOption) {
-            case RouteCornerOption::FOUR_POINT_INTERPOLATION: {
-                CORNER_CHECK_LINES_NOT_CONNECTED();
-                generateFourPointCorner(lastLine, line, mergedPath, settings);
-                break;
-            }
-            case RouteCornerOption::BEZIER_QUADRATIC: {
-                CORNER_CHECK_LINES_NOT_CONNECTED();
-                generateBezierCorner(lastLine, line, GeometryHelper::distanceBetweenCoordinates(lastLine.second, line.second) * 0.7f, 5, mergedPath, settings);
-                break;
-            }
-            case RouteCornerOption::NONE:
-            default: {
-                mergedPath.push_back({lastLine.second, WaypointType::TRANSIT});
-                mergedPath.push_back({line.first, WaypointType::SCAN});
-                mergedPath.push_back({line.second, WaypointType::SCAN});
-                break;
-            }
-            }
-        };
+        if (settings.insetRouteForCorners) {
+            const size_t count = lineSegments.size();
+            for (size_t i = 0; i < count; ++i) {
+                const auto& line = lineSegments[i];
+                const auto lineVector = line.second - line.first;
+                const float length = GeometryHelper::distanceBetweenCoordinates(line.first, line.second);
+                if (length <= 0.0f) {
+                    ESP_LOGW("RoutePlanner", "Line segment has zero length, skipping: (%f, %f) -> (%f, %f)",
+                             line.first.longitude, line.first.latitude, line.second.longitude, line.second.latitude);
+                    continue;
+                }
 
-        for (size_t i = 1; i < lineSegments.size(); ++i) {
-            const auto& lastLine = lineSegments[i - 1];
-            const auto& line = lineSegments[i];
-            addCorner(lastLine, line);
+                const float distanceToPrevious = i > 0
+                                                     ? GeometryHelper::distanceBetweenCoordinates(
+                                                         lineSegments[i - 1].second, line.first)
+                                                     : 0.0f;
+                const float distanceToNext = i + 1 < count
+                                                 ? GeometryHelper::distanceBetweenCoordinates(
+                                                     line.second, lineSegments[i + 1].first)
+                                                 : 0.0f;
+
+                // The leg closing the route is much longer than a normal turn and would inset the route's start and
+                // end too far, so these two ends use the same inset as the other end of their line.
+                float startInset = inset(i > 0 ? distanceToPrevious : distanceToNext);
+                float endInset = inset(i + 1 < count ? distanceToNext : distanceToPrevious);
+
+                // keep at least 10% of short lines, otherwise start and end would swap and reverse the line
+                const float maxInset = length * 0.9f;
+                if (const float totalInset = startInset + endInset; totalInset > maxInset) {
+                    startInset *= maxInset / totalInset;
+                    endInset *= maxInset / totalInset;
+                }
+
+                const auto alongLine = [&](float distance) {
+                    return Coordinate{
+                        .longitude = lineVector.longitude / length * distance,
+                        .latitude = lineVector.latitude / length * distance
+                    };
+                };
+                lineSegmentsToUse.emplace_back(line.first + alongLine(startInset), line.second - alongLine(endInset));
+            }
+            if (lineSegmentsToUse.empty()) return mergedPath;
+        }
+        else {
+            lineSegmentsToUse = lineSegments;
         }
 
-        addCorner(lineSegments.back(), {lineSegments.front().first, lineSegments.front().second});
+        // first line has no preceding corner
+        mergedPath.push_back({lineSegmentsToUse.front().first, WaypointType::SCAN});
+        mergedPath.push_back({lineSegmentsToUse.front().second, WaypointType::SCAN});
 
+        for (size_t i = 1; i < lineSegmentsToUse.size(); ++i) {
+            const auto& lastLine = lineSegmentsToUse[i - 1];
+            const auto& line = lineSegmentsToUse[i];
+            addCorner(lastLine, line, mergedPath, settings);
+        }
+
+        return mergedPath;
+    }
+
+    static std::vector<Waypoint> generateConnectToStart(const std::vector<NoFlyZone>& noFlyZones,
+                                                        const RouteSettings& settings,
+                                                        const std::vector<Coordinate>& path, const std::pair<Coordinate, Coordinate>& startLine, const std::pair<Coordinate, Coordinate>& endLine) {
+        std::vector<Waypoint> mergedPath;
+        switch (settings.returnToStart) {
+        case RouteReturnToStart::NONE:
+            break;
+        case RouteReturnToStart::STRAIGHT:
+            addCorner(endLine, startLine, mergedPath, settings);
+            break;
+        case RouteReturnToStart::NAIVE:
+            // TODO: Implement naive return to start
+            break;
+        default:
+            ESP_LOGW("RoutePlanner", "Unknown return to start option: %d", static_cast<int>(settings.returnToStart));
+            break;
+        }
         return mergedPath;
     }
 };

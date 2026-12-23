@@ -13,7 +13,7 @@
     <option name="IS_MODULE_SDK" value="false" />
     <option name="ADD_CONTENT_ROOTS" value="true" />
     <option name="ADD_SOURCE_ROOTS" value="true" />
-    <option name="RUN_TOOL" value="" />
+    <option name="RUN_TOOL" value="true" />
     <option name="RUN_AS_SCRIPT" value="false" />
     <option name="SCRIPT_NAME" value="$ProjectFileDir$/test/route_planner/plot_route_paths.py" />
     <option name="PARAMETERS" value="$ProjectFileDir$/cmake-build-native/route_planner_paths.json" />

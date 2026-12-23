@@ -110,6 +110,17 @@
         "values": { "handles_no_fly_zones": "0x01", "custom_orientation": "0x02" }
       }
     },
+    "RouteReturnToStart": {
+      "enum": ["none", "straight", "naive"],
+        "metadata": {
+            "values": { "none": "0", "straight": "1", "naive": "2" },
+            "descriptions": {
+            "none": "the plane will not return to the start point, it will land at the last waypoint",
+            "straight": "the plane will fly straight back to the start point, ignoring no-fly zones",
+            "naive": "the plane will fly back to the start point, avoiding no-fly zones but not optimizing the path"
+            }
+        }
+    },
 
     "Coordinate": {
       "properties": {
@@ -124,8 +135,8 @@
           "    return std::isnan(coord.latitude) || std::isnan(coord.longitude) || coord.latitude < -91 || coord.latitude > 91 || coord.longitude < -181 || coord.longitude > 181;",
           "}",
           "[[nodiscard]] glm::vec2 toVec2() const { return glm::vec2(longitude, latitude); }",
-          "static Coordinate fromVec2(const glm::vec2& v) { return Coordinate{v.x, v.y}; }",
-          "static Coordinate invalid() { return Coordinate{COORDINATE_INVALID_VALUE, COORDINATE_INVALID_VALUE}; }"
+          "static Coordinate fromVec2(const glm::vec2& v) { return Coordinate{.longitude = v.x, .latitude = v.y}; }",
+          "static Coordinate invalid() { return Coordinate{.longitude = COORDINATE_INVALID_VALUE, .latitude = COORDINATE_INVALID_VALUE}; }"
         ]
       }
     },
@@ -135,7 +146,9 @@
         "overlapPercentage": { "type": "int32", "metadata": { "default": 20 } },
         "cornerOption": { "ref": "RouteCornerOption" },
         "laneAlignment": { "ref": "LaneAlignment" },
-        "considerPointDistance": { "type": "boolean", "metadata": { "default": true } }
+        "considerPointDistance": { "type": "boolean", "metadata": { "default": true } },
+        "insetRouteForCorners": { "type": "boolean", "metadata": { "default": true } },
+        "returnToStart": { "ref": "RouteReturnToStart" }
       },
       "metadata": {
         "cppBody": [
@@ -143,7 +156,9 @@
           "    size_t h1 = std::hash<int>()(static_cast<int>(routeAlgorithm));",
           "    size_t h2 = std::hash<int>()(overlapPercentage);",
           "    size_t h3 = std::hash<bool>()(considerPointDistance);",
-          "    return h1 ^ (h2 << 1) ^ (h3 << 2); // Combine the two hashes",
+          "    size_t h4 = std::hash<bool>()(insetRouteForCorners);",
+          "    size_t h5 = std::hash<int>()(static_cast<int>(returnToStart));",
+          "    return h1 ^ (h2 << 1) ^ (h3 << 2) ^ (h4 << 3) ^ (h5 << 4); // Combine the two hashes",
           "}"
         ]
       }

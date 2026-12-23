@@ -211,31 +211,32 @@ TEST(SweepPathTest, emptyForDegenerateShape) {
 
 TEST(SweepPathTest, sharpCornersAlternateFlightDirection) {
     const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
-    const auto settings = settingsWith(RouteCornerOption::NONE);
+    const auto settings = settingsWithoutInset(RouteCornerOption::NONE);
     const auto lines = BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(shape, settings);
 
     const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings);
 
     ASSERT_GE(lines.size(), 2u);
     // both points of every line, in between the line's end is repeated as start of the transit to the next line
-    ASSERT_EQ(3 * lines.size() - 1, path.size());
+    ASSERT_EQ(2 + 3 * lines.size(), path.size());
     for (size_t i = 0; i < lines.size(); ++i) {
         const bool eastbound = i % 2 == 0;
         SCOPED_TRACE("line " + std::to_string(i));
         const auto& lineEnd = eastbound ? lines[i].second : lines[i].first;
         EXPECT_WAYPOINT_EQ(eastbound ? lines[i].first : lines[i].second, WaypointType::SCAN, path[3 * i]);
         EXPECT_WAYPOINT_EQ(lineEnd, WaypointType::SCAN, path[3 * i + 1]);
-        if (i + 1 < lines.size()) {
-            EXPECT_WAYPOINT_EQ(lineEnd, WaypointType::TRANSIT, path[3 * i + 2]);
-        }
+        EXPECT_WAYPOINT_EQ(lineEnd, WaypointType::TRANSIT, path[3 * i + 2]);
     }
+    // the route is closed back onto the first line
+    EXPECT_WAYPOINT_EQ(lines.front().first, WaypointType::SCAN, path[path.size() - 2]);
+    EXPECT_WAYPOINT_EQ(lines.front().second, WaypointType::SCAN, path.back());
 }
 
 class SweepPathCornerTest : public ::testing::TestWithParam<RouteCornerOption> {};
 
 TEST_P(SweepPathCornerTest, startsAtTopLeftAndVisitsEveryLineInOrder) {
     const auto shape = rectangle(kShapeSizeMeters, kShapeSizeMeters);
-    const auto settings = settingsWith(GetParam());
+    const auto settings = settingsWithoutInset(GetParam());
     const auto lines = BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(shape, settings);
 
     const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings);
@@ -266,8 +267,10 @@ TEST_P(SweepPathCornerTest, latitudeNeverIncreases) {
 
     const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settingsWith(GetParam()));
 
-    ASSERT_FALSE(path.empty());
-    for (size_t i = 1; i < path.size(); ++i) {
+    ASSERT_GT(path.size(), waypointsPerCorner(GetParam()));
+    // the corner closing the route has to go back north
+    const size_t sweepEnd = path.size() - waypointsPerCorner(GetParam());
+    for (size_t i = 1; i < sweepEnd; ++i) {
         EXPECT_LE(path[i].coordinate.latitude, path[i - 1].coordinate.latitude + kDegreeTolerance) << "at index " << i;
     }
 }
@@ -291,14 +294,17 @@ TEST_P(SweepPathCornerTest, staysCloseToTheShape) {
 
 TEST_P(SweepPathCornerTest, worksForTriangle) {
     const auto shape = triangle(kShapeSizeMeters, kShapeSizeMeters);
-    const auto settings = settingsWith(GetParam());
+    const auto settings = settingsWithoutInset(GetParam());
     const auto lines = BoustrophedonRoutePlanner::generateContainedSimpleSweepLines(shape, settings);
 
     const auto path = BoustrophedonRoutePlanner::generateSimpleSweepPath(shape, settings);
 
-    ASSERT_FALSE(path.empty());
+    ASSERT_GT(path.size(), waypointsPerCorner(GetParam()));
     EXPECT_WAYPOINT_EQ(lines.front().first, WaypointType::SCAN, path.front());
-    EXPECT_WAYPOINT_EQ(lines.size() % 2 == 1 ? lines.back().second : lines.back().first, WaypointType::SCAN, path.back());
+    // end of the last line, before the corner closing the route
+    EXPECT_WAYPOINT_EQ(lines.size() % 2 == 1 ? lines.back().second : lines.back().first, WaypointType::SCAN,
+                       path[path.size() - 1 - waypointsPerCorner(GetParam())]);
+    EXPECT_WAYPOINT_EQ(lines.front().second, WaypointType::SCAN, path.back());
 }
 
 INSTANTIATE_TEST_SUITE_P(AllCornerOptions, SweepPathCornerTest, ::testing::ValuesIn(kCornerOptions),
