@@ -91,7 +91,7 @@ final class ConnectionManager {
                 handle(topic, data, packets.decodeServoCalibration) { PacketParsing.applyServoCalibrationPacket(state, $0) }
             case .availableRouteAlgorithms:
                 handle(topic, data, packets.decodeAvailableRouteAlgorithms) { PacketParsing.applyAvailableRouteAlgorithmsPacket(state, $0) }
-            case .routeHistory, .routeHistoryRequest, .plannedRouteConfirmation, .dataRequest:
+            case .routeHistory, .routeHistoryRequest, .plannedRouteConfirmation, .cameraInfo, .dataRequest:
                 Log.packets.debug("[\(topic.logName, privacy: .public)] no handler, ignoring \(data.count) bytes")
         }
         guard let base = packets.decodeBase(hex: data.hexEncoded) else { return }
