@@ -23,12 +23,6 @@ public:
 
     [[nodiscard]] float getHolesArea() const;
 
-#ifdef DEBUG
-    [[nodiscard]] const Clipper2Lib::PathsD& getClipperPolygon() const {
-        return polygon;
-    }
-#endif
-
 private:
     static Clipper2Lib::PathsD convertToClipperPaths(const std::vector<Coordinate>& shape);
 

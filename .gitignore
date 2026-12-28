@@ -21,3 +21,4 @@ hardware/circuits/plane_pcb_export*
 hardware/cockpit/stl
 hardware/cockpit/plane_pcb.generated.stl
 shared_components/aircraft_math_physics/_claude_impl
+/app/iosApp/iosApp/Models/BluetoothUUIDs.generated.swift

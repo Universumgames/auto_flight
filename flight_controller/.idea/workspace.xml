@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AgentSessionsTreeProjectOrder"><![CDATA[{}]]></component>
+  <component name="AirSandboxBuildReloadHold"><![CDATA[{}]]></component>
   <component name="AutoImportSettings">
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="BackendCodeEditorMiscSettings">
-    <option name="/Default/Environment/Hierarchy/GeneratedFilesCacheKey/Timestamp/@EntryValue" value="11" type="long" />
+    <option name="/Default/CodeEditing/TypingAssist/VirtualSpaceOnEnter/@EntryValue" value="false" type="bool" />
+    <option name="/Default/Environment/Hierarchy/GeneratedFilesCacheKey/Timestamp/@EntryValue" value="21" type="long" />
     <option name="/Default/Environment/StickyLines/DisabledLanguageList/@EntryValue" value="Jupyter" type="string" />
     <option name="/Default/Housekeeping/FeatureSuggestion/FeatureSuggestionManager/DisabledSuggesters/=SwitchToGoToActionSuggester/@EntryIndexedValue" value="true" type="bool" />
     <option name="/Default/Housekeeping/GlobalSettingsUpgraded/IsUpgraded/@EntryValue" value="true" type="bool" />
@@ -205,6 +208,7 @@
       <config projectName="flight_controller" targetName="__idf_unity" />
       <config projectName="flight_controller" targetName="__idf_esp_netif" />
       <config projectName="flight_controller" targetName="__idf_perfmon" />
+      <config projectName="flight_controller" targetName="__idf_clipper2" />
       <config projectName="flight_controller" targetName="size" />
       <config projectName="flight_controller" targetName="bootloader" folderName="ExternalProjectTargets/bootloader" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_rmt" />
@@ -220,6 +224,7 @@
       <config projectName="flight_controller" targetName="__idf_esp_hal_ledc" />
       <config projectName="flight_controller" targetName="__idf_esp_driver_cam" />
       <config projectName="flight_controller" targetName="idf_component_route_planner" />
+      <config projectName="flight_controller" targetName="idf_component_clipper2" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_usb" />
       <config projectName="flight_controller" targetName="__idf_heap" />
       <config projectName="flight_controller" targetName="__idf_main" />
@@ -247,22 +252,14 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="add naive implementation for boustrophedon cell decomposition">
-      <change afterPath="$PROJECT_DIR$/components/flight_controller/FlightController_flight.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../cmake/idf_compat.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/../cmake/idf_compat.cmake" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/runConfigurations/Visualise_Corners.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/runConfigurations/Visualise_Corners.xml" afterDir="false" />
+    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="add covered polygon helper with libraries and benchmarks and run configurations">
+      <change beforePath="$PROJECT_DIR$/../.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/../.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/route_planner/BoustrophedonCellDecomposition.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/route_planner/BoustrophedonCellDecomposition.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/route_planner/IRoutePlanner.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/route_planner/IRoutePlanner.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/route_planner/iroute_planner_test.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/test/route_planner/iroute_planner_test.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/route_planner/route_planner_test.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/test/route_planner/route_planner_test.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/route_planner/route_planner_test_helpers.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/test/route_planner/route_planner_test_helpers.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../motor_controller/platformio.ini" beforeDir="false" afterPath="$PROJECT_DIR$/../motor_controller/platformio.ini" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../motor_controller/src/main.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../motor_controller/src/main.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/flight_controller/FlightController_flight.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/FlightController_flight.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/components/route_planner/CoveredPolygon.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/route_planner/CoveredPolygon.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dependencies.lock" beforeDir="false" afterPath="$PROJECT_DIR$/dependencies.lock" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/types.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/types.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../vision_controller/test/visualization/ground_intersection_viz.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/test/visualization/ground_intersection_viz.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../vision_controller/test/visualization/visualize_ground_intersection.py" beforeDir="false" afterPath="$PROJECT_DIR$/../vision_controller/test/visualization/visualize_ground_intersection.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -393,7 +390,7 @@
   <component name="EmbeddingIndexingInfo">
     <option name="cachedIndexableFilesCount" value="13922" />
   </component>
-  <component name="ExecutionTargetManager" SELECTED_TARGET="CMakeBuildProfile:Debug-Native-Tests" />
+  <component name="ExecutionTargetManager" SELECTED_TARGET="CMakeBuildProfile:Debug-ESP-IDF" />
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
@@ -421,12 +418,12 @@
     <setting file="file://$PROJECT_DIR$/shared_components/magnetometer/Magnetometer.cpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/shared_components/magnetometer/Magnetometer.hpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../shared_components/duruofu__qmc5883p/qmc5883p.c" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/route_planner/BoustrophedonRoutePlanner.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/route_planner/BoustrophedonRoutePlanner.hpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/route_planner/geometry_helper.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/route_planner/geometry_helper.hpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/route_planner/geometry_helper_test.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/flight_controller/FlightController.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/route_planner/BoustrophedonCellDecomposition.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/main/main.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/route_planner/bcd_cell_decomposition_test.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/route_planner/route_planner_test.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/route_planner/route_planner_visualization_test.cpp" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="McpProjectServerCommands">
     <commands />
@@ -434,61 +431,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="9.729190103810812E-79" />
-      <entry key="MS500" value="2.6391639513007376E-16" />
-      <entry key="S2" value="2.265259876955383E-4" />
-      <entry key="S5" value="0.07042492428755791" />
-      <entry key="S10" value="0.5537084278025087" />
-      <entry key="S30" value="3.087528711080886" />
-      <entry key="S60" value="6.263484136178987" />
-      <entry key="M2" value="10.243554474380348" />
-      <entry key="M5" value="14.60685088673163" />
-      <entry key="M10" value="16.615374413387705" />
-      <entry key="M15" value="17.36486053495191" />
-      <entry key="M30" value="18.158886613079684" />
-      <entry key="H1" value="18.67736230264887" />
-      <entry key="H2" value="21.75935736408641" />
-      <entry key="H4" value="34.85694386683196" />
-      <entry key="D1" value="239.08468928706284" />
-      <entry key="W1" value="1649.5898286680942" />
+      <entry key="MS100" value="1.5138149832948833" />
+      <entry key="MS500" value="3.0576838176999854" />
+      <entry key="S2" value="3.9883962898326937" />
+      <entry key="S5" value="4.773623601138386" />
+      <entry key="S10" value="5.2744446596279" />
+      <entry key="S30" value="5.727190553703792" />
+      <entry key="S60" value="5.8592778547837225" />
+      <entry key="M2" value="5.928829671999056" />
+      <entry key="M5" value="6.215478617111246" />
+      <entry key="M10" value="8.27656718033408" />
+      <entry key="M15" value="11.190212921537311" />
+      <entry key="M30" value="24.090375616290483" />
+      <entry key="H1" value="57.04233835501346" />
+      <entry key="H2" value="103.77476561863655" />
+      <entry key="H4" value="151.85123571272493" />
+      <entry key="D1" value="390.2354057941846" />
+      <entry key="W1" value="1808.5574992896834" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000000000000153" />
-      <entry key="S2" value="1.0003547422322676" />
-      <entry key="S5" value="1.050800609065816" />
-      <entry key="S10" value="1.3797652434964378" />
-      <entry key="S30" value="3.3704797590092115" />
-      <entry key="S60" value="5.227866960120657" />
-      <entry key="M2" value="6.772645272569111" />
-      <entry key="M5" value="8.008637467797357" />
-      <entry key="M10" value="8.485729677657584" />
-      <entry key="M15" value="8.652872088348417" />
-      <entry key="M30" value="8.824281635176646" />
-      <entry key="H1" value="8.931561043027894" />
-      <entry key="H2" value="9.521093197292416" />
-      <entry key="H4" value="12.014390748254806" />
-      <entry key="D1" value="61.21557401514543" />
-      <entry key="W1" value="376.9890262562761" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="1.2359028534156358E-202" />
+      <entry key="S30" value="1.0314261531419307E-67" />
+      <entry key="S60" value="7.133655046606433E-34" />
+      <entry key="M2" value="7.60799420776495E-17" />
+      <entry key="M5" value="2.349414836198071E-6" />
+      <entry key="M10" value="0.00988330742931645" />
+      <entry key="M15" value="0.1677247543787315" />
+      <entry key="M30" value="2.9798571120073674" />
+      <entry key="H1" value="13.099293476509049" />
+      <entry key="H2" value="28.2807378634343" />
+      <entry key="H4" value="43.20572882329536" />
+      <entry key="D1" value="104.98582418643826" />
+      <entry key="W1" value="423.9169953229353" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.003773188784862677" />
-      <entry key="MS500" value="0.3275983509645914" />
-      <entry key="S2" value="0.7568864245457213" />
-      <entry key="S5" value="0.997135084354195" />
-      <entry key="S10" value="1.8110917871534018" />
-      <entry key="S30" value="6.318323205546704" />
-      <entry key="S60" value="11.380634102036256" />
-      <entry key="M2" value="16.94456557105658" />
-      <entry key="M5" value="22.581728847048765" />
-      <entry key="M10" value="25.08324703648764" />
-      <entry key="M15" value="26.00560022030941" />
-      <entry key="M30" value="26.976985411962684" />
-      <entry key="H1" value="27.605790626366566" />
-      <entry key="H2" value="31.27871752851097" />
-      <entry key="H4" value="46.87010578079029" />
-      <entry key="D1" value="300.2986618016248" />
-      <entry key="W1" value="2026.5773628228592" />
+      <entry key="MS100" value="1.3743692402419456" />
+      <entry key="MS500" value="2.8772154586895415" />
+      <entry key="S2" value="3.9020245922213825" />
+      <entry key="S5" value="4.718753146636435" />
+      <entry key="S10" value="5.240033701198319" />
+      <entry key="S30" value="5.7135614522610885" />
+      <entry key="S60" value="5.852144585954362" />
+      <entry key="M2" value="5.925179163363104" />
+      <entry key="M5" value="6.213988528037167" />
+      <entry key="M10" value="8.285623104826785" />
+      <entry key="M15" value="11.357040492319612" />
+      <entry key="M30" value="27.067070509494897" />
+      <entry key="H1" value="70.1352931672479" />
+      <entry key="H2" value="132.0488149643556" />
+      <entry key="H4" value="195.05186992074258" />
+      <entry key="D1" value="495.21878771862094" />
+      <entry key="W1" value="2232.472874212001" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -517,12 +514,13 @@
     </option>
     <option name="panelTemplate">
       <template>
-        <option name="ensembleEnabled" value="true" />
+        <option name="fusionEnabled" value="true" />
+        <option name="fusionTierId" value="balance" />
         <option name="modeId" value="Agent" />
         <option name="model">
           <model>
             <option name="modelType" value="builtin_id" />
-            <option name="modelValue" value="ensemble" />
+            <option name="modelValue" value="fusion" />
           </model>
         </option>
         <option name="targetType" value="BACKGROUND" />
@@ -546,12 +544,16 @@
     "CMake Application.monitor.executor": "Run",
     "CidrDebugProfileConversion": "true",
     "CidrDebugProfileConversion262": "true",
+    "Google Test.Covered Polygon Benchmark.executor": "Run",
     "Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners.executor": "Run",
+    "Google Test.Visualisation Tests Covered Area.executor": "Run",
     "Google Test.Visualisation Tests.executor": "Run",
     "Google Test.flight_controller.executor": "Run",
     "Google Test.flight_controller_test.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "Python.Visualise Corners.executor": "Run",
+    "Python.Visualise Covered Area.executor": "Run",
+    "Python.Visualise Covered Polygon Benchmark.executor": "Run",
     "Python.attitude_view.executor": "Run",
     "Python.gen_packets.executor": "Run",
     "Python.mag_calibrate.executor": "Run",
@@ -580,8 +582,8 @@
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
-    "rider.solution.caches.last.open.build": "CL-263.9005.81",
-    "rider.solution.caches.last.open.time": "1797893076060",
+    "rider.solution.caches.last.open.build": "CL-263.9005.122",
+    "rider.solution.caches.last.open.time": "1798037245988",
     "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable",
     "vue.rearranger.settings.migration": "true"
   }
@@ -602,13 +604,14 @@
       <recent name="$PROJECT_DIR$/components" />
     </key>
   </component>
-  <component name="RunManager" selected="Google Test.flight_controller_test">
-    <configuration default="true" type="CLionExternalRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
+  <component name="RunManager" selected="CMake Application.Upload &amp; Monitor">
+    <configuration name="MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test.CMake" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="flight_controller_test" CONFIG_NAME="Debug-Native-Tests" RUN_TARGET_PROJECT_NAME="flight_controller" RUN_TARGET_NAME="flight_controller_test" TEST_CLASS="MergeLineSegmentsTest" TEST_METHOD="unsupportedCornerOptionFallsBackToSharpCorners" TEST_MODE="SUITE_TEST">
       <method v="2">
-        <option name="CLION.EXTERNAL.BUILD" enabled="true" />
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+        <option name="BeforeTestRunTask" enabled="true" />
       </method>
     </configuration>
-    <configuration name="MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test.CMake" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="flight_controller_test" CONFIG_NAME="Debug-Native-Tests" RUN_TARGET_PROJECT_NAME="flight_controller" RUN_TARGET_NAME="flight_controller_test" TEST_CLASS="MergeLineSegmentsTest" TEST_METHOD="unsupportedCornerOptionFallsBackToSharpCorners" TEST_MODE="SUITE_TEST">
+    <configuration name="Visualisation Tests Covered Area" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test.CMake" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="flight_controller_test" CONFIG_NAME="Debug-Native-Tests" RUN_TARGET_PROJECT_NAME="flight_controller" RUN_TARGET_NAME="flight_controller_test" TEST_PATTERN="*CoveredPolygon*" TEST_MODE="PATTERN">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
@@ -645,6 +648,11 @@
       </method>
     </configuration>
     <configuration name="__idf_camera_com_master" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="__idf_camera_com_master" CONFIG_NAME="Debug-ESP-IDF">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="__idf_clipper2" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="__idf_clipper2" CONFIG_NAME="Debug-ESP-IDF">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
@@ -1329,6 +1337,11 @@
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
     </configuration>
+    <configuration default="true" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="app-flash" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="app-flash" CONFIG_NAME="Debug-ESP-IDF">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
@@ -1485,6 +1498,11 @@
       </method>
     </configuration>
     <configuration name="idf_component_camera_com_master" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="idf_component_camera_com_master" CONFIG_NAME="Debug-Native-Tests">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="idf_component_clipper2" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="idf_component_clipper2" CONFIG_NAME="Debug-Native-Tests">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
@@ -1707,6 +1725,7 @@
     </configuration>
     <list>
       <item itemvalue="CMake Application.bootloader" />
+      <item itemvalue="CMake Application.Flash" />
       <item itemvalue="CMake Application.config-report" />
       <item itemvalue="CMake Application.confserver" />
       <item itemvalue="CMake Application.encrypted-app-flash" />
@@ -1779,6 +1798,7 @@
       <item itemvalue="CMake Application.save-defconfig" />
       <item itemvalue="CMake Application.__idf_aircraft_math_physics" />
       <item itemvalue="CMake Application.__idf_camera_com_master" />
+      <item itemvalue="CMake Application.__idf_clipper2" />
       <item itemvalue="CMake Application.__idf_esp_common" />
       <item itemvalue="CMake Application.__idf_esp_driver_cam" />
       <item itemvalue="CMake Application.__idf_esp_driver_sdmmc" />
@@ -1792,6 +1812,7 @@
       <item itemvalue="CMake Application.__idf_wear_levelling" />
       <item itemvalue="CMake Application.idf_component_aircraft_math_physics" />
       <item itemvalue="CMake Application.idf_component_camera_com_master" />
+      <item itemvalue="CMake Application.idf_component_clipper2" />
       <item itemvalue="CMake Application.__idf_app_update" />
       <item itemvalue="CMake Application.bootloader-flash" />
       <item itemvalue="CMake Application.encrypted-bootloader-flash" />
@@ -1926,11 +1947,17 @@
       <item itemvalue="CMake Application.app-flash" />
       <item itemvalue="CMake Application.app_check_size" />
       <item itemvalue="CTest Application.All CTest" />
+      <item itemvalue="Google Test.Covered Polygon Benchmark" />
       <item itemvalue="Google Test.flight_controller_test" />
       <item itemvalue="Google Test.Visualisation Tests" />
+      <item itemvalue="Google Test.Visualisation Tests Covered Area" />
       <item itemvalue="Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners" />
+      <item itemvalue="Python.ESP Covered Polygon Benchmark" />
+      <item itemvalue="Python.Visualise Covered Polygon Benchmark" />
+      <item itemvalue="Python.Visualise ESP Covered Polygon Benchmark" />
       <item itemvalue="Python.gen_packets" />
       <item itemvalue="Python.Visualise Corners" />
+      <item itemvalue="Python.Visualise Covered Area" />
       <item itemvalue="Python.attitude_view" />
       <item itemvalue="Python.mag_calibrate" />
     </list>
@@ -1940,84 +1967,110 @@
       </list>
     </recent_temporary>
   </component>
-  <component name="SelectedDebugProfileService">{
-  &quot;profileIdByStamp&quot;: [
+  <component name="SelectedDebugProfileService"><![CDATA[{
+  "profileIdByStamp": [
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.gen_packets&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Python.gen_packets"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Upload &amp; Monitor&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-ESP-IDF&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Python.Visualise Covered Polygon Benchmark"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.flight_controller_test&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "CMake Application.Upload & Monitor",
+        "cmake": null
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.mag_calibrate&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "CMake Application.Upload & Monitor",
+        "cmake": "CMakeBuildProfile:Debug-ESP-IDF"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Monitor&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-ESP-IDF&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Google Test.flight_controller_test",
+        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.Visualisation Tests&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Python.mag_calibrate"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.Visualise Corners&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "CMake Application.Monitor",
+        "cmake": "CMakeBuildProfile:Debug-ESP-IDF"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Google Test.Visualisation Tests",
+        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Upload &amp; Monitor&quot;,
-        &quot;cmake&quot;: null
+      "first": {
+        "##RUN_CONFIGURATION##": "Python.Visualise Corners"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Monitor&quot;,
-        &quot;cmake&quot;: null
+      "first": {
+        "##RUN_CONFIGURATION##": "Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners",
+        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     },
     {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.attitude_view&quot;
+      "first": {
+        "##RUN_CONFIGURATION##": "Google Test.flight_controller_test",
+        "cmake": null
       },
-      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+    },
+    {
+      "first": {
+        "##RUN_CONFIGURATION##": "Python.Visualise Covered Area"
+      },
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+    },
+    {
+      "first": {
+        "##RUN_CONFIGURATION##": "CMake Application.Monitor",
+        "cmake": null
+      },
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+    },
+    {
+      "first": {
+        "##RUN_CONFIGURATION##": "Google Test.Visualisation Tests Covered Area",
+        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
+      },
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+    },
+    {
+      "first": {
+        "##RUN_CONFIGURATION##": "Python.attitude_view"
+      },
+      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
     }
   ],
-  &quot;modificationCount&quot;: 75
-}</component>
+  "modificationCount": 83
+}]]></component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
       <changelist id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="" />
@@ -2198,8 +2251,6 @@
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/spiffs/spiffs" />
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/unity/unity" />
     </ignored-roots>
-    <MESSAGE value="add lora32 v4 footprint (forward and backwards compatible with v3.2)" />
-    <MESSAGE value="add dependency scanning" />
     <MESSAGE value="fix ci/cd" />
     <MESSAGE value="fix resistor values for voltage dividers" />
     <MESSAGE value="add support for more camera types and fix image size" />
@@ -2223,7 +2274,9 @@
     <MESSAGE value="add supported route algorithm endpoint" />
     <MESSAGE value="add intersection helper to get all intersections" />
     <MESSAGE value="add naive implementation for boustrophedon cell decomposition" />
-    <option name="LAST_COMMIT_MESSAGE" value="add naive implementation for boustrophedon cell decomposition" />
+    <MESSAGE value="fix unit tests with new overshoot and return to start" />
+    <MESSAGE value="add covered polygon helper with libraries and benchmarks and run configurations" />
+    <option name="LAST_COMMIT_MESSAGE" value="add covered polygon helper with libraries and benchmarks and run configurations" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />
