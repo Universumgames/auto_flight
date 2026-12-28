@@ -14,9 +14,9 @@
 
 #define I2C_RESET_TIMEOUT_MILLIS (5000L)
 
-#define DEBUG_I2C // serial logging if I2C messages arrive
-#define DEBUG_PLANE // no need for SBUS channel 5, manual override is always disabled
-#define VIRTUAL_DEBUG // output only the servo control signals to serial [-100,100]
+//#define DEBUG_I2C // serial logging if I2C messages arrive
+//#define DEBUG_PLANE // no need for SBUS channel 5, manual override is always disabled
+//#define VIRTUAL_DEBUG // output only the servo control signals to serial [-100,100]
 //#define DEBUG_SERVO // sweeping from -100 to 100 over all servos
 
 SBUS sbus(Serial);
