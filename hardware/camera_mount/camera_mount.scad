@@ -56,7 +56,7 @@ cam_w       = 8.5;   // square body (lens holder) width
 body_h      = 4.5;   // square body height
 pcb_t       = 1.0;   // sensor PCB / FPC + stiffener under the body
 fpc_w       = 7.0;   // FPC tail width near the module (preview only)
-barrel_fit  = 0.1;   // neck hole = barrel_d + barrel_fit, the clamp closes it
+barrel_fit  = 0.1;   // neck hole = barrel_d + barrel_fit, before 'squeeze'
 cam_fit     = 0.4;   // body to arm clearance (total)
 
 /* [Heatsink] */
@@ -71,9 +71,11 @@ tilt_max = 65;
 /* [M3 hardware] */
 screw_l  = 7.0;      // length of the M3 screws you have (all three)
 m3_clear = 3.3;      // clearance hole
-insert_d = 4.0;      // hole for the heat-set insert
-insert_l = 4.0;      // insert length
+insert_d = 4.0;      // hole for the heat-set insert (M3 x 5.7, OD 4.6)
+insert_l = 5.7;      // insert length
+hole_xtra = 0.3;     // insert holes this much deeper, room for melt
 tip_room = 0.5;      // screw tip stops this far short of the insert's end
+cheek_min = 3.0;     // the pivot screws engage less rather than thin the cheeks
 head_d   = 5.8;      // screw head (with some margin)
 head_h   = 3.0;
 
@@ -89,6 +91,8 @@ skin_radius = 60; // 0 = flat; otherwise the fuselage radius across the
 collar_t     = 2.2;   // collar plate, thinner than barrel_h so the lens is proud
 collar_wall  = 0.9;   // arm overhang past the body in x
 front_x      = 7.0;   // front face of the cradle (front wall = hinge)
+squeeze      = 1.2;   // halves sit this much closer together: the neck hole
+                      // is this much narrower across the split (more = tighter)
 split_g      = 1.0;   // gap between the halves at the rear, the clamp travel
 tongue_l     = 2.0;   // front key, cradle_a into cradle_b
 key_clr      = 0.15;
@@ -122,7 +126,7 @@ collar_top = body_top + collar_t;
 lens_top   = body_top + barrel_h + lens_head_h;
 
 gap_in    = max(cam_w + cam_fit, hs_w + hs_clr);  // between the arms
-arm_t     = insert_l + arm_floor;
+arm_t     = insert_l + hole_xtra + arm_floor;
 cr_w      = gap_in + 2 * arm_t;                   // cradle width along y
 collar_hx = cam_w / 2 + collar_wall;              // arm half length in x
 hole_d    = barrel_d + barrel_fit;
@@ -130,8 +134,9 @@ front_x0  = cam_w / 2 + cam_fit / 2 + 0.1;        // front wall inner face
 rear_x0   = -front_x0;                            // rear bridge inner face
 boss_r    = insert_d / 2 + boss_wall;
 
-// screws: the tip ends tip_room short of the insert's far end
-engage  = insert_l - tip_room;
+// screws: the tip ends tip_room short of the insert's far end, or less
+// deep when the screw would otherwise need too thin a cheek
+engage  = min(insert_l - tip_room, screw_l - side_gap - cheek_min);
 cheek_t = screw_l - side_gap - engage;            // pivot screw sets the cheek
 
 // pinch screw across the rear bridge, its counterbore clears the scale
@@ -172,6 +177,12 @@ assert(pinch_x + head_d / 2 < -collar_hx, "pinch counterbore would cut the angle
 assert(pinch_z - head_d / 2 - rear_z0 >= 0.5, "pinch counterbore breaks into the FPC passage");
 assert(rear_z0 - (pcb_bot + 0.2) >= fpc_clr - eps, "rear bridge sits on the FPC");
 assert(cheek_r + 2.0 < collar_hx / sin(60), "angle scale does not fit on the arms");
+
+// clamp travel at the camera (x = 0): the halves turn about the front edge
+close_0 = split_g * front_x / (front_x - pinch_x);
+echo(str("CLAMP neck hole ", hole_d - squeeze, " mm across the split, closes ",
+         close_0, " mm more: grips necks down to ",
+         hole_d - squeeze - close_0, " mm"));
 
 echo(str("CAMERA MOUNT base ", base_l, " x ", base_w, " mm, pivot ",
          pivot_z, " mm above the skin, lens top ", pivot_z + lens_top,
@@ -257,39 +268,41 @@ module arm_profile() {
     translate([lug_x1, lug_z0]) square([-lug_x1, lug_h]);
 }
 
-// the whole cradle before it is split
+// the whole cradle before it is split; it is 'squeeze' wider than the
+// final cradle, cradle_half() cuts that slice out of the middle
+cr_ww = cr_w + squeeze;
 module cradle_whole() {
     difference() {
         union() {
             // arms
             for (s = [-1, 1])
-                translate([0, s * (gap_in / 2 + arm_t / 2), 0])
+                translate([0, s * ((gap_in + squeeze) / 2 + arm_t / 2), 0])
                     rotate([90, 0, 0])
                         linear_extrude(arm_t, center = true) arm_profile();
             // collar plate
-            translate([lug_x1, -cr_w / 2, body_top])
-                cube([front_x - lug_x1, cr_w, collar_t]);
+            translate([lug_x1, -cr_ww / 2, body_top])
+                cube([front_x - lug_x1, cr_ww, collar_t]);
             // front wall (hinge) in front of the body
-            translate([front_x0, -cr_w / 2, body_bot])
-                cube([front_x - front_x0, cr_w, collar_top - body_bot]);
+            translate([front_x0, -cr_ww / 2, body_bot])
+                cube([front_x - front_x0, cr_ww, collar_top - body_bot]);
             // rear bridge over the FPC, carries the pinch screw
-            translate([lug_x1, -cr_w / 2, rear_z0])
-                cube([rear_x0 - lug_x1, cr_w, collar_top - rear_z0]);
+            translate([lug_x1, -cr_ww / 2, rear_z0])
+                cube([rear_x0 - lug_x1, cr_ww, collar_top - rear_z0]);
         }
         // neck hole
         translate([0, 0, body_top - 1]) cylinder(d = hole_d, h = collar_t + 2);
         // pivot inserts from the outside of each arm
         for (s = [-1, 1])
-            translate([0, s * (cr_w / 2 + eps), 0])
+            translate([0, s * (cr_ww / 2 + eps), 0])
                 rotate([s * 90, 0, 0])
-                    cylinder(d = insert_d, h = insert_l + eps);
+                    cylinder(d = insert_d, h = insert_l + hole_xtra + eps);
         // angle scale on both arms: tick for angle a sits at -a, so it
         // points straight up when the cradle is tilted by a
         for (a = [0 : 10 : 60], s = [-1, 1]) {
             long = (a % 30 == 0);
             rotate([0, -a, 0])
                 translate([-tick_w / 2,
-                           s > 0 ? cr_w / 2 - tick_depth : -cr_w / 2 - eps,
+                           s > 0 ? cr_ww / 2 - tick_depth : -cr_ww / 2 - eps,
                            cheek_r + 0.4])
                     cube([tick_w, tick_depth + eps, long ? 1.6 : 0.8]);
         }
@@ -308,17 +321,17 @@ module cradle_half(s) {
     big = 50;
     difference() {
         union() {
-            // everything beyond the rear split gap
-            intersection() {
-                cradle_whole();
-                translate([-big, s > 0 ? split_g / 2 : -big, -big])
-                    cube([2 * big, big - split_g / 2, 2 * big]);
-            }
-            // the front reaches the split plane, the halves touch there
-            intersection() {
-                cradle_whole();
-                translate([front_x0, s > 0 ? 0 : -split_g / 2 - eps, -big])
-                    cube([big, split_g / 2 + eps, 2 * big]);
+            // this side of the whole cradle without the middle 'squeeze'
+            // slice, moved in by squeeze / 2 so the front faces meet at y = 0
+            translate([0, -s * squeeze / 2, 0]) difference() {
+                intersection() {
+                    cradle_whole();
+                    translate([-big, s > 0 ? squeeze / 2 : -big, -big])
+                        cube([2 * big, big - squeeze / 2, 2 * big]);
+                }
+                // rear split gap (the front stays closed: the hinge)
+                translate([-big, -squeeze / 2 - split_g / 2, -big])
+                    cube([big + front_x0, squeeze + split_g, 2 * big]);
             }
             if (s < 0) tongue();
         }
@@ -332,7 +345,7 @@ module cradle_half(s) {
                     cylinder(d = head_d, h = pinch_seat + cr_w / 2 + 1);
             } else {
                 translate([0, 0, split_g / 2 - eps])
-                    cylinder(d = insert_d, h = insert_l + eps);
+                    cylinder(d = insert_d, h = insert_l + hole_xtra + eps);
             }
     }
 }
