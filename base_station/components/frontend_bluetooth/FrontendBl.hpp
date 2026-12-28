@@ -23,36 +23,39 @@ public:
 
 private:
     BluetoothManager bluetoothManager;
-    /* Read-triggered refresh requests (requestOutOfCycleUpdate), one topic per entry.
-     * sendUpdateTaskEntry drains this instead of waiting out the full periodic 1s tick.
-     * Created once in init(); sized to one slot per topic, so a burst of reads across
-     * every characteristic still queues without dropping. */
+    /* Refresh requests written to the REFRESH characteristic (requestOutOfCycleUpdate),
+     * one raw packet type (or BLETopics::REFRESH_ALL_TYPES) per entry, drained by
+     * sendUpdateQueueTask. */
     QueueHandle_t refreshRequestQueue = nullptr;
+    static constexpr size_t REFRESH_QUEUE_LENGTH = 32;
 
     SemaphoreHandle_t bluetoothMutex = nullptr;
-
-    std::unordered_map<BLETopics::NotifyByte, int> topicUpdateIntervals = {};
 public:
     void init();
 
 private:
 
-    void registerReadTriggerCallback();
+    void registerWriteCallbacks();
+
+    /// Relays a packet written by the app to the STREAM characteristic: caches it and
+    /// forwards it over LoRa. Type-agnostic - only the BasePacket header is read.
+    void onStreamWrite(const uint8_t* data, size_t len);
 
     void planeDataUpdateCallback(uint32_t sourceId, PacketType type, RawSerializedPacket data, size_t len);
 
-    /// Builds and sends the current packet for a single topic. Used both by the
-    /// periodic broadcast below and by requestOutOfCycleUpdate's read-triggered refresh,
-    /// so there's exactly one place that builds and dispatches each packet type.
-    void sendAllSourcesData(BLETopics::NotifyByte topic);
+    /// Re-sends the cached packet of the given type for every source that has one, or
+    /// every cached packet for BLETopics::REFRESH_ALL_TYPES. Types are opaque here, so
+    /// packet types this firmware doesn't know are refreshed just the same.
+    void sendCachedData(uint8_t requestedType);
 
-    void sendRawData(PacketType type, RawSerializedPacket data, size_t len);
+    /// Notifies one serialized packet (of any type) over the STREAM characteristic.
+    void sendRawData(RawSerializedPacket data, size_t len);
 
     /**
-     * Enqueues a request to send an update for the given topic. This is used to handle read-triggered refreshes from the frontend.
-     * @param topic
+     * Enqueues a request to re-send cached packets, see sendCachedData. Called from the
+     * NimBLE host task when the app writes to the REFRESH characteristic.
      */
-    void requestOutOfCycleUpdate(BLETopics::NotifyByte topic);
+    void requestOutOfCycleUpdate(uint8_t requestedType);
 
     /**
      * Task entry point for sending data to the frontend over Bluetooth. This task runs indefinitely and handles sending updates to the frontend.
@@ -69,8 +72,6 @@ private:
     [[noreturn]] static void triggerPeriodicUpdateTaskEntry(void* param);
 
     [[noreturn]] void triggerPeriodicUpdateTask();
-
-    static int getUpdateIntervalForTopic(BLETopics::NotifyByte topic);
 };
 
 extern FrontendHandlerBlClass& FrontendHandlerBl;

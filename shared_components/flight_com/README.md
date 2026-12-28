@@ -45,7 +45,9 @@ Generated C++ fields are public by default. `"cppPrivate": true` in a definition
 | `FrontendPackets.generated.kt` — public packet types + `FrontendPackets` CBOR codec (the API Swift and Android use) | `app/sharedLogic` | Gradle task `:sharedLogic:generatePackets` |
 | `FrontendPacketsWire.generated.kt` — `internal` `@Serializable` wire twins | `app/sharedLogic` | same |
 
-Editing the schema re-runs CMake / the Gradle task automatically. To add a packet: add a definition with `"metadata": { "extends": "BasePacket" }` and an entry in `metadata.packetTypes` naming it, then handle it in `PacketCodec.cpp`. The BLE topic table ([`ble_protocol.json`](ble_protocol.json)) picks the new type up by itself.
+Editing the schema re-runs CMake / the Gradle task automatically. To add a packet: add a definition with `"metadata": { "extends": "BasePacket" }` and an entry in `metadata.packetTypes` naming it, then handle it in `PacketCodec.cpp`.
+
+A packet type that only the flight controller and the app use needs **no base station rebuild**: the base station only reads the `BasePacket` header (`timestamp`, `type`, `id`), caches each packet per source and type, and relays it as opaque bytes between LoRa and one BLE stream characteristic ([`ble_protocol.json`](ble_protocol.json), independent of the packet types). Rebuild the base station only when `BasePacket` itself changes, or a packet the base station builds or reads (`SensorUpdate`, `PositionUpdate`, `ComponentStatus`, `PlannedAreaPacket`, `ROUTE_HISTORY_REQUEST`).
 
 ```sh
 python3 gen_packets.py --out-cpp <dir> --out-kotlin <dir>   # by hand, e.g. to inspect the output
@@ -105,4 +107,4 @@ LoRa_Communication.registerReceivePacketCallback([](const LoRaPacket& packet) {
 | [types.hpp](types.hpp) | Shared types (includes the generated `FlightTypes.generated.hpp`) plus `COORDINATE_INIT_INVALID()`. |
 | [packets.jtd.json](packets.jtd.json) | Packet schema, source of truth for C++ and Kotlin. |
 | [gen_packets.py](gen_packets.py) | Code generator for the schema. |
-| [ble_protocol.json](ble_protocol.json) / [gen_ble_protocol.py](gen_ble_protocol.py) | BLE wire contract (topics mirror `metadata.packetTypes`). |
+| [ble_protocol.json](ble_protocol.json) / [gen_ble_protocol.py](gen_ble_protocol.py) | BLE wire contract: one STREAM characteristic for every packet type plus a REFRESH trigger. |

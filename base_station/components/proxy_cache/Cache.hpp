@@ -85,6 +85,9 @@ public:
 
     std::vector<uint32_t> getSources();
 
+    /// All packet types cached for a source (including types this firmware doesn't know).
+    std::vector<PacketType> getTypes(uint32_t sourceId);
+
     std::unordered_map<uint32_t, time_t> getSourceLastUpdateTimes();
 
     void updateSourceLastUpdateTime(uint32_t sourceId, time_t lastUpdateTime);

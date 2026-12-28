@@ -5,6 +5,7 @@
 
 import Foundation
 import os
+@preconcurrency import SharedLogic
 
 /// Central place for the app's unified-logging (`os.Logger`) loggers.
 ///
@@ -38,6 +39,11 @@ enum Log {
 }
 
 extension CharacteristicUUID {
-    /// Short, human readable name used as a `[tag]` prefix in log lines, e.g. `[sensorUpdate]`.
+    /// Short, human readable name used as a `[tag]` prefix in log lines, e.g. `[stream]`.
+    var logName: String { String(describing: self) }
+}
+
+extension wire.PacketType {
+    /// Short, human readable name used as a `[tag]` prefix in log lines, e.g. `[SENSOR_UPDATE]`.
     var logName: String { String(describing: self) }
 }

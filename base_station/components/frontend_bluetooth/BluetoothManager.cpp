@@ -352,16 +352,28 @@ int BluetoothManager::onSVCGattHandler(uint16_t conn_handle, uint16_t attr_handl
                                        void* arg) {
     switch (ctxt->op) {
     case BLE_GATT_ACCESS_OP_READ_CHR:
-        /* Reads carry no data of their own - they're just a "send me a fresh
-         * notification now" trigger. ctxt->om is left empty, so this is a
-         * zero-length ack; the real value follows shortly via a notification
-         * on this same characteristic, same as the periodic 1s broadcast. */
-        ESP_LOGD(TAG_BLUETOOTH_MANAGER, "read request; requesting out-of-cycle notify");
-        callReadTriggerCallbacks(characteristicsByHandle.at(attr_handle)->topicID);
+        /* Reads carry no data: packets are only delivered as notifications, and a
+         * client asks for cached ones by writing to the REFRESH characteristic. */
+        ESP_LOGD(TAG_BLUETOOTH_MANAGER, "read request on attr_handle=%x, answering empty", attr_handle);
         return 0;
 
     case BLE_GATT_ACCESS_OP_WRITE_CHR: {
         uint16_t om_len = OS_MBUF_PKTLEN(ctxt->om);
+        const auto characteristic = characteristicsByHandle.find(attr_handle);
+        if (characteristic == characteristicsByHandle.end()) {
+            ESP_LOGE(TAG_BLUETOOTH_MANAGER, "write to unknown attr_handle=%x", attr_handle);
+            break;
+        }
+        if (!characteristic->second->fragmentedWrites) {
+            uint8_t buf[16];
+            uint16_t out_len = 0;
+            if (om_len > sizeof(buf) || ble_hs_mbuf_to_flat(ctxt->om, buf, sizeof(buf), &out_len) != 0) {
+                ESP_LOGE(TAG_BLUETOOTH_MANAGER, "unfragmented write too large or unreadable (%u bytes)", om_len);
+                return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+            }
+            callDataReceivedCallbacks(buf, out_len, attr_handle);
+            break;
+        }
         if (om_len < FRAGMENT_HEADER_SIZE) {
             ESP_LOGE(TAG_BLUETOOTH_MANAGER, "write fragment too small (%u bytes, need at least %u for header)",
                      om_len, FRAGMENT_HEADER_SIZE);
@@ -683,14 +695,15 @@ void BluetoothManager::clearReassemblyBuffers(const uint16_t conn_handle) {
 }
 
 void BluetoothManager::populateGattCharacteristics(const std::vector<Characteristic>& characteristics) {
-    //new_ble_svc_gatt_chrs = (ble_gatt_chr_def*)calloc(BLETopics::ALL_NOTIFICATIONS_SIZE + 1, sizeof(ble_gatt_chr_def));
+    // the last entry stays zeroed, terminating the list for NimBLE
+    assert(characteristics.size() < std::size(new_ble_svc_gatt_chrs));
     for (int i = 0; i < characteristics.size(); i++) {
         auto* characteristic = new Characteristic(characteristics[i]);
         new_ble_svc_gatt_chrs[i] = {
             /* Support SPP service */
-            .uuid = &BLETopics::getUUIDForTopic(BLETopics::ALL_NOTIFICATIONS[i])->u,
+            .uuid = &characteristic->uuid->u,
             .access_cb = ble_svc_gatt_handler,
-            .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_NOTIFY,
+            .flags = characteristic->flags,
             .val_handle = &characteristic->val_handle,
         };
         characteristicsByTopic[characteristic->topicID] = characteristic;

@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """Generates the BLE wire-contract sources from ble_protocol.json.
 
-The topic table itself is not listed in the JSON: it mirrors the packet types
-(enum PacketType) declared in packets.jtd.json next to this script (see the schema's
-"topics" entry), so adding a packet type automatically adds a BLE topic.
+The BLE contract is deliberately independent of the packet types: the base station
+exposes one bidirectional STREAM characteristic that carries every flight_com packet
+(routed by the packet's own `type` field) plus a REFRESH characteristic to ask for
+cached packets again. Adding a packet type to packets.jtd.json therefore changes
+nothing here, and a base station built before that packet type existed relays it
+unchanged between the flight controller and the app.
 
-This is the single source of truth for the BLE topic table (byte value ->
-characteristic UUID), the service UUID, the application-level fragmentation
-header layout, and the scan-response manufacturer-data layout shared between
-the base station (C++/NimBLE) and its clients (iOS/CoreBluetooth today,
-Android/KMP once it grows a BLE transport). Nothing here should be hand-edited
-in the generated output files - edit ble_protocol.json and regenerate.
+This is the single source of truth for the characteristic table, the service UUID,
+the application-level fragmentation header layout, and the scan-response
+manufacturer-data layout shared between the base station (C++/NimBLE) and its
+clients (iOS/CoreBluetooth today, Android/KMP once it grows a BLE transport).
+Nothing here should be hand-edited in the generated output files - edit
+ble_protocol.json and regenerate.
 
 Usage:
     # Regenerate the C++ header (normally done automatically by CMake at build time,
@@ -39,22 +42,15 @@ DEFAULT_SCHEMA = SCRIPT_DIR / "ble_protocol.json"
 GENERATED_NOTICE = (
     "GENERATED FILE - DO NOT EDIT BY HAND.\n"
     "Source of truth: shared_components/flight_com/ble_protocol.json\n"
-    "(topics mirror metadata.packetTypes in shared_components/flight_com/packets.jtd.json)\n"
     "Regenerate with shared_components/flight_com/gen_ble_protocol.py"
 )
 
 
-def load_schema(path: Path) -> dict:
-    with open(path, "r", encoding="utf-8") as f:
-        raw = json.load(f)
-    # "//"-prefixed keys are documentation-only comments (JSON has no comment syntax).
-    schema = {k: v for k, v in raw.items() if not k.startswith("//")}
-    schema["topicEnum"] = schema["topics"]["enum"]
-    schema["topicEnumInclude"] = schema["topics"]["cppInclude"]
-    schema["topicEnumSwiftModule"] = schema["topics"]["swiftModule"]
-    schema["topicEnumSwiftType"] = schema["topics"]["swiftType"]
-    schema["topics"] = resolve_topics(schema["topics"], path.parent)
-    return schema
+def _byte(value, what: str) -> int:
+    number = int(value, 0) if isinstance(value, str) else value
+    if not 0 <= number <= 0xFF:
+        raise SystemExit(f"error: {what} = {value!r} does not fit in one byte")
+    return number
 
 
 def snake_to_camel(name: str) -> str:
@@ -63,43 +59,35 @@ def snake_to_camel(name: str) -> str:
     return first + "".join(part.capitalize() for part in rest)
 
 
-def read_packet_types(schema_path: Path) -> list[tuple[str, int, list[str]]]:
-    """Returns (name, value, doc lines) for every entry of metadata.packetTypes in the packet
-    schema (packets.jtd.json, see gen_packets.py), in declaration order."""
-    with open(schema_path, "r", encoding="utf-8") as f:
-        packet_types = json.load(f)["metadata"]["packetTypes"]
-    return [
-        (name, int(entry["value"], 0) if isinstance(entry["value"], str) else entry["value"],
-         entry["description"].splitlines() if entry.get("description") else [])
-        for name, entry in packet_types.items() if not name.startswith("//")
-    ]
-
-
-def resolve_topics(spec: dict, schema_dir: Path) -> list[dict]:
-    """Expands the schema's `topics` reference into one topic per entry of the referenced enum."""
-    packet_schema = (schema_dir / spec["sourceSchema"]).resolve()
-    prefix = spec["uuidPrefix"].removeprefix("0x").removeprefix("0X").upper()
-    if not re.fullmatch(r"[0-9A-F]{2}", prefix):
-        raise SystemExit(f"error: uuidPrefix must be a single hex byte, got {spec['uuidPrefix']!r}")
-
-    topics = []
-    for name, value, doc in read_packet_types(packet_schema):
-        if not 0 <= value <= 0xFF:
-            raise SystemExit(f"error: {spec['enum']}::{name} = {value} does not fit in one byte")
-        topics.append({
-            "name": f"BLE_{name}",
-            "sourceName": name,
-            "value": f"0x{value:02X}",
-            "uuid": f"{prefix}{value:02X}",
+def load_schema(path: Path) -> dict:
+    with open(path, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+    # "//"-prefixed keys are documentation-only comments (JSON has no comment syntax).
+    schema = {k: v for k, v in raw.items() if not k.startswith("//")}
+    characteristics = []
+    for name, entry in schema["characteristics"].items():
+        if name.startswith("//"):
+            continue
+        uuid = entry["uuid"].upper()
+        if not re.fullmatch(r"[0-9A-F]{4}", uuid):
+            raise SystemExit(f"error: characteristic {name} uuid must be 4 hex digits, got {entry['uuid']!r}")
+        characteristics.append({
+            "name": name,
+            "value": _byte(entry["value"], f"characteristic {name} value"),
+            "uuid": uuid,
             "caseName": snake_to_camel(name),
-            "doc": doc,
+            "doc": entry["description"].splitlines() if entry.get("description") else [],
         })
-    return topics
+    if len({c["value"] for c in characteristics}) != len(characteristics):
+        raise SystemExit("error: characteristic values must be unique")
+    schema["characteristics"] = characteristics
+    schema["refreshAllTypes"] = _byte(schema["refreshAllTypes"], "refreshAllTypes")
+    return schema
 
 
-def _doc(topic: dict, indent: str) -> str:
-    """Renders a topic's doc comment lines as `///` comments (valid in C++, Swift and Kotlin)."""
-    return "".join(f"{indent}/// {line}\n" for line in topic["doc"])
+def _doc(entry: dict, indent: str) -> str:
+    """Renders doc comment lines as `///` comments (valid in C++, Swift and Kotlin)."""
+    return "".join(f"{indent}/// {line}\n" for line in entry["doc"])
 
 
 def _comment(text: str) -> str:
@@ -108,19 +96,14 @@ def _comment(text: str) -> str:
 
 
 def render_cpp(schema: dict) -> str:
-    topics = schema["topics"]
+    chars = schema["characteristics"]
     mfg = schema["manufacturerData"]
     company_id_hex = mfg["companyID"].removeprefix("0x").removeprefix("0X")
 
     notice = _comment(GENERATED_NOTICE)
-    enum_entries = "\n".join(f"{_doc(t, '        ')}        {t['name']} = {t['value']}," for t in topics)
-    notify_entries = "\n".join(f"        {t['name']}," for t in topics)
-    uuid_entries = "\n".join(f"        BLE_UUID16_INIT(0x{t['uuid']}), // {t['name']}" for t in topics)
-    packet_type = schema["topicEnum"]
-    to_notify_cases = "\n".join(
-        f"            case {packet_type}::{t['sourceName']}: return {t['name']};" for t in topics)
-    to_packet_cases = "\n".join(
-        f"            case {t['name']}: return {packet_type}::{t['sourceName']};" for t in topics)
+    enum_entries = "\n".join(f"{_doc(c, '        ')}        {c['name']} = 0x{c['value']:02X}," for c in chars)
+    all_entries = "\n".join(f"        {c['name']}," for c in chars)
+    uuid_entries = "\n".join(f"        BLE_UUID16_INIT(0x{c['uuid']}), // {c['name']}" for c in chars)
 
     # Templates below are emitted flush-left (ignoring this function's own indentation) so
     # they read as plain C++/Swift/Kotlin instead of a wall of per-line .append() calls.
@@ -133,63 +116,42 @@ def render_cpp(schema: dict) -> str:
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
-#include <optional>
 
 #include "host/ble_uuid.h"
-#include "{schema['topicEnumInclude']}"
 
 namespace BLETopics {{
-    enum NotifyByte : uint8_t {{
+    /// The base station's GATT characteristics. Independent of the packet types: every
+    /// packet travels over STREAM and is routed by its own `type` field.
+    enum Characteristic : uint8_t {{
 {enum_entries}
     }};
 
-    inline constexpr NotifyByte ALL_NOTIFICATIONS[] = {{
-{notify_entries}
+    inline constexpr Characteristic ALL_CHARACTERISTICS[] = {{
+{all_entries}
     }};
 
-    inline constexpr size_t ALL_NOTIFICATIONS_SIZE = std::size(ALL_NOTIFICATIONS);
+    inline constexpr size_t ALL_CHARACTERISTICS_SIZE = std::size(ALL_CHARACTERISTICS);
 
-    // UUIDs, in the same order as ALL_NOTIFICATIONS (looked up by position, not by enum value).
-    inline constexpr ble_uuid16_t TOPIC_UUIDS[ALL_NOTIFICATIONS_SIZE] = {{
+    // UUIDs, in the same order as ALL_CHARACTERISTICS (looked up by position, not by enum value).
+    inline constexpr ble_uuid16_t CHARACTERISTIC_UUIDS[ALL_CHARACTERISTICS_SIZE] = {{
 {uuid_entries}
     }};
 
+    /// REFRESH payload asking for every cached packet of every source.
+    inline constexpr uint8_t REFRESH_ALL_TYPES = 0x{schema['refreshAllTypes']:02X};
+
     /**
-     * Look up the 16-bit UUID registered for a topic.
-     * @return Pointer to the matching entry in TOPIC_UUIDS, or nullptr if the
-     *         topic has no registered UUID (e.g. an unknown value).
+     * Look up the 16-bit UUID registered for a characteristic.
+     * @return Pointer to the matching entry in CHARACTERISTIC_UUIDS, or nullptr for an
+     *         unknown value.
      */
-    inline const ble_uuid16_t* getUUIDForTopic(const NotifyByte topic) {{
-        for (size_t i = 0; i < ALL_NOTIFICATIONS_SIZE; ++i) {{
-            if (ALL_NOTIFICATIONS[i] == topic) {{
-                return &TOPIC_UUIDS[i];
+    inline const ble_uuid16_t* getUUIDForCharacteristic(const Characteristic characteristic) {{
+        for (size_t i = 0; i < ALL_CHARACTERISTICS_SIZE; ++i) {{
+            if (ALL_CHARACTERISTICS[i] == characteristic) {{
+                return &CHARACTERISTIC_UUIDS[i];
             }}
         }}
-        return nullptr; // Invalid/unregistered topic
-    }}
-
-    /**
-     * Map a {packet_type} to the topic carrying it.
-     * @return The matching topic, or std::nullopt for a value outside the enum
-     *         (e.g. a {packet_type} cast from an unvalidated wire byte).
-     */
-    inline constexpr std::optional<NotifyByte> toNotifyByte(const {packet_type} type) {{
-        switch (type) {{
-{to_notify_cases}
-        }}
-        return std::nullopt;
-    }}
-
-    /**
-     * Map a topic back to the {packet_type} it carries.
-     * @return The matching {packet_type}, or std::nullopt for a value outside the enum
-     *         (e.g. a NotifyByte cast from an unvalidated TopicType).
-     */
-    inline constexpr std::optional<{packet_type}> toPacketType(const NotifyByte topic) {{
-        switch (topic) {{
-{to_packet_cases}
-        }}
-        return std::nullopt;
+        return nullptr;
     }}
 }}
 
@@ -216,18 +178,12 @@ namespace BLEProtocol {{
 
 
 def render_swift(schema: dict) -> str:
-    topics = schema["topics"]
+    chars = schema["characteristics"]
     mfg = schema["manufacturerData"]
     company_id_hex = mfg["companyID"].removeprefix("0x").removeprefix("0X")
 
     notice = _comment(GENERATED_NOTICE)
-    case_entries = "\n".join(f"{_doc(t, '    ')}    case {t['name']} = {t['value']}" for t in topics)
-    characteristic_cases = "\n".join(f"            case .{t['name']}: return .{t['caseName']}" for t in topics)
-    uuid_cases = "\n".join(f'{_doc(t, "    ")}    case {t["caseName"]} = "{t["uuid"]}"' for t in topics)
-    packet_type = schema["topicEnumSwiftType"]
-    to_notify_cases = "\n".join(f"            case .{t['sourceName']}: return .{t['name']}" for t in topics)
-    to_packet_cases = "\n".join(f"            case .{t['name']}: return .{t['sourceName']}" for t in topics)
-    uuid_to_notify_cases = "\n".join(f"            case .{t['caseName']}: return .{t['name']}" for t in topics)
+    uuid_cases = "\n".join(f'{_doc(c, "    ")}    case {c["caseName"]} = "{c["uuid"]}"' for c in chars)
 
     return f"""//
 {notice}
@@ -236,27 +192,18 @@ def render_swift(schema: dict) -> str:
 //
 
 import CoreBluetooth
-import {schema['topicEnumSwiftModule']}
 
 let ServiceUUID = CBUUID(string: "{schema['serviceUUID']}")
 
 enum BLEProtocolConstants {{
     static let fragmentHeaderSize = {schema['fragmentHeaderSize']}
     static let mfgCompanyID: UInt16 = 0x{company_id_hex}
+    /// REFRESH payload asking for every cached packet of every source.
+    static let refreshAllTypes: UInt8 = 0x{schema['refreshAllTypes']:02X}
 }}
 
-enum NotifyByte: UInt8, CaseIterable, Identifiable {{
-{case_entries}
-
-    var id: UInt8 {{ rawValue }}
-
-    var characteristic: CharacteristicUUID {{
-        switch self {{
-{characteristic_cases}
-        }}
-    }}
-}}
-
+/// The base station's GATT characteristics. Independent of the packet types: every
+/// packet travels over `.stream` and is routed by its own `type` field.
 enum CharacteristicUUID: String, CaseIterable, Identifiable {{
 {uuid_cases}
 }}
@@ -269,57 +216,18 @@ extension CharacteristicUUID {{
     var id: CBUUID {{
         uuid
     }}
-
-    /// The `{packet_type}` carried by this characteristic.
-    var packetType: {packet_type} {{
-        notifyByte.packetType
-    }}
-
-    /// The topic byte this characteristic belongs to.
-    var notifyByte: NotifyByte {{
-        switch self {{
-{uuid_to_notify_cases}
-        }}
-    }}
-}}
-
-extension NotifyByte {{
-    /// The `{packet_type}` carried by this topic.
-    var packetType: {packet_type} {{
-        switch self {{
-{to_packet_cases}
-        }}
-    }}
-}}
-
-/// Exhaustive on purpose: if the KMP {packet_type} (FrontendPackets.kt) drifts from the
-/// C++ enum, these stop compiling.
-extension {packet_type} {{
-    /// The topic carrying this packet type.
-    var notifyByte: NotifyByte {{
-        switch self {{
-{to_notify_cases}
-        }}
-    }}
-
-    /// The characteristic carrying this packet type.
-    var characteristic: CharacteristicUUID {{
-        notifyByte.characteristic
-    }}
 }}
 """
 
 
 def render_kotlin(schema: dict) -> str:
-    topics = schema["topics"]
+    chars = schema["characteristics"]
     mfg = schema["manufacturerData"]
     company_id_hex = mfg["companyID"].removeprefix("0x").removeprefix("0X")
 
     notice = _comment(GENERATED_NOTICE)
-    topic_entries = "\n".join(f'{_doc(t, "    ")}    {t["name"]}({t["value"]}u, "{t["uuid"]}"),' for t in topics)
-    packet_type = schema["topicEnum"]
-    to_packet_cases = "\n".join(f"            {t['name']} -> {packet_type}.{t['sourceName']}" for t in topics)
-    to_topic_cases = "\n".join(f"        {packet_type}.{t['sourceName']} -> BleTopic.{t['name']}" for t in topics)
+    char_entries = "\n".join(
+        f'{_doc(c, "    ")}    {c["name"]}(0x{c["value"]:02X}u, "{c["uuid"]}"),' for c in chars)
 
     return f"""{notice}
 //
@@ -337,27 +245,14 @@ object BleProtocol {{
     const val MFG_COMPANY_ID: Int = 0x{company_id_hex}
     const val MFG_BUILD_EPOCH_FIELD_SIZE: Int = {mfg['buildEpochFieldSize']}
     const val MFG_DATA_LEN: Int = 2 + MFG_BUILD_EPOCH_FIELD_SIZE
+    /** REFRESH payload asking for every cached packet of every source. */
+    const val REFRESH_ALL_TYPES: Int = 0x{schema['refreshAllTypes']:02X}
 }}
 
-enum class BleTopic(val value: UByte, val characteristicUUID: String) {{
-{topic_entries}
-    ;
-
-    /** The [{packet_type}] carried by this topic. */
-    val packetType: {packet_type}
-        get() = when (this) {{
-{to_packet_cases}
-        }}
+/** The base station's GATT characteristics; every packet travels over [STREAM]. */
+enum class BleCharacteristic(val value: UByte, val characteristicUUID: String) {{
+{char_entries}
 }}
-
-/**
- * The [BleTopic] carrying this packet type. Exhaustive on purpose: if the hand-written
- * [{packet_type}] in FrontendPackets.kt drifts from the C++ enum, this stops compiling.
- */
-val {packet_type}.bleTopic: BleTopic
-    get() = when (this) {{
-{to_topic_cases}
-    }}
 """
 
 
@@ -365,13 +260,15 @@ def write_or_check(content: str, out_path: Path, check: bool) -> bool:
     """Returns True if content is/was up to date (i.e. no error)."""
     if check:
         if not out_path.exists() or out_path.read_text(encoding="utf-8") != content:
-            print(f"STALE: {out_path} does not match ble_protocol.json / the mirrored enum - regenerate it", file=sys.stderr)
+            print(f"STALE: {out_path} does not match ble_protocol.json - regenerate it", file=sys.stderr)
             return False
         print(f"OK: {out_path} is up to date")
         return True
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(content, encoding="utf-8")
-    print(f"Wrote {out_path}")
+    # Keep the mtime stable when unchanged, so including sources don't rebuild.
+    if not out_path.exists() or out_path.read_text(encoding="utf-8") != content:
+        out_path.write_text(content, encoding="utf-8")
+        print(f"Wrote {out_path}")
     return True
 
 
@@ -385,6 +282,9 @@ def main() -> int:
                          help="Verify existing outputs match the schema instead of writing them.")
     args = parser.parse_args()
 
+    if not (args.out_cpp or args.out_swift or args.out_kotlin):
+        parser.error("at least one of --out-cpp, --out-swift, --out-kotlin is required")
+
     schema = load_schema(args.schema)
     ok = True
 
@@ -394,9 +294,6 @@ def main() -> int:
         ok &= write_or_check(render_swift(schema), args.out_swift, args.check)
     if args.out_kotlin:
         ok &= write_or_check(render_kotlin(schema), args.out_kotlin, args.check)
-
-    if not (args.out_cpp or args.out_swift or args.out_kotlin):
-        parser.error("at least one of --out-cpp, --out-swift, --out-kotlin is required")
 
     return 0 if ok else 1
 

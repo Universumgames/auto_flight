@@ -252,14 +252,30 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="add covered polygon helper with libraries and benchmarks and run configurations">
-      <change beforePath="$PROJECT_DIR$/../.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/../.gitignore" afterDir="false" />
+    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="cleanup">
+      <change beforePath="$PROJECT_DIR$/../app/bleFlightBridge/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../app/bleFlightBridge/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/bleFlightBridge/ble_flight_bridge/bridge.py" beforeDir="false" afterPath="$PROJECT_DIR$/../app/bleFlightBridge/ble_flight_bridge/bridge.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/bleFlightBridge/ble_flight_bridge/cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/../app/bleFlightBridge/ble_flight_bridge/cli.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/bleFlightBridge/ble_flight_bridge/protocol.py" beforeDir="false" afterPath="$PROJECT_DIR$/../app/bleFlightBridge/ble_flight_bridge/protocol.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/bleFlightBridge/tests/test_protocol.py" beforeDir="false" afterPath="$PROJECT_DIR$/../app/bleFlightBridge/tests/test_protocol.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Helpers/Log.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Helpers/Log.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Models/BluetoothUUIDs.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Models/BluetoothUUIDs.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/BluetoothManager.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/BluetoothManager.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/FragmentReassembly.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/FragmentReassembly.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/sharedLogic/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../base_station/components/base_controller/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/base_controller/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/BluetoothManager.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/BluetoothManager.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/BluetoothManager.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/BluetoothManager.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/FrontendBL.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/FrontendBL.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/FrontendBl.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/FrontendBl.hpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../base_station/components/proxy_cache/Cache.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/proxy_cache/Cache.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../base_station/components/proxy_cache/Cache.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/proxy_cache/Cache.hpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/FlightController.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/flight_controller/FlightController_flight.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/flight_controller/FlightController_flight.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/components/route_planner/CoveredPolygon.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/components/route_planner/CoveredPolygon.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dependencies.lock" beforeDir="false" afterPath="$PROJECT_DIR$/dependencies.lock" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/ble_protocol.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/ble_protocol.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/gen_ble_protocol.py" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/gen_ble_protocol.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -431,61 +447,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.5138149832948833" />
-      <entry key="MS500" value="3.0576838176999854" />
-      <entry key="S2" value="3.9883962898326937" />
-      <entry key="S5" value="4.773623601138386" />
-      <entry key="S10" value="5.2744446596279" />
-      <entry key="S30" value="5.727190553703792" />
-      <entry key="S60" value="5.8592778547837225" />
-      <entry key="M2" value="5.928829671999056" />
-      <entry key="M5" value="6.215478617111246" />
-      <entry key="M10" value="8.27656718033408" />
-      <entry key="M15" value="11.190212921537311" />
-      <entry key="M30" value="24.090375616290483" />
-      <entry key="H1" value="57.04233835501346" />
-      <entry key="H2" value="103.77476561863655" />
-      <entry key="H4" value="151.85123571272493" />
-      <entry key="D1" value="390.2354057941846" />
-      <entry key="W1" value="1808.5574992896834" />
+      <entry key="MS100" value="1.0688690697422882" />
+      <entry key="MS500" value="1.585605090609405" />
+      <entry key="S2" value="1.8747847649058218" />
+      <entry key="S5" value="1.947895549794278" />
+      <entry key="S10" value="1.9735992757774001" />
+      <entry key="S30" value="1.9911211580762767" />
+      <entry key="S60" value="1.9955506808175447" />
+      <entry key="M2" value="1.9977728603332245" />
+      <entry key="M5" value="1.9991085482071287" />
+      <entry key="M10" value="1.9995541747234757" />
+      <entry key="M15" value="1.9997027610601426" />
+      <entry key="M30" value="1.9998513694845563" />
+      <entry key="H1" value="1.999925681980694" />
+      <entry key="H2" value="1.9999628402999254" />
+      <entry key="H4" value="1.9999815311587654" />
+      <entry key="D1" value="13.715536928083772" />
+      <entry key="W1" value="1098.0317287736848" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
-      <entry key="S10" value="1.2359028534156358E-202" />
-      <entry key="S30" value="1.0314261531419307E-67" />
-      <entry key="S60" value="7.133655046606433E-34" />
-      <entry key="M2" value="7.60799420776495E-17" />
-      <entry key="M5" value="2.349414836198071E-6" />
-      <entry key="M10" value="0.00988330742931645" />
-      <entry key="M15" value="0.1677247543787315" />
-      <entry key="M30" value="2.9798571120073674" />
-      <entry key="H1" value="13.099293476509049" />
-      <entry key="H2" value="28.2807378634343" />
-      <entry key="H4" value="43.20572882329536" />
-      <entry key="D1" value="104.98582418643826" />
-      <entry key="W1" value="423.9169953229353" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="5.567173446275543E-222" />
+      <entry key="M15" value="1.1439809595613314E-147" />
+      <entry key="M30" value="2.460969636349234E-73" />
+      <entry key="H1" value="3.764465142279038E-36" />
+      <entry key="H2" value="1.5160671592766995E-17" />
+      <entry key="H4" value="3.1634078462562365E-8" />
+      <entry key="D1" value="3.1518555390620913" />
+      <entry key="W1" value="256.90445430148674" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.3743692402419456" />
-      <entry key="MS500" value="2.8772154586895415" />
-      <entry key="S2" value="3.9020245922213825" />
-      <entry key="S5" value="4.718753146636435" />
-      <entry key="S10" value="5.240033701198319" />
-      <entry key="S30" value="5.7135614522610885" />
-      <entry key="S60" value="5.852144585954362" />
-      <entry key="M2" value="5.925179163363104" />
-      <entry key="M5" value="6.213988528037167" />
-      <entry key="M10" value="8.285623104826785" />
-      <entry key="M15" value="11.357040492319612" />
-      <entry key="M30" value="27.067070509494897" />
-      <entry key="H1" value="70.1352931672479" />
-      <entry key="H2" value="132.0488149643556" />
-      <entry key="H4" value="195.05186992074258" />
-      <entry key="D1" value="495.21878771862094" />
-      <entry key="W1" value="2232.472874212001" />
+      <entry key="MS100" value="1.0213324002900792" />
+      <entry key="MS500" value="1.5652702428513758" />
+      <entry key="S2" value="1.868171624737224" />
+      <entry key="S5" value="1.9450950735914128" />
+      <entry key="S10" value="1.9721717286065799" />
+      <entry key="S30" value="1.9906391013471416" />
+      <entry key="S60" value="1.9953088676613104" />
+      <entry key="M2" value="1.9976517568892052" />
+      <entry key="M5" value="1.9990600594959684" />
+      <entry key="M10" value="1.9995299224718157" />
+      <entry key="M15" value="1.9996865911371544" />
+      <entry key="M30" value="1.9998432836453224" />
+      <entry key="H1" value="1.9999216388416172" />
+      <entry key="H2" value="1.999960818675519" />
+      <entry key="H4" value="1.999980551963193" />
+      <entry key="D1" value="16.867318977754856" />
+      <entry key="W1" value="1354.9352010472185" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -2251,7 +2267,6 @@
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/spiffs/spiffs" />
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/unity/unity" />
     </ignored-roots>
-    <MESSAGE value="fix ci/cd" />
     <MESSAGE value="fix resistor values for voltage dividers" />
     <MESSAGE value="add support for more camera types and fix image size" />
     <MESSAGE value="fix base station case lid" />
@@ -2276,7 +2291,8 @@
     <MESSAGE value="add naive implementation for boustrophedon cell decomposition" />
     <MESSAGE value="fix unit tests with new overshoot and return to start" />
     <MESSAGE value="add covered polygon helper with libraries and benchmarks and run configurations" />
-    <option name="LAST_COMMIT_MESSAGE" value="add covered polygon helper with libraries and benchmarks and run configurations" />
+    <MESSAGE value="cleanup" />
+    <option name="LAST_COMMIT_MESSAGE" value="cleanup" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

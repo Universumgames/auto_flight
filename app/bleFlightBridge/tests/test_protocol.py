@@ -7,7 +7,7 @@ import unittest
 from ble_flight_bridge import cbor
 from ble_flight_bridge.cli import build_parser, parse_endpoint
 from ble_flight_bridge.jsonfile import JSONArrayFile
-from ble_flight_bridge.protocol import FragmentReassemblyBuffer, full_uuid, short_uuid, split_into_frames
+from ble_flight_bridge.protocol import TYPE_NAMES, FragmentReassemblyBuffer, full_uuid, short_uuid, split_into_frames
 from ble_flight_bridge.server import SocketServer
 
 
@@ -72,8 +72,24 @@ class FragmentTest(unittest.TestCase):
         self.assertIsNone(buffer.ingest(b"\x05\x00\x04\x00overrun"))  # past the declared length
         self.assertEqual(buffer.ingest(b"\x02\x00\x00\x00ok"), b"ok")  # recovers afterwards
 
-    def test_short_read_ack_is_ignored(self):
+    def test_too_short_fragment_is_ignored(self):
         self.assertIsNone(FragmentReassemblyBuffer().ingest(b""))
+
+
+class TypeNamesTest(unittest.TestCase):
+    def test_matches_packet_schema(self):
+        schema_path = os.path.join(os.path.dirname(__file__), "../../../shared_components/flight_com/packets.jtd.json")
+        if not os.path.exists(schema_path):
+            self.skipTest("packets.jtd.json not found")
+        with open(schema_path, encoding="utf-8") as f:
+            packet_types = json.load(f)["metadata"]["packetTypes"]
+        expected = {}
+        for name, entry in packet_types.items():
+            if name.startswith("//"):
+                continue
+            first, *rest = name.lower().split("_")
+            expected[int(entry["value"], 0)] = first + "".join(part.capitalize() for part in rest)
+        self.assertEqual(TYPE_NAMES, expected)
 
 
 class UUIDTest(unittest.TestCase):
@@ -120,18 +136,18 @@ class SocketServerTest(unittest.IsolatedAsyncioTestCase):
 
         async def on_line(line, client):
             received.append(line)
-            server.send('{"ack":"AB11"}', client)
+            server.send('{"ack":17}', client)
 
         server.on_line = on_line
         await server.listen_tcp("127.0.0.1", 0)
         port = server._servers[0].sockets[0].getsockname()[1]
         reader, writer = await asyncio.open_connection("127.0.0.1", port)
-        writer.write(b'{"characteristic":"AB11"}\n')
+        writer.write(b'{"topic":"position"}\n')
         await writer.drain()
-        self.assertEqual(await asyncio.wait_for(reader.readline(), 2), b'{"ack":"AB11"}\n')
+        self.assertEqual(await asyncio.wait_for(reader.readline(), 2), b'{"ack":17}\n')
         server.broadcast('{"packet":{}}')
         self.assertEqual(await asyncio.wait_for(reader.readline(), 2), b'{"packet":{}}\n')
-        self.assertEqual(received, ['{"characteristic":"AB11"}'])
+        self.assertEqual(received, ['{"topic":"position"}'])
         writer.close()
         await server.close()
 

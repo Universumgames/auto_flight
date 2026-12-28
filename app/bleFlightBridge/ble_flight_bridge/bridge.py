@@ -17,12 +17,14 @@ from . import cbor
 from .jsonfile import JSONArrayFile
 from .protocol import (
     FRAGMENT_HEADER_SIZE,
+    REFRESH_ALL_TYPES,
+    REFRESH_UUID,
     SERVICE_UUID,
-    TOPIC_NAMES,
-    TOPIC_UUIDS,
+    STREAM_UUID,
+    TYPE_NAMES,
+    TYPE_VALUES,
     FragmentReassemblyBuffer,
     full_uuid,
-    is_valid_uuid,
     log,
     short_uuid,
     split_into_frames,
@@ -44,12 +46,6 @@ def _compact(value: Any) -> str:
     return json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
-def _is_notification(value: bytes) -> bool:
-    """Every notification is a fragment with a 4-byte header; read responses on this protocol
-    are empty. Lets bleak's CoreBluetooth backend tell them apart while a read is pending."""
-    return len(value) >= FRAGMENT_HEADER_SIZE
-
-
 class FlightBridge:
     def __init__(
         self,
@@ -65,10 +61,10 @@ class FlightBridge:
         self._address: str | None = None  # remembered after the first connection
         self._client: BleakClient | None = None
         self._characteristics: dict[str, BleakGATTCharacteristic] = {}
-        self._buffers: dict[str, FragmentReassemblyBuffer] = {}
-        # One GATT operation at a time: keeps fragments of messages from different clients
-        # from interleaving, and bleak's CoreBluetooth backend can't track two concurrent
-        # reads of the same characteristic (one of them never completes).
+        # The base station notifies one packet at a time, so one buffer serves the stream.
+        self._buffer = FragmentReassemblyBuffer()
+        # One GATT write at a time: every packet shares the stream characteristic, and the base
+        # station reassembles per characteristic, so fragments of two writes must not interleave.
         self._gatt_lock = asyncio.Lock()
         if server:
             server.on_line = self.handle_client_line
@@ -103,7 +99,7 @@ class FlightBridge:
             finally:
                 self._client = None
                 self._characteristics.clear()
-                self._buffers.clear()
+                self._buffer = FragmentReassemblyBuffer()
                 if client.is_connected:
                     await client.disconnect()
 
@@ -151,52 +147,51 @@ class FlightBridge:
             raise BleakError(f"service {SERVICE_UUID} not found on device")
         for char in service.characteristics:
             self._characteristics[short_uuid(char.uuid)] = char
-            if "notify" in char.properties or "indicate" in char.properties:
-                await client.start_notify(
-                    char, self._on_notify, cb={"notification_discriminator": _is_notification}
-                )
-        # A read is the protocol's "send me the current value now" signal; the reply
-        # arrives as a regular fragmented notification.
-        for char in service.characteristics:
-            if "read" in char.properties:
-                await self._request_update(client, char)
-        log.info("Subscribed to %d characteristics, recording (Ctrl-C to stop)", len(service.characteristics))
+        stream = self._characteristics.get(STREAM_UUID)
+        if stream is None or REFRESH_UUID not in self._characteristics:
+            raise BleakError(f"characteristics {STREAM_UUID}/{REFRESH_UUID} not found - "
+                             "base station firmware is likely older than this tool")
+        await client.start_notify(stream, self._on_notify)
+        # Ask for every cached packet; they arrive as regular notifications on the stream.
+        await self.request_refresh(REFRESH_ALL_TYPES)
+        log.info("Subscribed to the packet stream, recording (Ctrl-C to stop)")
 
-    async def _request_update(self, client: BleakClient, char: BleakGATTCharacteristic) -> None:
+    async def request_refresh(self, packet_type: int) -> None:
+        """Asks the base station to re-send its cached packets of `packet_type` (one per
+        source), or all of them for REFRESH_ALL_TYPES. Works for any type byte."""
+        char = self._connected_characteristic(REFRESH_UUID)
         async with self._gatt_lock:
-            value = await asyncio.wait_for(client.read_gatt_char(char), GATT_TIMEOUT)
-        # Backends that can't tell a read response from a notification may hand us a
-        # notification here; don't lose it.
-        if _is_notification(value):
-            self._on_notify(char, value)
+            await asyncio.wait_for(
+                self._client.write_gatt_char(char, bytes([packet_type]), response=True), GATT_TIMEOUT
+            )
 
     # MARK: - Receiving
 
     def _on_notify(self, char: BleakGATTCharacteristic, data: bytearray) -> None:
-        uuid = short_uuid(char.uuid)
-        buffer = self._buffers.setdefault(uuid, FragmentReassemblyBuffer())
-        complete = buffer.ingest(bytes(data))
+        complete = self._buffer.ingest(bytes(data))
         if complete is not None:
-            self._record(complete, uuid)
+            self._record(complete)
 
-    def _record(self, payload: bytes, uuid: str) -> None:
-        topic = TOPIC_NAMES.get(uuid, "unknown")
+    def _record(self, payload: bytes) -> None:
         entry: dict[str, Any] = {
             "receivedAt": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
-            "characteristic": uuid,
-            "topic": topic,
         }
         try:
             packet = cbor.decode(payload)
+            packet_type = packet.get("type") if isinstance(packet, dict) else None
+            topic = TYPE_NAMES.get(packet_type, "unknown")
+            entry["type"] = packet_type
+            entry["topic"] = topic
             entry["packet"] = packet
             if self.include_raw:
                 entry["raw"] = payload.hex()
             source = packet.get("id", "?") if isinstance(packet, dict) else "?"
             log.info("%s from %s (%d bytes)", topic, source, len(payload))
         except cbor.CBORError as e:
+            entry["topic"] = "unknown"
             entry["error"] = str(e)
             entry["raw"] = payload.hex()
-            log.warning("%s: failed to decode %d bytes: %s", topic, len(payload), e)
+            log.warning("failed to decode %d bytes: %s", len(payload), e)
 
         if self.server:
             self.server.broadcast(_compact(entry))
@@ -216,10 +211,10 @@ class FlightBridge:
             raise BleakError(f"characteristic {uuid} not found on device")
         return char
 
-    async def write(self, uuid: str, payload: bytes) -> None:
-        """Writes `payload` in fragments that fit the ATT MTU, reassembled by the base station
-        (BluetoothManager::handleFragmentedWrite), like the iOS app's writeCharacteristic."""
-        char = self._connected_characteristic(uuid)
+    async def write(self, payload: bytes) -> None:
+        """Writes one packet to the stream in fragments that fit the ATT MTU, reassembled by the
+        base station (BluetoothManager::handleFragmentedWrite), like the iOS app's write(data:)."""
+        char = self._connected_characteristic(STREAM_UUID)
         frames = split_into_frames(payload, char.max_write_without_response_size - FRAGMENT_HEADER_SIZE)
         async with self._gatt_lock:
             for frame in frames:
@@ -229,8 +224,8 @@ class FlightBridge:
     # MARK: - Socket clients
 
     async def handle_client_line(self, line: str, client: Client) -> None:
-        """`{"characteristic": "AB31", "packet": {...}}` writes the packet as CBOR; without
-        `packet` a fresh value is requested via a GATT read."""
+        """`{"packet": {...}}` writes the packet as CBOR to the stream; `{"type": 17}` or
+        `{"topic": "position"}` without `packet` asks for the cached packets of that type."""
         def reply(**fields: Any) -> None:
             if seq is not None:
                 fields["seq"] = seq
@@ -247,29 +242,34 @@ class FlightBridge:
             return
         seq = message.get("seq")
 
-        if isinstance(message.get("characteristic"), str):
-            raw_uuid = message["characteristic"]
-            if not is_valid_uuid(raw_uuid):
-                reply(error=f"invalid characteristic UUID {raw_uuid}")
-                return
-            uuid = short_uuid(full_uuid(raw_uuid))
-        elif message.get("topic") in TOPIC_UUIDS:
-            uuid = TOPIC_UUIDS[message["topic"]]
-        else:
-            reply(error='missing "characteristic" (or a known "topic")')
+        if "characteristic" in message:
+            reply(error='"characteristic" is no longer supported: every packet uses one stream, '
+                        'send "packet" to write or "type"/"topic" to request cached packets')
             return
 
         try:
-            if "packet" not in message:
-                await self._request_update(self._client, self._connected_characteristic(uuid))
+            if "packet" in message:
+                packet = message["packet"]
+                packet_type = packet.get("type") if isinstance(packet, dict) else None
+                if not isinstance(packet_type, int):
+                    reply(error='"packet" must be an object with an integer "type"')
+                    return
+                payload = cbor.encode(packet)
+                log.info("Writing %s (%d bytes) from %s", TYPE_NAMES.get(packet_type, "unknown"), len(payload),
+                         client.label)
+                await self.write(payload)
             else:
-                payload = cbor.encode(message["packet"])
-                log.info("Writing %s (%d bytes) from %s", TOPIC_NAMES.get(uuid, "unknown"), len(payload), client.label)
-                await self.write(uuid, payload)
+                packet_type = message.get("type")
+                if packet_type is None and message.get("topic") in TYPE_VALUES:
+                    packet_type = TYPE_VALUES[message["topic"]]
+                if not isinstance(packet_type, int) or not 0 <= packet_type <= 0xFF:
+                    reply(error='missing "packet", or a "type" (0-255) / known "topic" to refresh')
+                    return
+                await self.request_refresh(packet_type)
         except asyncio.TimeoutError:
             reply(error="device did not respond in time")
             return
         except Exception as e:  # report anything else to the client instead of dropping it
             reply(error=str(e) or type(e).__name__)
             return
-        reply(ack=uuid)
+        reply(ack=packet_type)

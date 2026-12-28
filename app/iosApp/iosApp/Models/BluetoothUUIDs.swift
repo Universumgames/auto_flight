@@ -4,7 +4,7 @@
 //
 //  Created by Tom Arlt on 28.08.26.
 //
-//  ServiceUUID, NotifyByte and CharacteristicUUID now live in the generated
+//  ServiceUUID and CharacteristicUUID now live in the generated
 //  BluetoothUUIDs.generated.swift (see that file's header for how to regenerate it).
 
 import CoreBluetooth

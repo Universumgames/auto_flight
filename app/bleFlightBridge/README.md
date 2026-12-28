@@ -2,7 +2,7 @@
 
 Command-line counterpart of the iOS app's Bluetooth layer, written in Python with
 [bleak](https://github.com/hbldh/bleak), so it runs on macOS, Linux and Windows. It connects
-to the first base station advertising service `ABF0`, subscribes to every characteristic,
+to the first base station advertising service `ABF0`, subscribes to its packet stream,
 reassembles the fragmented notifications and appends each decoded packet to a JSON array file.
 
 Packets are decoded generically from CBOR. The base station encodes them as maps keyed by
@@ -54,15 +54,17 @@ Each entry looks like:
 ```json
 {
   "receivedAt": "2026-10-22T14:03:11.512Z",
-  "characteristic": "AB10",
+  "type": 16,
   "topic": "sensorUpdate",
   "packet": { "timestamp": 1234, "type": 16, "id": 1, "pressure": 1013.25, ... }
 }
 ```
 
-The UUID → topic name table in `ble_flight_bridge/protocol.py` mirrors
-`iosApp/iosApp/Models/BluetoothUUIDs.generated.swift`. Packets on characteristics missing
-from that table are still recorded, with `"topic": "unknown"`.
+The base station sends every packet type over one stream characteristic (`AB01`); `topic` is
+looked up from the packet's own `type` in `TYPE_NAMES` (`ble_flight_bridge/protocol.py`,
+mirroring `metadata.packetTypes` in `shared_components/flight_com/packets.jtd.json`; a unit test
+checks they match). Packets of types missing from that table are still recorded and relayed,
+with `"topic": "unknown"`.
 
 ## Socket passthrough
 
@@ -78,16 +80,16 @@ The protocol is newline-delimited JSON, one compact object per line:
 
 - **Device → client:** every received packet is sent to all clients, as the same object
   that goes into the file:
-  `{"receivedAt":"…","characteristic":"AB11","topic":"position","packet":{…}}`
-- **Client → device:** `{"characteristic":"AB34","packet":{…}}` encodes `packet` to CBOR
-  as-is and writes it, fragmented, to that characteristic. `"topic":"plannedRouteConfirmation"`
-  works instead of `characteristic`. The packet must contain everything the base station
-  expects (`type`, `id`, `timestamp`, …). Integers stay CBOR integers and other numbers are
-  sent as float64.
-- Leaving out `packet` (`{"characteristic":"AB11"}`) asks the device to send that topic's
-  current value, which then arrives as a normal packet.
-- **Replies** go only to the sender and have no `packet` key: `{"ack":"AB34"}` once the
-  write is acknowledged, or `{"error":"…"}`. An optional `"seq"` is echoed back.
+  `{"receivedAt":"…","type":17,"topic":"position","packet":{…}}`
+- **Client → device:** `{"packet":{…}}` encodes `packet` to CBOR as-is and writes it,
+  fragmented, to the stream. The packet must contain everything the base station and the
+  plane expect (`type`, `id`, `timestamp`, …); any `type` works, including ones the base
+  station firmware doesn't know. Integers stay CBOR integers and other numbers are sent as
+  float64.
+- Leaving out `packet` (`{"type":17}` or `{"topic":"position"}`) asks the base station to
+  re-send its cached packets of that type (one per plane), which then arrive as normal packets.
+- **Replies** go only to the sender and have no `packet` key: `{"ack":52}` (the packet type)
+  once the write is acknowledged, or `{"error":"…"}`. An optional `"seq"` is echoed back.
 
 ```python
 import json, socket

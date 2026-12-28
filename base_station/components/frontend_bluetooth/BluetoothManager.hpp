@@ -28,6 +28,11 @@ public:
     struct Characteristic {
         TopicType topicID;
         const ble_uuid16_t* uuid;
+        /// BLE_GATT_CHR_F_* flags the characteristic is registered with.
+        uint16_t flags;
+        /// Whether writes carry the fragment header (see handleFragmentedWrite) or are
+        /// delivered to the write callbacks as-is (small fixed-size control writes).
+        bool fragmentedWrites;
         uint16_t val_handle;
     };
 private:
@@ -57,7 +62,7 @@ private:
     static int  ble_svc_battery_handler(uint16_t conn_handle, uint16_t attr_handle, ble_gatt_access_ctxt *ctxt, void *arg);
 
     const ble_uuid16_t new_ble_svc_spp_uuid = BLE_UUID16_INIT(CONFIG_BLUETOOTH_SERVICE_UUID);
-    ble_gatt_chr_def new_ble_svc_gatt_chrs[BLETopics::ALL_NOTIFICATIONS_SIZE + 1] = {};
+    ble_gatt_chr_def new_ble_svc_gatt_chrs[BLETopics::ALL_CHARACTERISTICS_SIZE + 1] = {};
 
     /* Standard BLE Battery Service (0x180F), reporting the base station's own
      * battery via the standard Battery Level characteristic (0x2A19) so generic
@@ -123,20 +128,6 @@ private:
     void clearReassemblyBuffers(uint16_t conn_handle);
     void sendFragmented(uint16_t conn_handle, uint16_t val_handle, const uint8_t* data, uint16_t totalLength) const;
 
-    /* A plain GATT read no longer carries a value: instead of trying to squeeze the
-     * (possibly-fragmented-sized) current packet into a single ATT response, a read
-     * is treated purely as a "send me a fresh notification now" trigger - the read
-     * response itself is a zero-length ack, and the real data follows shortly after
-     * over the same fragmented notify path every topic already uses. This removes the
-     * BLE_ATT_ATTR_MAX_LEN (512-byte) ceiling reads used to silently hit, and collapses
-     * "periodic push" and "client asked for a refresh" onto one delivery mechanism. */
-    std::vector<std::function<void(TopicType)>> readTriggerCallbacks;
-    void callReadTriggerCallbacks(const TopicType topic) const {
-        for (const auto& callback : readTriggerCallbacks) {
-            callback(topic);
-        }
-    }
-
     void populateGattCharacteristics(const std::vector<Characteristic>& characteristics);
     void populateBatteryService();
 
@@ -178,29 +169,6 @@ public:
         dataReceivedCallbacks.emplace_back([callback, topic](uint8_t* data, const size_t len, const TopicType receivedTopic) {
             if (receivedTopic == topic) {
                 callback(data, len);
-            }
-        });
-    }
-
-    /**
-     * Add a callback invoked when a client issues a plain GATT read against any topic
-     * characteristic. The read itself returns no data (see readTriggerCallbacks above) -
-     * this is the hook for reacting to it, e.g. by pushing a fresh out-of-cycle notification.
-     * @param callback A function that receives the topic that was read.
-     */
-    void addReadTriggerCallback(const std::function<void(TopicType)>& callback) {
-        readTriggerCallbacks.push_back(callback);
-    }
-
-    /**
-     * Add a read-trigger callback scoped to a single topic.
-     * @param topic The topic for which the callback should be invoked.
-     * @param callback A function that receives the topic that was read.
-     */
-    void addReadTriggerCallback(const TopicType topic, const std::function<void(TopicType)>& callback) {
-        readTriggerCallbacks.emplace_back([callback, topic](const TopicType requestedTopic) {
-            if (requestedTopic == topic) {
-                callback(requestedTopic);
             }
         });
     }

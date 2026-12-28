@@ -10,8 +10,8 @@ import Foundation
 /// `handleFragmentedWrite`). Every fragment — for both notify and write — is prefixed
 /// with a little-endian header `[0:2) totalLength, [2:4) offset]` (size given by
 /// `BLEProtocolConstants.fragmentHeaderSize`, generated from ble_protocol.json) followed
-/// by that offset's chunk of the payload. Reads are the one exception: plain GATT read
-/// responses on this project's small, fixed-size characteristics are not framed this way.
+/// by that offset's chunk of the payload. The one exception is the single-byte refresh
+/// request on the REFRESH characteristic, which is written unframed.
 enum BLEFragmentFraming {
     static let headerSize = BLEProtocolConstants.fragmentHeaderSize
 

@@ -25,8 +25,6 @@ val generateBleProtocol = tasks.register<Exec>("generateBleProtocol") {
     val schema = flightComDir.file("ble_protocol.json")
     inputs.file(script)
     inputs.file(schema)
-    // ble_protocol.json mirrors the packet types declared in this schema (its "sourceSchema").
-    inputs.file(flightComDir.file("packets.jtd.json"))
     outputs.dir(generatedBleProtocolDir)
     val outDir = generatedBleProtocolDir.get().asFile
     val outFile = outDir.resolve("de/universegame/auto_flight/app/wire/BleProtocol.generated.kt")

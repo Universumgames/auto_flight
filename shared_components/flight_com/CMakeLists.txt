@@ -42,8 +42,9 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 
 if (NOT NATIVE_BUILD)
     # Regenerates BLETopics.generated.hpp from ble_protocol.json on every build (see
-    # gen_ble_protocol.py) — the single source of truth for the BLE topic/UUID table,
-    # fragmentation header layout and manufacturer-data layout, also generated for iOS
+    # gen_ble_protocol.py) — the single source of truth for the BLE characteristic table
+    # (deliberately independent of the packet types, so new packet types need no base
+    # station rebuild), fragmentation header layout and manufacturer-data layout, also generated for iOS
     # (BluetoothUUIDs.generated.swift, Xcode build phase) and KMP (BleProtocol.generated.kt,
     # Gradle). Written to this component's binary dir, which is a public include dir above,
     # so the base station's frontend_bluetooth (the only user; the header needs NimBLE's
@@ -58,7 +59,6 @@ if (NOT NATIVE_BUILD)
             COMMAND ${BLE_PROTOCOL_GEN_CMD}
             BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/BLETopics.generated.hpp"
             DEPENDS "${CMAKE_CURRENT_LIST_DIR}/ble_protocol.json" "${CMAKE_CURRENT_LIST_DIR}/gen_ble_protocol.py"
-                    "${CMAKE_CURRENT_LIST_DIR}/packets.jtd.json"
             COMMENT "Generating BLETopics.generated.hpp from ble_protocol.json"
     )
     add_dependencies(${COMPONENT_LIB} flight_com_ble_protocol)

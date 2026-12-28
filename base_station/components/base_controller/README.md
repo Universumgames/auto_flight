@@ -6,12 +6,7 @@ Top-level orchestrator component for the base station firmware. It wires togethe
 
 - **Startup/init**: `BaseControllerClass::init()` brings up the I2C bus, flight storage, the web frontend, the LoRa link and the local barometer/GPS, then starts the controller's background task.
 - **Local base-station telemetry**: periodically reads the base station's own barometer (and GPS time reference) and pushes pressure/connection-state updates into `FlightStorage`, so the base's altitude/pressure reading is available alongside the plane's.
-- **Plane telemetry ingestion**: registers a receive callback on `LoRa_Communication` and decodes incoming packets via `Flight_Communication`, handling:
-  - `SENSOR_UPDATE` — plane pressure readings
-  - `POSITION` — plane GPS position
-  - `PLANNED_ROUTE` — the route the plane is currently flying
-  - `COMPONENT_STATUS` — connection state of the plane's GPS, barometer, gyroscope, motor control and magnetometer
-  - `ROUTE_HISTORY_REQUEST` — currently a no-op
+- **Packet relay**: registers a receive callback on `LoRa_Communication`, reads only the `BasePacket` header (type and source id) of each incoming packet and stores it in the `Cache`, which pushes it to the app over the single BLE stream characteristic (see `frontend_bluetooth`). Packets the app writes go the other way: cached, then forwarded over LoRa. No step depends on the packet type, so a new packet type that only the flight controller and the app use passes through without rebuilding this firmware.
 - **Outbound updates**: subscribes to `FlightStorage` area-change events and sends the newly planned coverage area to the plane via `Flight_Communication::sendPlannedArea`.
 - Exposed as a singleton (`BaseController`) so any other component can trigger initialization or rely on it having run.
 

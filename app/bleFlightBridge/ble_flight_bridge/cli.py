@@ -18,10 +18,9 @@ from .server import SocketServer
 
 DESCRIPTION = """\
 Connects to the first base station advertising the auto_flight BLE service, subscribes to
-every characteristic and appends each decoded packet to a JSON array file. Optionally serves
+its packet stream and appends each decoded packet to a JSON array file. Optionally serves
 the link over a socket as newline-delimited JSON: received packets are pushed to every client,
-and {"characteristic": "AB31", "packet": {...}} lines sent by a client are written to the
-device as CBOR (see README.md)."""
+and {"packet": {...}} lines sent by a client are written to the device as CBOR (see README.md)."""
 
 
 def parse_endpoint(value: str) -> tuple[str, int]:

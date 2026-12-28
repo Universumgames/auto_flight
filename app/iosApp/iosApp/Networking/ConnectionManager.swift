@@ -13,19 +13,19 @@ final class ConnectionManager {
     let bluetooth = BluetoothManager()
 
     internal struct WaitRequestKey: Hashable {
-        let characteristic: CharacteristicUUID
+        let type: wire.PacketType
         let sourceId: PlaneID
     }
 
-    /// Callers waiting for the next message on a characteristic from a specific plane.
+    /// Callers waiting for the next packet of a type from a specific plane.
     @ObservationIgnored internal var waitingRequests: [WaitRequestKey: [(Data?) -> Void]] = [:]
 
     /// The last queued servo calibration write, see `sendServoCalibration`.
     @ObservationIgnored private var servoCalibrationWrite: Task<Bool, Never>?
 
     init() {
-        bluetooth.onMessage = { [weak self] topic, data in
-            self?.onNotify(topic, data)
+        bluetooth.onMessage = { [weak self] data in
+            self?.onNotify(data)
         }
         bluetooth.onLinkStateChange = { [weak self] linkState in
             self?.onLinkStateChange(linkState)
@@ -46,10 +46,8 @@ final class ConnectionManager {
             state.connectionStateBaseStation = .CONNECTING
         case .connected:
             state.connectionStateBaseStation = .CONNECTED
-            // Pull a fresh value for every topic so the UI fills in right away.
-            for char in CharacteristicUUID.allCases {
-                Task { _ = await bluetooth.requestRefresh(char) }
-            }
+            // Pull every cached packet so the UI fills in right away.
+            Task { await bluetooth.requestRefresh(rawType: BLEProtocolConstants.refreshAllTypes) }
         case .disconnected:
             state.connectionStateBaseStation = .DISCONNECTED
             state.planes.values.forEach { $0.connectionState = .CONNECTING }
@@ -68,36 +66,43 @@ final class ConnectionManager {
         pending.values.joined().forEach { $0(nil) }
     }
 
-    func onNotify(_ topic: CharacteristicUUID, _ data: Data) {
+    /// Routes one packet from the stream by its own `type` field. Every packet type shares
+    /// the stream characteristic, so the base station relays new types without a rebuild.
+    func onNotify(_ data: Data) {
         let packets = wire.FrontendPackets.shared
-        switch topic {
-            case .position:
-                handle(topic, data, packets.decodePositionUpdate) { PacketParsing.applyPositionPacket($0) }
-            case .componentStatus:
-                handle(topic, data, packets.decodeComponentStatus) { PacketParsing.applyConnectionPacket(state, $0) }
-            case .sensorUpdate:
-                handle(topic, data, packets.decodeSensorUpdate) { PacketParsing.applySensorPacket(state, $0) }
-            case .plannedArea:
-                handle(topic, data, packets.decodePlannedArea) { PacketParsing.applyAreaDefinePacket(state, $0) }
-            case .plannedRoute:
-                handle(topic, data, packets.decodePlannedRoute) { PacketParsing.applyRoutePlannedPacket(state, $0) }
-            case .flightData:
-                handle(topic, data, packets.decodeFlightPacket) { PacketParsing.applyFlightDataPacket(state, $0) }
-            case .cnnClassifierMetadataBasic:
-                handle(topic, data, packets.decodeBasicCNNClassifierMetadata) { PacketParsing.applyBasicCNNMetadataPacket(state, $0) }
-            case .cnnClassifierMetadata:
-                handle(topic, data, packets.decodeCNNClassifierMetadata) { PacketParsing.applyCNNMetadataPacket(state, $0) }
-            case .servoCalibration:
-                handle(topic, data, packets.decodeServoCalibration) { PacketParsing.applyServoCalibrationPacket(state, $0) }
-            case .availableRouteAlgorithms:
-                handle(topic, data, packets.decodeAvailableRouteAlgorithms) { PacketParsing.applyAvailableRouteAlgorithmsPacket(state, $0) }
-            case .routeHistory, .routeHistoryRequest, .plannedRouteConfirmation, .cameraInfo, .dataRequest:
-                Log.packets.debug("[\(topic.logName, privacy: .public)] no handler, ignoring \(data.count) bytes")
+        // decodeBase fails for a malformed header and for a type this app doesn't know.
+        guard let base = packets.decodeBase(hex: data.hexEncoded) else {
+            Log.packets.warning("Dropping \(data.count) bytes without a valid header or of unknown type: \(data.hexEncoded, privacy: .public)")
+            return
         }
-        guard let base = packets.decodeBase(hex: data.hexEncoded) else { return }
-        let key = WaitRequestKey(characteristic: topic, sourceId: base.id)
+        let type = base.type
+        switch type {
+            case .POSITION:
+                handle(type, data, packets.decodePositionUpdate) { PacketParsing.applyPositionPacket($0) }
+            case .COMPONENT_STATUS:
+                handle(type, data, packets.decodeComponentStatus) { PacketParsing.applyConnectionPacket(state, $0) }
+            case .SENSOR_UPDATE:
+                handle(type, data, packets.decodeSensorUpdate) { PacketParsing.applySensorPacket(state, $0) }
+            case .PLANNED_AREA:
+                handle(type, data, packets.decodePlannedArea) { PacketParsing.applyAreaDefinePacket(state, $0) }
+            case .PLANNED_ROUTE:
+                handle(type, data, packets.decodePlannedRoute) { PacketParsing.applyRoutePlannedPacket(state, $0) }
+            case .FLIGHT_DATA:
+                handle(type, data, packets.decodeFlightPacket) { PacketParsing.applyFlightDataPacket(state, $0) }
+            case .CNN_CLASSIFIER_METADATA_BASIC:
+                handle(type, data, packets.decodeBasicCNNClassifierMetadata) { PacketParsing.applyBasicCNNMetadataPacket(state, $0) }
+            case .CNN_CLASSIFIER_METADATA:
+                handle(type, data, packets.decodeCNNClassifierMetadata) { PacketParsing.applyCNNMetadataPacket(state, $0) }
+            case .SERVO_CALIBRATION:
+                handle(type, data, packets.decodeServoCalibration) { PacketParsing.applyServoCalibrationPacket(state, $0) }
+            case .AVAILABLE_ROUTE_ALGORITHMS:
+                handle(type, data, packets.decodeAvailableRouteAlgorithms) { PacketParsing.applyAvailableRouteAlgorithmsPacket(state, $0) }
+            case .ROUTE_HISTORY, .ROUTE_HISTORY_REQUEST, .PLANNED_ROUTE_CONFIRMATION, .CAMERA_INFO, .DATA_REQUEST:
+                Log.packets.debug("[\(type.logName, privacy: .public)] no handler, ignoring \(data.count) bytes")
+        }
+        let key = WaitRequestKey(type: type, sourceId: base.id)
         guard let callbacks = waitingRequests.removeValue(forKey: key) else { return }
-        Log.requests.info("[\(topic.logName, privacy: .public)] plane \(base.id, privacy: .public): resuming \(callbacks.count) waiter(s)")
+        Log.requests.info("[\(type.logName, privacy: .public)] plane \(base.id, privacy: .public): resuming \(callbacks.count) waiter(s)")
         callbacks.forEach { $0(data) }
     }
 
@@ -105,17 +110,17 @@ final class ConnectionManager {
 
     /// Decodes one notification, applies it and logs the result under `Log.packets`.
     private func handle<Packet>(
-        _ topic: CharacteristicUUID,
+        _ type: wire.PacketType,
         _ data: Data,
         _ decode: (String) -> Packet?,
         apply: (Packet) -> Void
     ) {
         guard let packet = decode(data.hexEncoded) else {
-            Log.packets.error("[\(topic.logName, privacy: .public)] failed to decode \(data.count) bytes: \(data.hexEncoded, privacy: .public)")
+            Log.packets.error("[\(type.logName, privacy: .public)] failed to decode \(data.count) bytes: \(data.hexEncoded, privacy: .public)")
             return
         }
         apply(packet)
-        Log.packets.debug("[\(topic.logName, privacy: .public)] \(String(describing: packet), privacy: .public)")
+        Log.packets.debug("[\(type.logName, privacy: .public)] \(String(describing: packet), privacy: .public)")
     }
 
     // MARK: - Manual fetching
@@ -126,7 +131,7 @@ final class ConnectionManager {
                 onResult(.FAILED); return
             }
             do {
-                try await bluetooth.write(.plannedArea, data: data)
+                try await bluetooth.write(data: data)
                 Log.requests.info("Submitted area for plane \(planeId, privacy: .public) (\(polygon.count) points)")
                 Task { @MainActor in onResult(.ACCEPTED) }
             } catch {
@@ -142,7 +147,7 @@ final class ConnectionManager {
         }
         do {
             let con1 = await cache.readConnection(planeId)
-            try await bluetooth.write(.plannedRouteConfirmation, data: data)
+            try await bluetooth.write(data: data)
             var con2 = await cache.readConnection(planeId)
             for _ in 0 ..< 10 {
                 try await Task.sleep(nanoseconds: 500000000)
@@ -188,7 +193,7 @@ final class ConnectionManager {
         let write = Task {
             _ = await previous?.value
             do {
-                try await bluetooth.write(.servoCalibration, data: data)
+                try await bluetooth.write(data: data)
                 Log.requests.info("Sent servo calibration to plane \(planeId, privacy: .public), test mode: \(testValues != nil)")
                 return true
             } catch {
@@ -202,13 +207,13 @@ final class ConnectionManager {
 
     /// Refreshes `PlaneInfo.servoCalibrations` from the base station's cache and the plane.
     func requestServoCalibration(_ sourceId: PlaneID) {
-        Task { _ = await bluetooth.requestRefresh(.servoCalibration) }
+        Task { await bluetooth.requestRefresh(.SERVO_CALIBRATION) }
         requestUpdate(sourceId, wire.PacketType.SERVO_CALIBRATION)
     }
 
     /// Refreshes `PlaneInfo.availableRouteAlgorithms` from the base station's cache and the plane.
     func requestAvailableRouteAlgorithms(_ sourceId: PlaneID) {
-        Task { _ = await bluetooth.requestRefresh(.availableRouteAlgorithms) }
+        Task { await bluetooth.requestRefresh(.AVAILABLE_ROUTE_ALGORITHMS) }
         requestUpdate(sourceId, wire.PacketType.AVAILABLE_ROUTE_ALGORITHMS)
     }
 
@@ -218,7 +223,7 @@ final class ConnectionManager {
                 return
             }
             do {
-                try await bluetooth.write(.dataRequest, data: data)
+                try await bluetooth.write(data: data)
                 Log.requests.info("Requested \(String(describing: type), privacy: .public) from plane \(sourceId, privacy: .public)")
             } catch {
                 Log.requests.error("Failed to request \(String(describing: type), privacy: .public) from plane \(sourceId, privacy: .public): \(error.localizedDescription, privacy: .public)")
@@ -230,7 +235,7 @@ final class ConnectionManager {
         requestUpdate(sourceId, type)
         
         let key = WaitRequestKey(
-            characteristic: type.characteristic,
+            type: type,
             sourceId: sourceId
         )
         return await withCheckedContinuation { continuation in
@@ -281,7 +286,7 @@ final class ConnectionManager {
         
         internal func readCache(_ sourceId: PlaneID, _ type: wire.PacketType) async -> Data?{
             let key = WaitRequestKey(
-                characteristic: type.characteristic,
+                type: type,
                 sourceId: sourceId
             )
             return await withCheckedContinuation { continuation in
@@ -289,7 +294,7 @@ final class ConnectionManager {
                     continuation.resume(returning: data)
                 }
                 Task {
-                    let _ = await connectionManager.bluetooth.requestRefresh(type.characteristic)
+                    await connectionManager.bluetooth.requestRefresh(type)
                 }
             }
         }

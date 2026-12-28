@@ -7,6 +7,7 @@
 
 import CoreBluetooth
 import Foundation
+@preconcurrency import SharedLogic
 
 enum BluetoothError: Error {
     case notConnected
@@ -52,8 +53,9 @@ final class BluetoothManager: NSObject {
 
     // MARK: Callbacks (set by the owner)
 
-    /// Called with every complete (reassembled) message received on a characteristic.
-    @ObservationIgnored var onMessage: ((CharacteristicUUID, Data) -> Void)?
+    /// Called with every complete (reassembled) packet received on the stream characteristic,
+    /// whatever its type — routing by the packet's `type` field is the owner's job.
+    @ObservationIgnored var onMessage: ((Data) -> Void)?
     /// Called whenever `linkState` changes.
     @ObservationIgnored var onLinkStateChange: ((LinkState) -> Void)?
 
@@ -68,11 +70,11 @@ final class BluetoothManager: NSObject {
     @ObservationIgnored private var shouldReconnect = false
     @ObservationIgnored private var connectedPeripheral: CBPeripheral?
     @ObservationIgnored private var discoveredCharacteristics: [CBUUID: CBCharacteristic] = [:]
-    /// Per-characteristic fragment reassembly state for notified values.
-    @ObservationIgnored private var reassemblyBuffers: [CBUUID: FragmentReassemblyBuffer] = [:]
-
-    /// Everyone waiting for the next complete message on a characteristic.
-    @ObservationIgnored private var readWaiters: [CBUUID: [CheckedContinuation<Data?, Never>]] = [:]
+    /// Fragment reassembly state for packets notified on the stream characteristic. The base
+    /// station sends one packet at a time, so fragments of two packets never interleave.
+    @ObservationIgnored private var reassemblyBuffer = FragmentReassemblyBuffer()
+    /// The last queued stream write, see `write(data:)`.
+    @ObservationIgnored private var streamWriteTail: Task<Void, Error>?
     /// Pending write-with-response acks, FIFO — CoreBluetooth acknowledges writes in order.
     @ObservationIgnored private var writeWaiters: [CBUUID: [CheckedContinuation<Void, Error>]] = [:]
     /// Writers waiting for `peripheralIsReady(toSendWriteWithoutResponse:)`.
@@ -121,25 +123,45 @@ final class BluetoothManager: NSObject {
 
     // MARK: - Characteristic Operations
 
-    /// Requests a fresh value for `char` and returns it once it arrives. Issues a plain
-    /// GATT read purely as a "refresh now" signal — on this protocol reads carry no
-    /// payload of their own anymore (see BluetoothManager::onSVCGattHandler /
-    /// requestOutOfCycleUpdate on the base station) — then waits for the next complete
-    /// message delivered on this characteristic. The read's own zero-length ack response
-    /// is silently dropped by `FragmentReassemblyBuffer` in `didUpdateValueFor` (too short
-    /// to be a real fragment), so this resolves with the notification the read triggered.
-    /// Returns nil if not connected or the link drops while waiting.
-    func requestRefresh(_ char: CharacteristicUUID) async -> Data? {
+    /// Asks the base station to re-send its cached packets of `rawType` (one per plane) over
+    /// the stream, or every cached packet for `BLEProtocolConstants.refreshAllTypes`. Fire and
+    /// forget: the packets arrive through `onMessage` like any other. The base station treats
+    /// the type as an opaque byte, so this works for packet types it was built without.
+    func requestRefresh(rawType: UInt8) async {
+        let char = CharacteristicUUID.refresh
         guard let characteristic = discoveredCharacteristics[char.uuid],
-              let peripheral = connectedPeripheral else {
-            Log.bluetooth.debug("[\(char.logName, privacy: .public)] refresh skipped, not connected")
-            return nil
+              connectedPeripheral != nil else {
+            Log.bluetooth.debug("[\(char.logName, privacy: .public)] refresh of type \(rawType) skipped, not connected")
+            return
         }
-        Log.bluetooth.debug("[\(char.logName, privacy: .public)] requesting refresh")
-        return await withCheckedContinuation { continuation in
-            readWaiters[char.uuid, default: []].append(continuation)
-            peripheral.readValue(for: characteristic)
+        Log.bluetooth.debug("[\(char.logName, privacy: .public)] requesting refresh of type \(rawType)")
+        let type: CBCharacteristicWriteType = characteristic.properties.contains(.writeWithoutResponse) ? .withoutResponse : .withResponse
+        do {
+            // A single unframed byte, see the REFRESH entry of ble_protocol.json.
+            try await writeFragment(Data([rawType]), to: characteristic, type: type)
+        } catch {
+            Log.bluetooth.error("[\(char.logName, privacy: .public)] refresh of type \(rawType) failed: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    /// Asks the base station to re-send its cached packets of `type`, see `requestRefresh(rawType:)`.
+    func requestRefresh(_ type: wire.PacketType) async {
+        await requestRefresh(rawType: UInt8(truncatingIfNeeded: type.wireValue))
+    }
+
+    /// Writes one serialized packet (of any type) to the stream characteristic.
+    ///
+    /// Writes are queued: every packet shares the one stream characteristic and the base
+    /// station reassembles per characteristic, so the fragments of two concurrent writes
+    /// would corrupt each other.
+    func write(data: Data) async throws {
+        let previous = streamWriteTail
+        let task = Task {
+            _ = await previous?.result
+            try await self.writeFramed(.stream, data: data)
+        }
+        streamWriteTail = task
+        try await task.value
     }
 
     /// Write data to a characteristic, split into `BLEFragmentFraming`-framed chunks that
@@ -147,7 +169,7 @@ final class BluetoothManager: NSObject {
     /// (base_station/components/frontend_bluetooth/BluetoothManager.cpp) — mirroring the
     /// fragmentation already used for notifications. Uses write-without-response when the
     /// characteristic supports it, otherwise write-with-response.
-    func write(_ char: CharacteristicUUID, data: Data) async throws {
+    private func writeFramed(_ char: CharacteristicUUID, data: Data) async throws {
         guard let characteristic = discoveredCharacteristics[char.uuid],
               let peripheral = connectedPeripheral else {
             Log.bluetooth.error("[\(char.logName, privacy: .public)] write failed, not connected")
@@ -234,15 +256,12 @@ final class BluetoothManager: NSObject {
     private func handleLinkLost() {
         connectedPeripheral = nil
         discoveredCharacteristics = [:]
-        reassemblyBuffers = [:]
+        reassemblyBuffer = FragmentReassemblyBuffer()
 
-        let reads = readWaiters
         let writes = writeWaiters
         let ready = writeReadyWaiters
-        readWaiters = [:]
         writeWaiters = [:]
         writeReadyWaiters = []
-        reads.values.joined().forEach { $0.resume(returning: nil) }
         writes.values.joined().forEach { $0.resume(throwing: BluetoothError.notConnected) }
         ready.forEach { $0.resume() }
 
@@ -362,8 +381,9 @@ extension BluetoothManager: CBPeripheralDelegate {
         }
     }
 
-    /// Records the discovered characteristics, enables notifications on all of them (every
-    /// topic is delivered over the fragmented notify path) and marks the link as connected.
+    /// Records the discovered characteristics and enables notifications on the stream. The
+    /// link only counts as connected once that is confirmed (see `didUpdateNotificationStateFor`),
+    /// so the refresh sent on connect can't be answered before we listen.
     nonisolated func peripheral(
         _ peripheral: CBPeripheral,
         didDiscoverCharacteristicsFor service: CBService,
@@ -378,11 +398,36 @@ extension BluetoothManager: CBPeripheralDelegate {
             Log.bluetooth.info("Discovered \(found.count)/\(CharacteristicUUID.allCases.count) characteristics")
             for char in found {
                 self.discoveredCharacteristics[char.uuid] = char
-                if char.properties.contains(.notify) || char.properties.contains(.indicate), !char.isNotifying {
-                    peripheral.setNotifyValue(true, for: char)
-                }
             }
-            self.linkState = .connected
+            guard let stream = self.discoveredCharacteristics[CharacteristicUUID.stream.uuid],
+                  self.discoveredCharacteristics[CharacteristicUUID.refresh.uuid] != nil else {
+                Log.bluetooth.error("Base station lacks the stream/refresh characteristics, its firmware is likely older than this app")
+                return
+            }
+            if stream.isNotifying {
+                self.linkState = .connected
+            } else {
+                peripheral.setNotifyValue(true, for: stream)
+            }
+        }
+    }
+
+    nonisolated func peripheral(
+        _ peripheral: CBPeripheral,
+        didUpdateNotificationStateFor characteristic: CBCharacteristic,
+        error: Error?
+    ) {
+        let uuid = characteristic.uuid
+        let isNotifying = characteristic.isNotifying
+        MainActor.assumeIsolated {
+            guard uuid == CharacteristicUUID.stream.uuid else { return }
+            if let error {
+                Log.bluetooth.error("Enabling stream notifications failed: \(error.localizedDescription, privacy: .public)")
+                return
+            }
+            if isNotifying {
+                self.linkState = .connected
+            }
         }
     }
 
@@ -400,22 +445,12 @@ extension BluetoothManager: CBPeripheralDelegate {
                 if let error {
                     Log.bluetooth.error("[\(uuid.uuidString, privacy: .public)] value update failed: \(error.localizedDescription, privacy: .public)")
                 }
-                self.readWaiters.removeValue(forKey: uuid)?.forEach { $0.resume(returning: nil) }
                 return
             }
-
-            // Plain GATT reads carry no data of their own on this protocol anymore (see
-            // BluetoothManager::onSVCGattHandler on the base station) - every delivery
-            // through this method, read response or notification, is a fragment.
-            var buffer = self.reassemblyBuffers[uuid] ?? FragmentReassemblyBuffer()
-            let complete = buffer.ingest(raw)
-            self.reassemblyBuffers[uuid] = buffer
-            guard let complete else { return }
-
-            self.readWaiters.removeValue(forKey: uuid)?.forEach { $0.resume(returning: complete) }
-            if let char = CharacteristicUUID.allCases.first(where: { $0.uuid == uuid }) {
-                self.onMessage?(char, complete)
-            }
+            // Only the stream notifies; every delivery on it is a fragment of one packet.
+            guard uuid == CharacteristicUUID.stream.uuid else { return }
+            guard let complete = self.reassemblyBuffer.ingest(raw) else { return }
+            self.onMessage?(complete)
         }
     }
 

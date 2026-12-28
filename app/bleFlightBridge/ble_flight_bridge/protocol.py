@@ -2,7 +2,11 @@
 
 Mirrors iosApp/iosApp/Models/BluetoothUUIDs.generated.swift (generated from
 shared_components/flight_com/ble_protocol.json). Kept as a plain copy so this tool has no
-build-time dependency on the generator; unknown characteristics are still recorded by UUID.
+build-time dependency on the generator.
+
+Every packet, whatever its type, travels over the STREAM characteristic and is routed by its
+own CBOR `type` field; REFRESH takes one unframed byte asking the base station to re-send its
+cached packets of that type (REFRESH_ALL_TYPES for all of them).
 """
 
 from __future__ import annotations
@@ -10,21 +14,32 @@ from __future__ import annotations
 import logging
 
 SERVICE_UUID = "ABF0"
+STREAM_UUID = "AB01"
+REFRESH_UUID = "AB02"
+REFRESH_ALL_TYPES = 0x00
 FRAGMENT_HEADER_SIZE = 4
 
-TOPIC_NAMES = {
-    "AB10": "sensorUpdate",
-    "AB11": "position",
-    "AB12": "componentStatus",
-    "AB30": "plannedRoute",
-    "AB31": "plannedArea",
-    "AB32": "routeHistory",
-    "AB33": "routeHistoryRequest",
-    "AB34": "plannedRouteConfirmation",
-    "AB40": "flightData",
-    "ABFF": "dataRequest",
+# Packet type -> readable name, mirroring metadata.packetTypes in
+# shared_components/flight_com/packets.jtd.json. Only used as a label: packets of types
+# missing here are still recorded and relayed, with "topic": "unknown".
+TYPE_NAMES = {
+    0x10: "sensorUpdate",
+    0x11: "position",
+    0x12: "componentStatus",
+    0x20: "servoCalibration",
+    0x21: "availableRouteAlgorithms",
+    0x30: "plannedRoute",
+    0x31: "plannedArea",
+    0x32: "routeHistory",
+    0x33: "routeHistoryRequest",
+    0x34: "plannedRouteConfirmation",
+    0x40: "flightData",
+    0x50: "cnnClassifierMetadataBasic",
+    0x51: "cnnClassifierMetadata",
+    0x52: "cameraInfo",
+    0xFF: "dataRequest",
 }
-TOPIC_UUIDS = {name: uuid for uuid, name in TOPIC_NAMES.items()}
+TYPE_VALUES = {name: value for value, name in TYPE_NAMES.items()}
 
 _BASE_UUID_SUFFIX = "-0000-1000-8000-00805f9b34fb"
 
@@ -47,10 +62,6 @@ def short_uuid(uuid: str) -> str:
     if s.endswith(_BASE_UUID_SUFFIX) and s.startswith("0000"):
         return s[4:8].upper()
     return s.upper()
-
-
-def is_valid_uuid(s: str) -> bool:
-    return len(s) in (4, 8, 36) and all(c in "0123456789abcdefABCDEF-" for c in s)
 
 
 def make_fragment_frame(total_length: int, offset: int, chunk: bytes) -> bytes:

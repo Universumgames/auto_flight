@@ -2,15 +2,21 @@
   "//": "Single source of truth for the BLE wire contract between the base station (C++/NimBLE) and its clients. Edit this file, then regenerate: python3 gen_ble_protocol.py",
   "serviceUUID": "ABF0",
   "//serviceUUID": "Compiled-in default for clients that can't read Kconfig. The firmware itself advertises CONFIG_BLUETOOTH_SERVICE_UUID (base_station/components/frontend_bluetooth/Kconfig, same 0xABF0 default) — if that Kconfig value is ever changed for a deployment, update this field too.",
-  "topics": {
-    "sourceSchema": "packets.jtd.json",
-    "enum": "PacketType",
-    "cppInclude": "FlightTypes.generated.hpp",
-    "swiftModule": "SharedLogic",
-    "swiftType": "wire.PacketType",
-    "uuidPrefix": "AB"
+  "characteristics": {
+    "STREAM": {
+      "value": "0x01",
+      "uuid": "AB01",
+      "description": "Bidirectional packet stream. Every message is one complete flight_com packet (CBOR, see packets.jtd.json) of any type, framed with the fragment header (fragmentHeaderSize) in both directions: notifications base station -> client, writes client -> base station. Receivers route by the packet's own `type` field, never by the characteristic."
+    },
+    "REFRESH": {
+      "value": "0x02",
+      "uuid": "AB02",
+      "description": "Refresh trigger, client -> base station only. Payload is exactly one unframed byte: the packet type whose cached copies (one per source) the base station re-sends over STREAM, or refreshAllTypes for every cached packet."
+    }
   },
-  "//topics": "Topics are not listed here: they mirror every entry of metadata.packetTypes (generated as `enum class <enum>`) in <sourceSchema> (path relative to this file, see gen_packets.py). Each entry NAME = value becomes topic BLE_NAME with the same value, characteristic UUID <uuidPrefix><value as 2 hex digits> (e.g. SENSOR_UPDATE = 0x10 -> BLE_SENSOR_UPDATE, AB10) and Swift/Kotlin case name camelCase(NAME) (sensorUpdate). cppInclude is how the generated C++ header includes the generated PacketType header, for the PacketType <-> NotifyByte conversions. swiftType is how the KMP PacketType (FrontendPackets.kt) is named in Swift via Swift Export from swiftModule, for the PacketType <-> NotifyByte/CharacteristicUUID conversions on iOS.",
+  "//characteristics": "Fixed on purpose and independent of the packet types in packets.jtd.json: the base station only reads the BasePacket header (timestamp, type, id) and relays everything else as opaque bytes, so adding a packet type that only the flight controller and the app use needs no base station rebuild. Each entry NAME becomes BLETopics::NAME (C++), CharacteristicUUID.<camelCase(NAME)> (Swift) and BleCharacteristic.NAME (Kotlin).",
+  "refreshAllTypes": "0x00",
+  "//refreshAllTypes": "REFRESH payload asking for every cached packet of every source. Must not collide with a value of metadata.packetTypes in packets.jtd.json.",
   "fragmentHeaderSize": 4,
   "//fragmentHeaderSize": "Every fragmented notify/write is prefixed with this many bytes: [0:2) totalLength, [2:4) offset, both little-endian uint16. See BluetoothManager::sendFragmented / handleFragmentedWrite.",
   "manufacturerData": {

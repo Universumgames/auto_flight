@@ -155,6 +155,16 @@ std::vector<uint32_t> CacheClass::getSources() {
     return result;
 }
 
+std::vector<PacketType> CacheClass::getTypes(uint32_t sourceId) {
+    std::vector<PacketType> result;
+    WITH_RECURSIVE_MUTEX(cacheMutex) {
+        if (const auto it = cache.find(sourceId); it != cache.end()) {
+            result = it->second | std::views::keys | std::ranges::to<std::vector<PacketType>>();
+        }
+    }
+    return result;
+}
+
 std::unordered_map<uint32_t, time_t> CacheClass::getSourceLastUpdateTimes() {
     std::unordered_map<uint32_t, time_t> result;
     WITH_RECURSIVE_MUTEX(cacheMutex) {
