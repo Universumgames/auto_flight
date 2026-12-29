@@ -88,6 +88,43 @@ struct WizardProgressBar: View {
     }
 }
 
+/// Progress bar for the top row of a configuration screen. Hidden on compact
+/// width, where `bottomWizardProgressBar(_:)` shows it at the bottom instead.
+struct InlineWizardProgressBar: View {
+    let wizardStep: ConfigurationState
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    var body: some View {
+        if horizontalSizeClass != .compact {
+            WizardProgressBar(wizardStep: wizardStep)
+        }
+    }
+}
+
+private struct BottomWizardProgressBar: ViewModifier {
+    let wizardStep: ConfigurationState
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    func body(content: Content) -> some View {
+        if horizontalSizeClass == .compact {
+            content.safeAreaInset(edge: .bottom, spacing: 0) {
+                WizardProgressBar(wizardStep: wizardStep)
+                    .background(.bar, ignoresSafeAreaEdges: .bottom)
+            }
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// On compact width (small displays), pins the wizard progress bar to the
+    /// bottom of the screen. Pair with `InlineWizardProgressBar` in the top row.
+    func bottomWizardProgressBar(_ wizardStep: ConfigurationState) -> some View {
+        modifier(BottomWizardProgressBar(wizardStep: wizardStep))
+    }
+}
+
 #Preview {
     WizardProgressBar(wizardStep: .CONNECTION)
 }

@@ -23,7 +23,7 @@ struct RouteView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                WizardProgressBar(wizardStep: .ROUTE_APPROVAL)
+                InlineWizardProgressBar(wizardStep: .ROUTE_APPROVAL)
                 Spacer()
                 Button(String(localized: "area.btn.nextStep")) {
                     Task{
@@ -72,6 +72,7 @@ struct RouteView: View {
         .navigationTitle(String(localized: "route.navTitle"))
         .padding(.bottom)
         .connectedToolbar(planeId: planeId)
+        .bottomWizardProgressBar(.ROUTE_APPROVAL)
         .onAppear {
             startPolling()
         }

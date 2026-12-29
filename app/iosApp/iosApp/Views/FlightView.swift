@@ -17,7 +17,7 @@ struct FlightView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                WizardProgressBar(wizardStep: .FLYING)
+                InlineWizardProgressBar(wizardStep: .FLYING)
                 Spacer()
             }
             .padding(.horizontal)
@@ -48,6 +48,7 @@ struct FlightView: View {
         .navigationTitle(String(localized: "flight.navTitle"))
         .padding(.bottom)
         .connectedToolbar(planeId: planeId)
+        .bottomWizardProgressBar(.FLYING)
         .onAppear {
             startPolling()
         }

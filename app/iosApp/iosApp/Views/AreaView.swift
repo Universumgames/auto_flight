@@ -15,7 +15,7 @@ struct AreaView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack{
-                WizardProgressBar(wizardStep: .AREA_SELECTION)
+                InlineWizardProgressBar(wizardStep: .AREA_SELECTION)
                 Spacer()
                 Button(String(localized: "area.btn.nextStep")) {
                     submit()
@@ -69,6 +69,7 @@ struct AreaView: View {
         .navigationBarTitleDisplayMode(.inline)
         .padding(.bottom)
         .connectedToolbar(planeId: planeId)
+        .bottomWizardProgressBar(.AREA_SELECTION)
         .sheet(isPresented: $showServoCalibration) {
             ServoCalibrationView(planeId: planeId)
         }
@@ -110,7 +111,6 @@ struct AreaView: View {
         NavigationStack {
             AreaView(planeId: DEFAULT_PLANE_ID)
         }
-        WizardProgressBar(wizardStep: .AREA_SELECTION)
     }
     .environment(AppState.shared)
     .environment(ConnectionManager())
