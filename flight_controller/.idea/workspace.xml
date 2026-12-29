@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
-  <component name="AgentSessionsTreeProjectOrder"><![CDATA[{}]]></component>
-  <component name="AirSandboxBuildReloadHold"><![CDATA[{}]]></component>
+  <component name="AgentSessionsTreeProjectOrder">{}</component>
+  <component name="AirSandboxBuildReloadHold">{}</component>
   <component name="AutoImportSettings">
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="BackendCodeEditorMiscSettings">
     <option name="/Default/CodeEditing/TypingAssist/VirtualSpaceOnEnter/@EntryValue" value="false" type="bool" />
-    <option name="/Default/Environment/Hierarchy/GeneratedFilesCacheKey/Timestamp/@EntryValue" value="21" type="long" />
+    <option name="/Default/Environment/Hierarchy/GeneratedFilesCacheKey/Timestamp/@EntryValue" value="8" type="long" />
     <option name="/Default/Environment/StickyLines/DisabledLanguageList/@EntryValue" value="Jupyter" type="string" />
     <option name="/Default/Housekeeping/FeatureSuggestion/FeatureSuggestionManager/DisabledSuggesters/=SwitchToGoToActionSuggester/@EntryIndexedValue" value="true" type="bool" />
     <option name="/Default/Housekeeping/GlobalSettingsUpgraded/IsUpgraded/@EntryValue" value="true" type="bool" />
@@ -210,7 +210,6 @@
       <config projectName="flight_controller" targetName="__idf_perfmon" />
       <config projectName="flight_controller" targetName="__idf_clipper2" />
       <config projectName="flight_controller" targetName="size" />
-      <config projectName="flight_controller" targetName="bootloader" folderName="ExternalProjectTargets/bootloader" />
       <config projectName="flight_controller" targetName="__idf_esp_hal_rmt" />
       <config projectName="flight_controller" targetName="__idf_esp_driver_usb_serial_jtag" />
       <config projectName="flight_controller" targetName="idf_component_gyroscope" />
@@ -253,29 +252,14 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="cleanup">
-      <change beforePath="$PROJECT_DIR$/../app/bleFlightBridge/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../app/bleFlightBridge/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/bleFlightBridge/ble_flight_bridge/bridge.py" beforeDir="false" afterPath="$PROJECT_DIR$/../app/bleFlightBridge/ble_flight_bridge/bridge.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/bleFlightBridge/ble_flight_bridge/cli.py" beforeDir="false" afterPath="$PROJECT_DIR$/../app/bleFlightBridge/ble_flight_bridge/cli.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/bleFlightBridge/ble_flight_bridge/protocol.py" beforeDir="false" afterPath="$PROJECT_DIR$/../app/bleFlightBridge/ble_flight_bridge/protocol.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/bleFlightBridge/tests/test_protocol.py" beforeDir="false" afterPath="$PROJECT_DIR$/../app/bleFlightBridge/tests/test_protocol.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Helpers/Log.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Helpers/Log.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Models/BluetoothUUIDs.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Models/BluetoothUUIDs.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/BluetoothManager.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/BluetoothManager.swift" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Components/RouteSettingsView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Components/RouteSettingsView.swift" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/FragmentReassembly.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/FragmentReassembly.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/sharedLogic/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/../app/sharedLogic/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../base_station/components/base_controller/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/base_controller/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/BluetoothManager.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/BluetoothManager.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/BluetoothManager.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/BluetoothManager.hpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/FrontendBL.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/FrontendBL.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/FrontendBl.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/FrontendBl.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../base_station/components/proxy_cache/Cache.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/proxy_cache/Cache.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../base_station/components/proxy_cache/Cache.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/proxy_cache/Cache.hpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/README.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/ble_protocol.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/ble_protocol.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/gen_ble_protocol.py" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/gen_ble_protocol.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -599,7 +583,7 @@
     "nodejs_package_manager_path": "npm",
     "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
     "rider.solution.caches.last.open.build": "CL-263.9005.122",
-    "rider.solution.caches.last.open.time": "1798037245988",
+    "rider.solution.caches.last.open.time": "1798485104680",
     "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable",
     "vue.rearranger.settings.migration": "true"
   }
@@ -620,7 +604,12 @@
       <recent name="$PROJECT_DIR$/components" />
     </key>
   </component>
-  <component name="RunManager" selected="CMake Application.Upload &amp; Monitor">
+  <component name="RunManager" selected="CMake Application.Monitor">
+    <configuration default="true" type="CLionExternalRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
+      <method v="2">
+        <option name="CLION.EXTERNAL.BUILD" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test.CMake" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="flight_controller_test" CONFIG_NAME="Debug-Native-Tests" RUN_TARGET_PROJECT_NAME="flight_controller" RUN_TARGET_NAME="flight_controller_test" TEST_CLASS="MergeLineSegmentsTest" TEST_METHOD="unsupportedCornerOptionFallsBackToSharpCorners" TEST_MODE="SUITE_TEST">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
@@ -1353,11 +1342,6 @@
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
     </configuration>
-    <configuration default="true" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
-      <method v="2">
-        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
-      </method>
-    </configuration>
     <configuration name="app-flash" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="flight_controller" TARGET_NAME="app-flash" CONFIG_NAME="Debug-ESP-IDF">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
@@ -1983,110 +1967,110 @@
       </list>
     </recent_temporary>
   </component>
-  <component name="SelectedDebugProfileService"><![CDATA[{
-  "profileIdByStamp": [
+  <component name="SelectedDebugProfileService">{
+  &quot;profileIdByStamp&quot;: [
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Python.gen_packets"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.gen_packets&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Python.Visualise Covered Polygon Benchmark"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.Visualise Covered Polygon Benchmark&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "CMake Application.Upload & Monitor",
-        "cmake": null
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Upload &amp; Monitor&quot;,
+        &quot;cmake&quot;: null
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "CMake Application.Upload & Monitor",
-        "cmake": "CMakeBuildProfile:Debug-ESP-IDF"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Upload &amp; Monitor&quot;,
+        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-ESP-IDF&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Google Test.flight_controller_test",
-        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.flight_controller_test&quot;,
+        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Python.mag_calibrate"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.mag_calibrate&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "CMake Application.Monitor",
-        "cmake": "CMakeBuildProfile:Debug-ESP-IDF"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Monitor&quot;,
+        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-ESP-IDF&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Google Test.Visualisation Tests",
-        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.Visualisation Tests&quot;,
+        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Python.Visualise Corners"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.Visualise Corners&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners",
-        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.MergeLineSegmentsTest.unsupportedCornerOptionFallsBackToSharpCorners&quot;,
+        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Google Test.flight_controller_test",
-        "cmake": null
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.flight_controller_test&quot;,
+        &quot;cmake&quot;: null
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Python.Visualise Covered Area"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.Visualise Covered Area&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "CMake Application.Monitor",
-        "cmake": null
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Monitor&quot;,
+        &quot;cmake&quot;: null
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Google Test.Visualisation Tests Covered Area",
-        "cmake": "CMakeBuildProfile:Debug-Native-Tests"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Google Test.Visualisation Tests Covered Area&quot;,
+        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug-Native-Tests&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     },
     {
-      "first": {
-        "##RUN_CONFIGURATION##": "Python.attitude_view"
+      &quot;first&quot;: {
+        &quot;##RUN_CONFIGURATION##&quot;: &quot;Python.attitude_view&quot;
       },
-      "second": "d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4"
+      &quot;second&quot;: &quot;d82c8aca-5a8e-4aa2-b7fb-a54e855b0ac4&quot;
     }
   ],
-  "modificationCount": 83
-}]]></component>
+  &quot;modificationCount&quot;: 83
+}</component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
       <changelist id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="" />

@@ -10,6 +10,7 @@
 
 #include "Battery.hpp"
 #include "Cache.hpp"
+#include "GPS_Reader.hpp"
 #include "LoRa_Communication.hpp"
 
 #define WITH_RECURSIVE_MUTEX(mutex) \
@@ -132,8 +133,13 @@ void FrontendHandlerBlClass::sendCachedData(const uint8_t requestedType) {
             // copy, as the cached buffer may be freed by a concurrent savePacket while it is being sent
             auto [packet, len] = Cache.copyLatestPacket(sourceId, type);
             if (packet == nullptr) {
-                ESP_LOGD(TAG_FRONTEND_BL, "No cached packet for sourceId=%" PRIu32 " and type=0x%02x", sourceId,
-                         static_cast<uint8_t>(type));
+                // Answer with a header-only packet, so a client waiting for this source and
+                // type learns there is nothing cached instead of waiting forever. Needs only
+                // the type byte, so it works for types this firmware doesn't know too.
+                ESP_LOGD(TAG_FRONTEND_BL, "No cached packet for sourceId=%" PRIu32 " and type=0x%02x, sending empty",
+                         sourceId, static_cast<uint8_t>(type));
+                const auto empty = BasePacket::nullPacket(sourceId, type, GPS_Reader.getGPSLatestTime()).serialize();
+                sendRawData(empty.first.get(), empty.second);
                 continue;
             }
             sendRawData(packet.get(), len);

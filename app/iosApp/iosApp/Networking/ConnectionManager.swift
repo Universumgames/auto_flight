@@ -76,6 +76,13 @@ final class ConnectionManager {
             return
         }
         let type = base.type
+        guard !Self.isHeaderOnly(data) else {
+            // The base station's answer to a refresh when it has nothing cached for this plane
+            // and type: nothing to apply, but it does tell waiting readers to stop waiting.
+            Log.packets.debug("[\(type.logName, privacy: .public)] plane \(base.id, privacy: .public): nothing cached")
+            resumeWaiters(type, base.id, data)
+            return
+        }
         switch type {
             case .POSITION:
                 handle(type, data, packets.decodePositionUpdate) { PacketParsing.applyPositionPacket($0) }
@@ -100,10 +107,22 @@ final class ConnectionManager {
             case .ROUTE_HISTORY, .ROUTE_HISTORY_REQUEST, .PLANNED_ROUTE_CONFIRMATION, .CAMERA_INFO, .DATA_REQUEST:
                 Log.packets.debug("[\(type.logName, privacy: .public)] no handler, ignoring \(data.count) bytes")
         }
-        let key = WaitRequestKey(type: type, sourceId: base.id)
+        resumeWaiters(type, base.id, data)
+    }
+
+    private func resumeWaiters(_ type: wire.PacketType, _ sourceId: PlaneID, _ data: Data) {
+        let key = WaitRequestKey(type: type, sourceId: sourceId)
         guard let callbacks = waitingRequests.removeValue(forKey: key) else { return }
-        Log.requests.info("[\(type.logName, privacy: .public)] plane \(base.id, privacy: .public): resuming \(callbacks.count) waiter(s)")
+        Log.requests.info("[\(type.logName, privacy: .public)] plane \(sourceId, privacy: .public): resuming \(callbacks.count) waiter(s)")
         callbacks.forEach { $0(data) }
+    }
+
+    /// Whether `data` is a bare `BasePacket` (timestamp, type, id): a CBOR map of exactly three
+    /// entries (`0xA3`), as the firmware's nlohmann encoder writes it. Every packet with a
+    /// payload has more fields, so this only matches the base station's "nothing cached" answer
+    /// and payload-less packet types (which have no handler anyway).
+    private static func isHeaderOnly(_ data: Data) -> Bool {
+        data.first == 0xA3
     }
 
     // MARK: - Notifications
@@ -276,6 +295,25 @@ final class ConnectionManager {
     @ObservationIgnored
     lazy private(set) var cache = BluetoothCache(connectionManager: self)
 
+    /// Resumes a continuation at most once, for waits that can end either by an answer or by a timeout.
+    @MainActor
+    private final class ResumeOnce {
+        private var continuation: CheckedContinuation<Data?, Never>?
+
+        init(_ continuation: CheckedContinuation<Data?, Never>) {
+            self.continuation = continuation
+        }
+
+        /// - Returns: whether this call resumed the continuation (false if it already was).
+        @discardableResult
+        func resume(_ data: Data?) -> Bool {
+            guard let continuation else { return false }
+            self.continuation = nil
+            continuation.resume(returning: data)
+            return true
+        }
+    }
+
     @MainActor
     final class BluetoothCache {
         unowned let connectionManager: ConnectionManager
@@ -284,17 +322,28 @@ final class ConnectionManager {
             self.connectionManager = connectionManager
         }
         
+        /// How long `readCache` waits for the base station's answer before giving up with nil.
+        private static let readTimeout: Duration = .seconds(5)
+
+        /// Asks the base station for its cached packet of `type` from `sourceId` and returns it,
+        /// or nil if it has none (header-only answer, which the typed decoders reject), the link
+        /// drops, or no answer arrives within `readTimeout`.
         internal func readCache(_ sourceId: PlaneID, _ type: wire.PacketType) async -> Data?{
             let key = WaitRequestKey(
                 type: type,
                 sourceId: sourceId
             )
             return await withCheckedContinuation { continuation in
+                let once = ResumeOnce(continuation)
                 connectionManager.waitingRequests[key, default: []].append { data in
-                    continuation.resume(returning: data)
+                    once.resume(data)
                 }
                 Task {
                     await connectionManager.bluetooth.requestRefresh(type)
+                    try? await Task.sleep(for: Self.readTimeout)
+                    if once.resume(nil) {
+                        Log.requests.warning("[\(type.logName, privacy: .public)] plane \(sourceId, privacy: .public): no answer from the base station, giving up")
+                    }
                 }
             }
         }

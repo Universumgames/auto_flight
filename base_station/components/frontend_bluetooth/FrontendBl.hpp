@@ -43,9 +43,10 @@ private:
 
     void planeDataUpdateCallback(uint32_t sourceId, PacketType type, RawSerializedPacket data, size_t len);
 
-    /// Re-sends the cached packet of the given type for every source that has one, or
-    /// every cached packet for BLETopics::REFRESH_ALL_TYPES. Types are opaque here, so
-    /// packet types this firmware doesn't know are refreshed just the same.
+    /// Re-sends the cached packet of the given type for every source (a header-only
+    /// BasePacket for sources without one), or every cached packet for
+    /// BLETopics::REFRESH_ALL_TYPES. Types are opaque here, so packet types this firmware
+    /// doesn't know are refreshed just the same.
     void sendCachedData(uint8_t requestedType);
 
     /// Notifies one serialized packet (of any type) over the STREAM characteristic.

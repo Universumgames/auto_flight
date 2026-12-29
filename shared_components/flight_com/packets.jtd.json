@@ -566,7 +566,16 @@
             "algorithm": { "ref": "RouteAlgorithm" },
             "features": { "elements": { "ref": "RouteAlgorithmFeature" } }
         },
-        "metadata": { "description": "A route algorithm available on the plane, with its features" }
+        "metadata": {
+            "description": "A route algorithm available on the plane, with its features",
+            "kotlinBody": [
+                "/** Number of [features]. With [feature], how Swift reads them: Swift Export (Alpha) can't cast the elements of a List of enums, so reading [features] from Swift crashes. */",
+                "val featureCount: Int get() = features.size",
+                "",
+                "/** The [features] entry at [index], see [featureCount]. */",
+                "fun feature(index: Int): RouteAlgorithmFeature = features[index]"
+            ]
+        }
     },
     "AvailableRouteAlgorithmsPacket": {
         "properties": {

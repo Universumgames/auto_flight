@@ -11,7 +11,7 @@
     "REFRESH": {
       "value": "0x02",
       "uuid": "AB02",
-      "description": "Refresh trigger, client -> base station only. Payload is exactly one unframed byte: the packet type whose cached copies (one per source) the base station re-sends over STREAM, or refreshAllTypes for every cached packet."
+      "description": "Refresh trigger, client -> base station only. Payload is exactly one unframed byte: the packet type whose cached copies (one per source) the base station re-sends over STREAM, or refreshAllTypes for every cached packet. For a single type, sources without a cached packet are answered with a header-only BasePacket (timestamp, type, id), so clients waiting for a source never wait forever."
     }
   },
   "//characteristics": "Fixed on purpose and independent of the packet types in packets.jtd.json: the base station only reads the BasePacket header (timestamp, type, id) and relays everything else as opaque bytes, so adding a packet type that only the flight controller and the app use needs no base station rebuild. Each entry NAME becomes BLETopics::NAME (C++), CharacteristicUUID.<camelCase(NAME)> (Swift) and BleCharacteristic.NAME (Kotlin).",

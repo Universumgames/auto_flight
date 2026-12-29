@@ -8,6 +8,14 @@
 import SwiftUI
 import SharedLogic
 
+extension wire.AvailableRouteAlgorithm {
+    /// `features`, read one by one: Swift Export can't cast the elements of a Kotlin List of
+    /// enums, so reading `features` directly crashes at runtime.
+    var featureList: [wire.RouteAlgorithmFeature] {
+        (0 ..< featureCount).map { feature(index: $0) }
+    }
+}
+
 /// Editor for all fields of `RouteSettings` as defined in packets.jtd.json.
 struct RouteSettingsView: View {
     @Binding var routeSettings: SwiftRouteSettings
@@ -26,7 +34,7 @@ struct RouteSettingsView: View {
     private var selectedFeatures: String? {
         guard let features = availableAlgorithms?
             .first(where: { $0.algorithm == routeSettings.routeAlgorithm })?
-            .features,
+            .featureList,
             !features.isEmpty
         else { return nil }
         return features.map { displayName($0.description) }.joined(separator: ", ")
