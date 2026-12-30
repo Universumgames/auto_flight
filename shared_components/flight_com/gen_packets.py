@@ -31,6 +31,8 @@ Usage:
     python3 gen_packets.py --out-cpp <dir>      # writes both C++ headers into <dir>
     python3 gen_packets.py --out-jtd <file>     # flattened plain JTD
     python3 gen_packets.py --out-kotlin <dir>   # writes both Kotlin files into <dir>
+    python3 gen_packets.py --out-puml <file>    # PlantUML class diagram of all packets
+    python3 gen_packets.py --out-puml-simple <file>  # only BasePacket, packet names, PacketType
     # exits 1 if the given files differ from what would be generated:
     python3 gen_packets.py --check --out-cpp <dir> --out-kotlin <dir>
 
@@ -178,12 +180,13 @@ class Field:
             self.meta = {**schema.get("metadata", {}), **self.meta}
         self.ref = schema.get("ref")
         self.prim = schema.get("type")
+        self.alias = None  # name of the resolved type alias (e.g. Timestamp), for the diagram
         # Inline type aliases: a ref to a definition in "type" form carries its metadata along.
         if self.ref and "type" in defs[self.ref]:
             alias = defs[self.ref]
             alias_meta = {k: v for k, v in alias.get("metadata", {}).items() if k != "description"}
             self.meta = {**alias_meta, **self.meta}
-            self.prim, self.ref = alias["type"], None
+            self.prim, self.alias, self.ref = alias["type"], self.ref, None
         if self.ref is None and self.prim is None:
             raise SystemExit(f"error: {name}: needs a `type`, `ref` or `elements`")
 
@@ -1071,6 +1074,103 @@ def gen_kotlin(s: Schema) -> dict[str, str]:
 
 # --------------------------------------------------------------------------------------
 
+# --------------------------------------------------------------------------------------
+# PlantUML class diagram
+# --------------------------------------------------------------------------------------
+
+def puml_type(f: Field) -> str:
+    t = "PacketType" if f.is_packet_type else (f.ref or f.alias or f.prim)
+    for wrapper in reversed(f.wrappers):
+        t = f"{t}[]" if wrapper == "elements" else f"Map<string, {t}>"
+    return f"{t}?" if f.nullable else t
+
+
+def gen_puml(s: Schema, simple: bool = False) -> str:
+    """Class diagram: BasePacket and every packet (stereotype = PacketType wire value),
+    the shared structs and enums they use, with composition arrows for struct fields.
+    simple: only BasePacket with its fields, the packet names and the PacketType enum."""
+    base_name, base_def, base_fields = s.base
+    title = "flight_com_packets_simple" if simple else "flight_com_packets"
+    out = [f"@startuml {title}", "' " + GENERATED_NOTICE.replace("\n", "\n' "), "",
+           "hide empty members", "hide circle", "skinparam classAttributeIconSize 0",
+           "skinparam packageStyle rectangle", "left to right direction",
+           "skinparam nodesep 20", "skinparam ranksep 70", ""]
+
+    def attrs(fields):
+        return [f"  {f.name} : {puml_type(f)}" for f in fields]
+
+    def relations(owner, fields):
+        rel = []
+        for f in fields:
+            if f.ref in s.structs:
+                many = "*" if f.wrappers else ("0..1" if f.nullable else "1")
+                rel.append(f'{owner} *-- "{many}" {f.ref} : {f.name}')
+        return rel
+
+    # Packets
+    out.append('package "Packets (CBOR maps, plane <-> base station <-> app)" {')
+    out.append(f"  abstract class {base_name} <<header>> {{")
+    out += ["  " + a for a in attrs(base_fields)]
+    out.append("  }")
+    for name, (d, fields) in s.packets.items():
+        pt = s.packet_types[s.packet_type_of(name)]
+        out.append(f'  class {name} <<{s.packet_type_of(name)} 0x{pt["value"]:02X}>> {{')
+        if not simple:
+            out += ["  " + a for a in attrs(s.own_fields(fields))]
+        out.append("  }")
+        out.append(f"  {base_name} <|-- {name}")
+    out.append("}")
+    bare = [n for n, e in s.packet_types.items() if not e.get("packet")]
+    if bare and not simple:
+        out.append(f"note bottom of {base_name}")
+        out.append("  Sent without payload for:")
+        out += [f"  {n} (0x{s.packet_types[n]['value']:02X})" for n in bare]
+        out.append("end note")
+    out.append("")
+
+    # PacketType enum
+    out.append('package "Enums" {')
+    out.append("  enum PacketType {")
+    group = None
+    for n, e in s.packet_types.items():
+        if e.get("group") and e["group"] != group:
+            group = e["group"]
+            out.append(f"  -- {group} --")
+        out.append(f"  {n} = 0x{e['value']:02X}")
+    out.append("  }")
+    for name, d in ({} if simple else s.enums).items():
+        values = d.get("metadata", {}).get("values", {})
+        out.append(f"  enum {name} {{")
+        for v in d["enum"]:
+            out.append(f"  {upper(v)} = {values[v]}" if v in values else f"  {upper(v)}")
+        out.append("  }")
+    out.append("}")
+    # simple: written right-to-left so the layout puts the enum left of the packets
+    out.append(f"PacketType <.. {base_name} : type" if simple else f"{base_name} ..> PacketType : type")
+    out.append("")
+    if simple:
+        out.append("@enduml")
+        return "\n".join(out) + "\n"
+
+    # Shared structs
+    out.append('package "Payload types" {')
+    for name in s.struct_order():
+        out.append(f"  class {name} {{")
+        out += ["  " + a for a in attrs(s.structs[name][1])]
+        out.append("  }")
+    out.append("}")
+    out.append("")
+
+    for name, (d, fields) in s.packets.items():
+        out += relations(name, s.own_fields(fields))
+    for name in s.struct_order():
+        out += relations(name, s.structs[name][1])
+    out.append("")
+
+    out.append("@enduml")
+    return "\n".join(out) + "\n"
+
+
 def emit(path: Path, content: str, check: bool) -> bool:
     if check:
         if not path.exists() or path.read_text(encoding="utf-8") != content:
@@ -1092,10 +1192,14 @@ def main():
                     help="write the schema flattened to plain RFC 8927 JTD (inherited properties expanded)")
     ap.add_argument("--out-kotlin", type=Path, metavar="DIR",
                     help=f"directory to write {KOTLIN_PUBLIC_FILE} and {KOTLIN_WIRE_FILE} into")
+    ap.add_argument("--out-puml", type=Path, metavar="FILE",
+                    help="write a PlantUML class diagram of the packets")
+    ap.add_argument("--out-puml-simple", type=Path, metavar="FILE",
+                    help="write a simplified PlantUML class diagram: BasePacket, packet names, PacketType")
     ap.add_argument("--check", action="store_true", help="only verify the outputs are up to date")
     args = ap.parse_args()
-    if not (args.out_cpp or args.out_kotlin or args.out_jtd):
-        ap.error("nothing to do, pass --out-cpp, --out-kotlin and/or --out-jtd")
+    if not (args.out_cpp or args.out_kotlin or args.out_jtd or args.out_puml or args.out_puml_simple):
+        ap.error("nothing to do, pass --out-cpp, --out-kotlin, --out-jtd, --out-puml and/or --out-puml-simple")
 
     raw = json.loads(args.schema.read_text(encoding="utf-8"))
     schema = Schema(raw)
@@ -1105,6 +1209,10 @@ def main():
             ok &= emit(args.out_cpp / file_name, content, args.check)
     if args.out_jtd:
         ok &= emit(args.out_jtd, json.dumps(flatten_jtd(raw), indent=2) + "\n", args.check)
+    if args.out_puml:
+        ok &= emit(args.out_puml, gen_puml(schema), args.check)
+    if args.out_puml_simple:
+        ok &= emit(args.out_puml_simple, gen_puml(schema, simple=True), args.check)
     if args.out_kotlin:
         for file_name, content in gen_kotlin(schema).items():
             ok &= emit(args.out_kotlin / file_name, content, args.check)

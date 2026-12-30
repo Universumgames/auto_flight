@@ -52,6 +52,8 @@ A packet type that only the flight controller and the app use needs **no base st
 ```sh
 python3 gen_packets.py --out-cpp <dir> --out-kotlin <dir>   # by hand, e.g. to inspect the output
 python3 gen_packets.py --out-jtd packets.flat.jtd.json       # plain JTD (inheritance expanded) for standard validators
+python3 gen_packets.py --out-puml packets.puml                # PlantUML class diagram of all packets (render: plantuml packets.puml)
+python3 gen_packets.py --out-puml-simple packets_simple.puml  # simplified: BasePacket, packet names, PacketType only
 ```
 
 ## Usage

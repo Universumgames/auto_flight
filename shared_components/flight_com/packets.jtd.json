@@ -26,22 +26,22 @@
       }
     },
     "packetTypes": {
-      "//": "Wire values of the uint8 `type` field every packet carries (enum class PacketType). `packet` is the definition sent with that type; omitted = bare BasePacket without payload.",
-      "SENSOR_UPDATE": { "value": "0x10", "packet": "SensorUpdate", "group": "sensors" },
+      "//": "Wire values of the uint8 `type` field every packet carries (enum class PacketType). `packet` is the definition sent with that type; omitted = bare BasePacket without payload. `group` starts a section (by the high nibble of the value) that lasts until the next `group`.",
+      "SENSOR_UPDATE": { "value": "0x10", "packet": "SensorUpdate", "group": "status" },
       "POSITION": { "value": "0x11", "packet": "PositionUpdate" },
       "COMPONENT_STATUS": { "value": "0x12", "packet": "ComponentStatus" },
-      "SERVO_CALIBRATION": { "value": "0x20", "packet": "ServoCalibrationPacket" },
+      "SERVO_CALIBRATION": { "value": "0x20", "packet": "ServoCalibrationPacket", "group": "configuration" },
       "AVAILABLE_ROUTE_ALGORITHMS": { "value": "0x21", "packet": "AvailableRouteAlgorithmsPacket", "description": "the route algorithms the plane supports, with their features" },
-      "PLANNED_ROUTE": { "value": "0x30", "packet": "PlannedRoutePacket", "group": "flight data", "description": "the planned route by the plane to cover a specified area" },
+      "PLANNED_ROUTE": { "value": "0x30", "packet": "PlannedRoutePacket", "group": "route", "description": "the planned route by the plane to cover a specified area" },
       "PLANNED_AREA": { "value": "0x31", "packet": "PlannedAreaPacket", "description": "the area the plane has to cover" },
       "ROUTE_HISTORY": { "value": "0x32", "packet": "FlightHistoryPacket", "description": "the complete history of the plane's route since takeoff" },
       "ROUTE_HISTORY_REQUEST": { "value": "0x33", "description": "requesting the complete history of the planes route since takeoff, use with caution" },
       "PLANNED_ROUTE_CONFIRMATION": { "value": "0x34", "packet": "PlannedRouteConfirmationPacket", "description": "confirmation of the planned route by the base station" },
-      "FLIGHT_DATA": { "value": "0x40", "packet": "FlightPacket", "description": "current information about the route the plane is flying" },
-      "CNN_CLASSIFIER_METADATA_BASIC": { "value": "0x50", "packet": "BasicCNNClassifierMetadata", "description": "Metadata for the CNN classifier used in the camera module" },
+      "FLIGHT_DATA": { "value": "0x40", "packet": "FlightPacket", "group": "flight", "description": "current information about the route the plane is flying" },
+      "CNN_CLASSIFIER_METADATA_BASIC": { "value": "0x50", "packet": "BasicCNNClassifierMetadata", "description": "Metadata for the CNN classifier used in the camera module", "group": "metadata"},
       "CNN_CLASSIFIER_METADATA": { "value": "0x51", "packet": "CNNClassifierMetadata", "description": "Full metadata of the CNN classifier used in the camera module (training config, split, history)" },
       "CAMERA_INFO": { "value": "0x52", "packet": "CameraInfo", "description": "Camera module of the camera controller: sensor, capture resolution, field of view and mount tilt" },
-      "DATA_REQUEST": { "value": "0xFF", "packet": "DataRequest", "description": "requesting a specific type of data from the plane, use with caution to avoid flooding the plane with requests" }
+      "DATA_REQUEST": { "value": "0xFF", "packet": "DataRequest", "group": "requests", "description": "requesting a specific type of data from the plane, use with caution to avoid flooding the plane with requests" }
     }
   },
   "definitions": {
