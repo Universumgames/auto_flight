@@ -100,7 +100,7 @@ struct AreaView: View {
                             areaPoints: polygon,
                             settings: routeSettings.toWire()
                         )
-                    appState.planes[planeId]?.wizardStep.append(.ROUTE_APPROVAL)
+                    appState.planes[planeId]?.advanceWizard(to: .ROUTE_APPROVAL)
                 }
             }
     }

@@ -128,15 +128,21 @@ final class PlaneInfo {
         )
     }
     
-    func jumpToConfigurationState(_ state: ConfigurationState){
-        var stack: [ConfigurationState] = []
-        repeat {
-            stack
-                .append(
-                    stack.last?.next ?? .AREA_SELECTION
-                )
-        } while stack.last != state && stack.count < 10
-        wizardStep = stack
+    /// Wizard steps that have a screen of their own, in order.
+    private static let wizardScreens: [ConfigurationState] = [.AREA_SELECTION, .ROUTE_APPROVAL, .FLYING]
+
+    /// Sets `wizardStep` to every wizard screen up to `state`'s screen, so back still works.
+    /// Does nothing if the stack already ends there (local navigation got there first).
+    func jumpToConfigurationState(_ state: ConfigurationState) {
+        let target: ConfigurationState = state == .FINISHING ? .FLYING : state
+        guard wizardStep.last != target,
+              let idx = Self.wizardScreens.firstIndex(of: target) else { return }
+        wizardStep = Array(Self.wizardScreens[...idx])
+    }
+
+    /// Like `wizardStep.append`, but skips the step if a flight state packet already moved there.
+    func advanceWizard(to state: ConfigurationState) {
+        if wizardStep.last != state { wizardStep.append(state) }
     }
 
     static var defaultPlaneID: PlaneID { SharedLogic.DEFAULT_PLANE_ID }

@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import SharedLogic
 
 /// Key used for the single plane reported by the current base-station protocol,
@@ -61,9 +62,30 @@ enum PacketParsing {
             plane.accelerometerConnection = packet.accelerometer
             plane.batteryConnection = packet.battery
             plane.manualOverride = packet.manualOverride
+            let previousFlightState = plane.flightState
             plane.flightState = packet.flightState
             if plane.wizardStep.isEmpty {
                 plane.wizardStep = [ConfigurationState.AREA_SELECTION]
+            }
+            if previousFlightState != packet.flightState {
+                applyFlightStateChange(current, plane)
+            }
+        }
+    }
+
+    /// Moves the plane's wizard to the screen matching its new flight state. Only reacts to
+    /// changes, so the user can still navigate back by hand while the state stays the same.
+    /// A grounded plane's wizard is closed, returning to the plane list if it was open.
+    private static func applyFlightStateChange(_ current: AppState, _ plane: PlaneInfo) {
+        let step = ConfigurationState.Companion.shared.fromFlightState(flightState: plane.flightState)
+        withAnimation {
+            if step == .GROUNDED {
+                plane.wizardStep = []
+                if current.navigationPath.last == plane.id {
+                    current.navigationPath = []
+                }
+            } else {
+                plane.jumpToConfigurationState(step)
             }
         }
     }

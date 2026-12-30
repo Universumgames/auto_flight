@@ -110,7 +110,7 @@ struct RouteView: View {
         if result == .ACCEPTED{
             // Keep the confirmed route on the plane so `FlightView` can show it.
             appState.planes[planeId]?.plannedRoute = plannedRoute
-            appState.planes[planeId]?.wizardStep.append(.FLYING)
+            appState.planes[planeId]?.advanceWizard(to: .FLYING)
         }
     }
 }
