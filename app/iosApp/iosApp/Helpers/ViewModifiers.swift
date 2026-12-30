@@ -9,6 +9,9 @@ private struct ConnectedToolbar: ViewModifier {
         content
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    PacketRecordingButton()
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     ConnectionStatusButton(planeId: planeId)
                 }
                 ToolbarItem(placement: .topBarTrailing) {

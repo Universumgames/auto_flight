@@ -75,6 +75,12 @@ struct BaseSelectionView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10))
             }
             .navigationTitle(String(localized: "setup.baseScan.navTitle"))
+            .toolbar {
+                // Recording is app-wide, so it can already be started before connecting.
+                ToolbarItem(placement: .topBarTrailing) {
+                    PacketRecordingButton()
+                }
+            }
             .padding()
         }
         .onAppear {

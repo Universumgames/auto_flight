@@ -11,6 +11,7 @@ import SwiftUI
 final class ConnectionManager {
     let state = AppState.shared
     let bluetooth = BluetoothManager()
+    let recorder = PacketRecorder()
 
     internal struct WaitRequestKey: Hashable {
         let type: wire.PacketType
@@ -33,6 +34,9 @@ final class ConnectionManager {
     init() {
         bluetooth.onMessage = { [weak self] data in
             self?.onNotify(data)
+        }
+        bluetooth.onPacket = { [weak self] direction, data in
+            self?.recorder.record(direction, data: data)
         }
         bluetooth.onLinkStateChange = { [weak self] linkState in
             self?.onLinkStateChange(linkState)

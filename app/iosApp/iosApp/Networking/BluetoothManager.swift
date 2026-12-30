@@ -58,6 +58,9 @@ final class BluetoothManager: NSObject {
     @ObservationIgnored var onMessage: ((Data) -> Void)?
     /// Called whenever `linkState` changes.
     @ObservationIgnored var onLinkStateChange: ((LinkState) -> Void)?
+    /// Called with every packet sent (also the one-byte refresh requests) and every complete
+    /// packet received, for `PacketRecorder`.
+    @ObservationIgnored var onPacket: ((PacketRecorder.Direction, Data) -> Void)?
 
     // MARK: Private state
 
@@ -135,6 +138,7 @@ final class BluetoothManager: NSObject {
             return
         }
         Log.bluetooth.debug("[\(char.logName, privacy: .public)] requesting refresh of type \(rawType)")
+        onPacket?(.sent, Data([rawType]))
         let type: CBCharacteristicWriteType = characteristic.properties.contains(.writeWithoutResponse) ? .withoutResponse : .withResponse
         do {
             // A single unframed byte, see the REFRESH entry of ble_protocol.json.
@@ -155,6 +159,7 @@ final class BluetoothManager: NSObject {
     /// station reassembles per characteristic, so the fragments of two concurrent writes
     /// would corrupt each other.
     func write(data: Data) async throws {
+        onPacket?(.sent, data)
         let previous = streamWriteTail
         let task = Task {
             _ = await previous?.result
@@ -450,6 +455,7 @@ extension BluetoothManager: CBPeripheralDelegate {
             // Only the stream notifies; every delivery on it is a fragment of one packet.
             guard uuid == CharacteristicUUID.stream.uuid else { return }
             guard let complete = self.reassemblyBuffer.ingest(raw) else { return }
+            self.onPacket?(.received, complete)
             self.onMessage?(complete)
         }
     }

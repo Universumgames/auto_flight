@@ -1219,6 +1219,195 @@
         }
       }
     },
+    "recording.btn.copyCommand" : {
+      "comment" : "Mac only: copies the command that opens the packet log in Console.app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal-Befehl kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Terminal command"
+          }
+        }
+      }
+    },
+    "recording.btn.export" : {
+      "comment" : "Button that opens the share sheet for the packet log.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log exportieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export log"
+          }
+        }
+      }
+    },
+    "recording.btn.label" : {
+      "comment" : "Accessibility label of the toolbar button that opens the packet recording controls.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paketaufzeichnung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packet recording"
+          }
+        }
+      }
+    },
+    "recording.btn.openConsole" : {
+      "comment" : "Mac only: button that opens the packet log in Console.app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Konsole öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Console"
+          }
+        }
+      }
+    },
+    "recording.btn.start" : {
+      "comment" : "Button that starts recording all packets.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufzeichnung starten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start recording"
+          }
+        }
+      }
+    },
+    "recording.btn.stop" : {
+      "comment" : "Button that stops packet recording and opens the share sheet for the log.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppen & teilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop & share"
+          }
+        }
+      }
+    },
+    "recording.messages" : {
+      "comment" : "Label for the number of recorded packets.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages"
+          }
+        }
+      }
+    },
+    "recording.openFailed" : {
+      "comment" : "Mac only: shown when the packet log could not be opened in Console.app.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hat das Log nicht geöffnet. Im Terminal öffnen:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS didn't open the log. Open it from Terminal:"
+          }
+        }
+      }
+    },
+    "recording.size" : {
+      "comment" : "Label for the size of the packet log file.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loggröße"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log size"
+          }
+        }
+      }
+    },
+    "recording.status.active" : {
+      "comment" : "Packet recording popover title while recording.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pakete werden aufgezeichnet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording packets"
+          }
+        }
+      }
+    },
+    "recording.status.inactive" : {
+      "comment" : "Packet recording popover title while not recording.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Aufzeichnung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not recording"
+          }
+        }
+      }
+    },
     "route.navTitle" : {
       "comment" : "The title of the route preview screen.",
       "isCommentAutoGenerated" : true,
@@ -1463,22 +1652,6 @@
         }
       }
     },
-    "servo.sendFailed" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Servo-Kalibrierung konnte nicht an die Basisstation gesendet werden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Could not send the servo calibration to the base station."
-          }
-        }
-      }
-    },
     "servo.saveUnconfirmed" : {
       "localizations" : {
         "de" : {
@@ -1491,6 +1664,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The plane did not confirm the save. The calibration may not be stored, please save again."
+          }
+        }
+      }
+    },
+    "servo.sendFailed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Servo-Kalibrierung konnte nicht an die Basisstation gesendet werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not send the servo calibration to the base station."
           }
         }
       }
