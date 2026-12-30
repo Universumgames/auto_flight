@@ -235,6 +235,21 @@ std::string OledDisplayClass::connectionSummary(const ConnectionState* states, c
         (static_cast<size_t>(connected) == count ? " OK" : " !!");
 }
 
+#ifdef FLIGHT_DEVICE_TYPE_PLANE
+// Short (<= 7 char) flight state names so "Bat:100% <state>" fits the
+// 16-character line width of the OLED.
+static const char* shortFlightState(const FlightState state) {
+    switch (state) {
+    case FlightState::PLANNING: return "PLAN";
+    case FlightState::PLANNED: return "PLANNED";
+    case FlightState::FLYING: return "FLYING";
+    case FlightState::RETURNING: return "RETURN";
+    case FlightState::GROUNDED: return "GROUND";
+    default: return "?";
+    }
+}
+#endif
+
 void OledDisplayClass::statusTaskEntry(void* param) {
     auto* instance = static_cast<OledDisplayClass*>(param);
     instance->statusTask();
@@ -284,8 +299,9 @@ void OledDisplayClass::statusTaskEntry(void* param) {
             "MotorControl", "Magnetometer", "Accelerometer", "Battery", "Camera"
         };
         lines[lineCount++] =
-            "Components: " + connectionSummary(planeDevices, planeDeviceNames, std::size(planeDevices));
-        lines[lineCount++] = "Battery: " + std::to_string(batteryPercent) + "%";
+            "Comp: " + connectionSummary(planeDevices, planeDeviceNames, std::size(planeDevices));
+        lines[lineCount++] = "Bat:" + std::to_string(batteryPercent) + "% " +
+            shortFlightState(FlightStorage.getFlightState());
 #elif(defined(FLIGHT_DEVICE_TYPE_BASE_STATION))
         auto components = Cache.getLatestComponentStatus(DeviceId::BASE_STATION);
         const ConnectionState baseDevices[] = {
