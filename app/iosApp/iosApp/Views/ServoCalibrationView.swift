@@ -26,6 +26,7 @@ struct ServoCalibrationView: View {
     @State private var pendingTest: Task<Void, Never>?
     @State private var saving = false
     @State private var sendFailed = false
+    @State private var saveUnconfirmed = false
 
     /// The calibration last reported by or saved to the plane, nil if unknown.
     private var known: [SwiftServoCalibration]? { appState.planes[planeId]?.servoCalibrations }
@@ -78,6 +79,7 @@ struct ServoCalibrationView: View {
                 }
             }
             .alert("servo.sendFailed", isPresented: $sendFailed) {}
+            .alert("servo.saveUnconfirmed", isPresented: $saveUnconfirmed) {}
         }
         .task {
             adoptKnownCalibration()
@@ -188,18 +190,18 @@ struct ServoCalibrationView: View {
         pendingTest?.cancel()
         saving = true
         Task {
-            // Also ends test mode
-            let sent = await connectionManager.sendServoCalibration(
+            // Also ends test mode, even if the plane never confirms the save
+            let confirmed = await connectionManager.saveServoCalibration(
                 planeId: planeId,
-                calibrations: calibrations,
-                saveOnExit: true
+                calibrations: calibrations
             )
             saving = false
-            guard sent else {
-                sendFailed = true
+            testing = false
+            guard confirmed else {
+                // Stay open with the edits, so saving can be retried
+                saveUnconfirmed = true
                 return
             }
-            testing = false
             appState.planes[planeId]?.servoCalibrations = calibrations
             dismiss()
         }

@@ -251,15 +251,9 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="cleanup">
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/FlightPlanner.xcodeproj/project.pbxproj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Components/RouteSettingsView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Components/RouteSettingsView.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Networking/ConnectionManager.swift" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/FrontendBL.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/FrontendBL.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/FrontendBl.hpp" beforeDir="false" afterPath="$PROJECT_DIR$/../base_station/components/frontend_bluetooth/FrontendBl.hpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/ble_protocol.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/ble_protocol.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" beforeDir="false" afterPath="$PROJECT_DIR$/../shared_components/flight_com/packets.jtd.json" afterDir="false" />
+    <list default="true" id="87a59b20-3e69-4385-bc22-634600e51f96" name="Changes" comment="add save confirmation for servo config">
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Localizable.xcstrings" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Localizable.xcstrings" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/ServoCalibrationView.swift" beforeDir="false" afterPath="$PROJECT_DIR$/../app/iosApp/iosApp/Views/ServoCalibrationView.swift" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -418,12 +412,8 @@
     <setting file="file://$PROJECT_DIR$/shared_components/magnetometer/Magnetometer.cpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/shared_components/magnetometer/Magnetometer.hpp" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../shared_components/duruofu__qmc5883p/qmc5883p.c" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/flight_controller/FlightController.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/route_planner/BoustrophedonCellDecomposition.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/main/main.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/route_planner/bcd_cell_decomposition_test.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/route_planner/route_planner_test.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/test/route_planner/route_planner_visualization_test.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/flight_controller/components/flight_controller/FlightController_base_communication.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///Users/universum/Developer/Studium/master_thesis/auto_flight/shared_components/oled_display/OledDisplay.cpp" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="McpProjectServerCommands">
     <commands />
@@ -431,23 +421,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0688690697422882" />
-      <entry key="MS500" value="1.585605090609405" />
-      <entry key="S2" value="1.8747847649058218" />
-      <entry key="S5" value="1.947895549794278" />
-      <entry key="S10" value="1.9735992757774001" />
-      <entry key="S30" value="1.9911211580762767" />
-      <entry key="S60" value="1.9955506808175447" />
-      <entry key="M2" value="1.9977728603332245" />
-      <entry key="M5" value="1.9991085482071287" />
-      <entry key="M10" value="1.9995541747234757" />
-      <entry key="M15" value="1.9997027610601426" />
-      <entry key="M30" value="1.9998513694845563" />
-      <entry key="H1" value="1.999925681980694" />
-      <entry key="H2" value="1.9999628402999254" />
-      <entry key="H4" value="1.9999815311587654" />
-      <entry key="D1" value="13.715536928083772" />
-      <entry key="W1" value="1098.0317287736848" />
+      <entry key="MS100" value="1.0365077640225326" />
+      <entry key="MS500" value="1.8367890175547716" />
+      <entry key="S2" value="4.157159464502813" />
+      <entry key="S5" value="6.518015991461198" />
+      <entry key="S10" value="7.959301025707815" />
+      <entry key="S30" value="9.238025894660275" />
+      <entry key="S60" value="9.717873383360917" />
+      <entry key="M2" value="11.493716889196817" />
+      <entry key="M5" value="18.690437582184106" />
+      <entry key="M10" value="26.03638252335756" />
+      <entry key="M15" value="30.74453890447992" />
+      <entry key="M30" value="38.83299691744274" />
+      <entry key="H1" value="45.406860397671494" />
+      <entry key="H2" value="49.73427418144432" />
+      <entry key="H4" value="52.23581863335873" />
+      <entry key="D1" value="65.99938206292123" />
+      <entry key="W1" value="1147.782467248687" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -459,33 +449,33 @@
       <entry key="S60" value="0.0" />
       <entry key="M2" value="0.0" />
       <entry key="M5" value="0.0" />
-      <entry key="M10" value="5.567173446275543E-222" />
-      <entry key="M15" value="1.1439809595613314E-147" />
-      <entry key="M30" value="2.460969636349234E-73" />
-      <entry key="H1" value="3.764465142279038E-36" />
-      <entry key="H2" value="1.5160671592766995E-17" />
-      <entry key="H4" value="3.1634078462562365E-8" />
-      <entry key="D1" value="3.1518555390620913" />
-      <entry key="W1" value="256.90445430148674" />
+      <entry key="M10" value="2.975739272257685E-223" />
+      <entry key="M15" value="1.6232754199112367E-148" />
+      <entry key="M30" value="9.270282385797273E-74" />
+      <entry key="H1" value="2.3104503175589265E-36" />
+      <entry key="H2" value="1.1877228652474711E-17" />
+      <entry key="H4" value="2.7999709531407678E-8" />
+      <entry key="D1" value="3.0883939551027133" />
+      <entry key="W1" value="256.1590417571015" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.0213324002900792" />
-      <entry key="MS500" value="1.5652702428513758" />
-      <entry key="S2" value="1.868171624737224" />
-      <entry key="S5" value="1.9450950735914128" />
-      <entry key="S10" value="1.9721717286065799" />
-      <entry key="S30" value="1.9906391013471416" />
-      <entry key="S60" value="1.9953088676613104" />
-      <entry key="M2" value="1.9976517568892052" />
-      <entry key="M5" value="1.9990600594959684" />
-      <entry key="M10" value="1.9995299224718157" />
-      <entry key="M15" value="1.9996865911371544" />
-      <entry key="M30" value="1.9998432836453224" />
-      <entry key="H1" value="1.9999216388416172" />
-      <entry key="H2" value="1.999960818675519" />
-      <entry key="H4" value="1.999980551963193" />
-      <entry key="D1" value="16.867318977754856" />
-      <entry key="W1" value="1354.9352010472185" />
+      <entry key="MS100" value="0.9947735861194814" />
+      <entry key="MS500" value="1.8240044472680996" />
+      <entry key="S2" value="4.151020946864761" />
+      <entry key="S5" value="6.514326763675032" />
+      <entry key="S10" value="7.9570740151474135" />
+      <entry key="S30" value="9.237169753751106" />
+      <entry key="S60" value="9.717423983164291" />
+      <entry key="M2" value="11.493453117198793" />
+      <entry key="M5" value="18.690268610659086" />
+      <entry key="M10" value="26.0362643287689" />
+      <entry key="M15" value="30.74444468267071" />
+      <entry key="M30" value="38.83293580394731" />
+      <entry key="H1" value="45.40682394141267" />
+      <entry key="H2" value="49.73425398083467" />
+      <entry key="H4" value="52.23580798687415" />
+      <entry key="D1" value="69.08770230658969" />
+      <entry key="W1" value="1403.9405295822555" />
     </decayedShown>
   </component>
   <component name="ProjectApplicationVersion">
@@ -604,7 +594,7 @@
       <recent name="$PROJECT_DIR$/components" />
     </key>
   </component>
-  <component name="RunManager" selected="CMake Application.Monitor">
+  <component name="RunManager" selected="CMake Application.Upload &amp; Monitor">
     <configuration default="true" type="CLionExternalRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
       <method v="2">
         <option name="CLION.EXTERNAL.BUILD" enabled="true" />
@@ -2251,10 +2241,6 @@
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/spiffs/spiffs" />
       <path value="$USER_HOME$/.espressif/v6.1/esp-idf/components/unity/unity" />
     </ignored-roots>
-    <MESSAGE value="fix resistor values for voltage dividers" />
-    <MESSAGE value="add support for more camera types and fix image size" />
-    <MESSAGE value="fix base station case lid" />
-    <MESSAGE value="fix minor issues" />
     <MESSAGE value="add attitude debugging scripts" />
     <MESSAGE value="fix attitude on new pcb and magnetometer in general" />
     <MESSAGE value="fix antenna placement" />
@@ -2276,7 +2262,11 @@
     <MESSAGE value="fix unit tests with new overshoot and return to start" />
     <MESSAGE value="add covered polygon helper with libraries and benchmarks and run configurations" />
     <MESSAGE value="cleanup" />
-    <option name="LAST_COMMIT_MESSAGE" value="cleanup" />
+    <MESSAGE value="update configuration view to fit narrow displays better" />
+    <MESSAGE value="update oled to show flight state" />
+    <MESSAGE value="fix view update when state changes externally" />
+    <MESSAGE value="add save confirmation for servo config" />
+    <option name="LAST_COMMIT_MESSAGE" value="add save confirmation for servo config" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

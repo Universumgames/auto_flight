@@ -23,6 +23,13 @@ final class ConnectionManager {
     /// The last queued servo calibration write, see `sendServoCalibration`.
     @ObservationIgnored private var servoCalibrationWrite: Task<Bool, Never>?
 
+    /// Callers of `saveServoCalibration` waiting for the plane to confirm a save (`saved` set).
+    @ObservationIgnored private var servoSaveWaiters: [PlaneID: [@MainActor (wire.ServoCalibrationPacket) -> Void]] = [:]
+
+    /// How long one save attempt waits for the plane's confirmation over LoRa.
+    private static let servoSaveTimeout: Duration = .seconds(8)
+    private static let servoSaveAttempts = 3
+
     init() {
         bluetooth.onMessage = { [weak self] data in
             self?.onNotify(data)
@@ -101,7 +108,10 @@ final class ConnectionManager {
             case .CNN_CLASSIFIER_METADATA:
                 handle(type, data, packets.decodeCNNClassifierMetadata) { PacketParsing.applyCNNMetadataPacket(state, $0) }
             case .SERVO_CALIBRATION:
-                handle(type, data, packets.decodeServoCalibration) { PacketParsing.applyServoCalibrationPacket(state, $0) }
+                handle(type, data, packets.decodeServoCalibration) { packet in
+                    PacketParsing.applyServoCalibrationPacket(state, packet)
+                    if packet.saved { resumeServoSaveWaiters(packet) }
+                }
             case .AVAILABLE_ROUTE_ALGORITHMS:
                 handle(type, data, packets.decodeAvailableRouteAlgorithms) { PacketParsing.applyAvailableRouteAlgorithmsPacket(state, $0) }
             case .ROUTE_HISTORY, .ROUTE_HISTORY_REQUEST, .PLANNED_ROUTE_CONFIRMATION, .CAMERA_INFO, .DATA_REQUEST:
@@ -205,6 +215,7 @@ final class ConnectionManager {
             enterCalibrationMode: testValues != nil,
             testValues: (testValues ?? calibrations.map(\.restValue)).map { Int8(clamping: $0) },
             saveOnExit: saveOnExit,
+            saved: false,
             timestamp: Int64(Date().timeIntervalSince1970)
         )
         guard let data = Data(hexEncoded: wire.FrontendPackets.shared.encode(packet: packet)) else { return false }
@@ -222,6 +233,58 @@ final class ConnectionManager {
         }
         servoCalibrationWrite = write
         return await write.value
+    }
+
+    /// Sends the calibrations with `saveOnExit` (which also ends test mode) and waits until the
+    /// plane confirms it stored exactly these values in flash. The LoRa link drops packets and
+    /// the base station's acknowledgement says nothing about the plane, so a save without the
+    /// confirmation is resent, up to `servoSaveAttempts` times. Saving again is harmless.
+    /// - Returns: whether the plane confirmed the save
+    func saveServoCalibration(planeId: PlaneID, calibrations: [SwiftServoCalibration]) async -> Bool {
+        for attempt in 1 ... Self.servoSaveAttempts {
+            // Registered before sending, so a fast answer can't slip past.
+            let confirmation = Task { await waitForServoSave(planeId, calibrations) }
+            guard await sendServoCalibration(planeId: planeId, calibrations: calibrations, saveOnExit: true) else {
+                return false
+            }
+            if await confirmation.value {
+                Log.requests.info("Plane \(planeId, privacy: .public) confirmed the servo calibration save (attempt \(attempt))")
+                return true
+            }
+            Log.requests.warning("Plane \(planeId, privacy: .public) did not confirm the servo calibration save (attempt \(attempt)/\(Self.servoSaveAttempts))")
+        }
+        return false
+    }
+
+    /// Waits up to `servoSaveTimeout` for a confirmation from `planeId` that carries `expected`.
+    /// A confirmation with other values (the plane rejected one as invalid) doesn't count.
+    private func waitForServoSave(_ planeId: PlaneID, _ expected: [SwiftServoCalibration]) async -> Bool {
+        await withCheckedContinuation { continuation in
+            let once = ResumeOnce(continuation)
+            listenForServoSave(planeId, expected, once)
+            Task {
+                try? await Task.sleep(for: Self.servoSaveTimeout)
+                once.resume(false)
+            }
+        }
+    }
+
+    /// Resumes `once` with true at the next confirmation carrying `expected`, keeps listening otherwise.
+    private func listenForServoSave(_ planeId: PlaneID, _ expected: [SwiftServoCalibration], _ once: ResumeOnce<Bool>) {
+        servoSaveWaiters[planeId, default: []].append { [weak self] packet in
+            let stored = packet.calibrations.map(SwiftServoCalibration.init(calibration:))
+            if expected.allSatisfy(stored.contains) {
+                once.resume(true)
+            } else {
+                Log.requests.warning("Plane \(planeId, privacy: .public) saved a different servo calibration than sent: \(String(describing: packet), privacy: .public)")
+                self?.listenForServoSave(planeId, expected, once)
+            }
+        }
+    }
+
+    private func resumeServoSaveWaiters(_ packet: wire.ServoCalibrationPacket) {
+        guard let callbacks = servoSaveWaiters.removeValue(forKey: packet.sourceId) else { return }
+        callbacks.forEach { $0(packet) }
     }
 
     /// Refreshes `PlaneInfo.servoCalibrations` from the base station's cache and the plane.
@@ -297,19 +360,19 @@ final class ConnectionManager {
 
     /// Resumes a continuation at most once, for waits that can end either by an answer or by a timeout.
     @MainActor
-    private final class ResumeOnce {
-        private var continuation: CheckedContinuation<Data?, Never>?
+    private final class ResumeOnce<Value> {
+        private var continuation: CheckedContinuation<Value, Never>?
 
-        init(_ continuation: CheckedContinuation<Data?, Never>) {
+        init(_ continuation: CheckedContinuation<Value, Never>) {
             self.continuation = continuation
         }
 
         /// - Returns: whether this call resumed the continuation (false if it already was).
         @discardableResult
-        func resume(_ data: Data?) -> Bool {
+        func resume(_ value: Value) -> Bool {
             guard let continuation else { return false }
             self.continuation = nil
-            continuation.resume(returning: data)
+            continuation.resume(returning: value)
             return true
         }
     }

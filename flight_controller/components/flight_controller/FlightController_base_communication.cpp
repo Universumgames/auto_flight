@@ -162,8 +162,16 @@ void FlightControllerClass::communicationCallback(LoRaPacket packet) {
             }
         }
         if (!calibrationPacket->enterCalibrationMode && calibrationPacket->saveOnExit) {
-            ServoConfig.save();
-            ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Saved servo calibrations to storage");
+            if (ServoConfig.save()) {
+                ESP_LOGI(TAG_FLIGHT_CONTROLLER, "Saved servo calibrations to storage");
+                // The frontend waits for this confirmation and resends the save until it arrives,
+                // so a save lost on the LoRa link is noticed. Without it nothing is confirmed.
+                Flight_Communication::sendServoCalibration(ServoCalibrationPacket(
+                    GPS_Reader.getGPSLatestTime(), ServoConfig.getCalibrations(), false, {}, false, true));
+            }
+            else {
+                ESP_LOGE(TAG_FLIGHT_CONTROLLER, "Failed to save servo calibrations to storage");
+            }
         }
         break;
     }

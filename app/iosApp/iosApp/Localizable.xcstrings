@@ -1479,6 +1479,22 @@
         }
       }
     },
+    "servo.saveUnconfirmed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Flugzeug hat das Speichern nicht bestätigt. Die Kalibrierung ist eventuell nicht gespeichert, bitte erneut speichern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The plane did not confirm the save. The calibration may not be stored, please save again."
+          }
+        }
+      }
+    },
     "servo.testMode" : {
       "localizations" : {
         "de" : {

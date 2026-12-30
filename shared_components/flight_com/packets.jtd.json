@@ -557,7 +557,8 @@
         "calibrations": { "elements": { "ref": "ServoCalibration" } },
         "enterCalibrationMode": { "type": "boolean", "metadata": { "description": "true = enter calibration mode, false = exit calibration mode" } },
         "testValues": { "elements": { "type": "int8" }, "metadata": { "description": "test values for the servos, in the same order as calibrations" } },
-        "saveOnExit": { "type": "boolean", "metadata": { "description": "true = save the calibrations when exiting calibration mode, false = discard changes" } }
+        "saveOnExit": { "type": "boolean", "metadata": { "description": "true = save the calibrations when exiting calibration mode, false = discard changes" } },
+        "saved": { "type": "boolean", "metadata": { "description": "set only by the plane, in its answer to a save (saveOnExit): true = calibrations are the ones now stored in flash. Never set if the save failed, the frontend retries until it sees this" } }
       },
       "metadata": { "extends": "BasePacket", "kotlinDecoder": "decodeServoCalibration" }
     },
