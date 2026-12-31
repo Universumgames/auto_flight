@@ -144,7 +144,12 @@ void LoRa_CommunicationClass::begin() {
     maxPacketAirtimeMs = loraRadio->getTimeOnAir(LORA_MAX_PACKET_SIZE) / 1000;
     const uint32_t ackAirtimeMs = loraRadio->getTimeOnAir(sizeof(LoRa_Packet_Internal) + sizeof(LoRa_Packet_Internal::senderId)) / 1000;
     ackTimeoutMs = maxPacketAirtimeMs + ackAirtimeMs + LORA_ACK_MARGIN_MS;
-    ESP_LOGI(TAG_LORA, "Max packet airtime=%lu ms, ACK timeout=%lu ms", maxPacketAirtimeMs, ackTimeoutMs);
+    // longest a sender can spend on one fragment (all retries incl. jitter, plus waiting for a clear channel),
+    // doubled so a slow but still active sender is never evicted
+    fragmentCacheTimeoutMs = 2 * (LORA_MAX_SEND_RETRIES + 1)
+        * (ackTimeoutMs + 2 * maxPacketAirtimeMs + LORA_ACK_MARGIN_MS);
+    ESP_LOGI(TAG_LORA, "Max packet airtime=%lu ms, ACK timeout=%lu ms, fragment cache timeout=%lu ms",
+             maxPacketAirtimeMs, ackTimeoutMs, fragmentCacheTimeoutMs);
 
     ESP_LOGI(TAG_LORA, "LoRa configured: freq=%ld Hz, tx_power=%d, SF=%d, BW=%ld Hz, CR=4/%d, ping_interval=%d sec",
              CONFIG_LORA_FREQUENCY, CONFIG_LORA_TX_POWER, CONFIG_LORA_SPREADING_FACTOR,

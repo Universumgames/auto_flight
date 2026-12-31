@@ -48,6 +48,8 @@ void sendTelemetry(const uint8_t* data, size_t size) {
 
 Every over-the-air packet starts with an internal header (`LoRa_Packet_Internal`): a `PacketType` (`HEADER`/`ACK`/`PING`), a `messageId`, and fragmentation info (`fragmentId`/`totalFragments`/`payloadLength`). `sendData()` assigns a new `messageId` per call, splits the payload into as many `HEADER`-type fragments as needed (max ~255 bytes minus the header per fragment), and requires an ACK per fragment before considering the fragment sent.
 
+Integrity comes from the SX1262's hardware CRC-16 (`setCRC(2)`), which covers header and payload of every packet; packets failing it are dropped un-ACKed, so the sender retransmits. There is no extra software checksum. The receiver caches fragments per (sender id, `messageId`), so fragmented messages from different senders never mix, and evicts incomplete messages once their sender must have given up (worst-case retry time, derived from the airtime in `begin()`).
+
 This is example/thesis-project-scale plumbing, not a general-purpose radio stack — there's no addressing/routing (it's a point-to-point link between exactly two devices) and no encryption in the current send/receive path (see above).
 
 ## Configuration

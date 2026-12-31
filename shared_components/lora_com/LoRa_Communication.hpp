@@ -89,7 +89,18 @@ private:
     struct ReceivedFragmentsCache {
         LoRa_Packet_Internal header;
         std::vector<PacketFragment> fragments;
+        /// tick of the last fragment added, incomplete messages are evicted after fragmentCacheTimeoutMs
+        TickType_t lastUpdate;
     };
+
+    /// key of receivedFragments: messageIds are only unique per sender, so fragments of different senders must not mix
+    static uint64_t fragmentKey(const LoRa_Packet_Internal& header) {
+        const uint32_t sender = static_cast<uint32_t>(header.senderId[0])
+            | (static_cast<uint32_t>(header.senderId[1]) << 8)
+            | (static_cast<uint32_t>(header.senderId[2]) << 16)
+            | (static_cast<uint32_t>(header.senderId[3]) << 24);
+        return (static_cast<uint64_t>(sender) << 8) | header.messageId;
+    }
 
     static constexpr size_t LORA_MAX_PACKET_SIZE = 255;
     static constexpr size_t LORA_MAX_DATA_LENGTH = LORA_MAX_PACKET_SIZE - sizeof(LoRa_Packet_Internal);
@@ -294,7 +305,7 @@ private:
     SemaphoreHandle_t ackMutex = nullptr;
     SemaphoreHandle_t lastSendTimeMutex = nullptr;
     std::vector<ReceivedPacket> receivedPackets;
-    std::unordered_map<uint8_t, ReceivedFragmentsCache> receivedFragments; // messageId -> received fragment data
+    std::unordered_map<uint64_t, ReceivedFragmentsCache> receivedFragments; // fragmentKey() -> received fragment data
     struct OutstandingAck {
         uint8_t messageId;
         uint8_t fragmentId;
@@ -316,6 +327,9 @@ private:
     /// upper bound for waiting on an incoming packet before transmitting anyway; also the retry jitter range,
     /// so two devices that collided don't retransmit into each other again
     uint32_t maxPacketAirtimeMs = 1000;
+    /// an incomplete fragmented message is dropped after this long without a new fragment (sender gave up),
+    /// derived from the sender's worst-case retry time in begin()
+    uint32_t fragmentCacheTimeoutMs = 10000;
 
     struct RecentRx {
         bool valid;

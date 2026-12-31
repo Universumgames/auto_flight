@@ -60,6 +60,9 @@ void LoRa_CommunicationClass::processDataPacket(const LoRa_Packet_Internal& head
                                                 const int size) {
     bool validPayload = true;
     validPayload &= size == header.payloadLength;
+    // the radio's CRC-16 rejects transmission errors; these catch the rare corrupted packet that still passes it
+    validPayload &= header.totalFragments > 0 && header.fragmentId < header.totalFragments;
+    validPayload &= header.payloadLength <= LORA_MAX_DATA_LENGTH;
 
     if (validPayload) {
         if (header.fragmentId + 1 < header.totalFragments) {
@@ -106,18 +109,27 @@ void LoRa_CommunicationClass::processDataPacket(const LoRa_Packet_Internal& head
                  header.fragmentId + 1, header.totalFragments, header.messageId,
                  header.payloadLength);
             WITH_MUTEX(receivedFragmentsMutex) {
-                if (!receivedFragments.contains(header.messageId)) {
-                    receivedFragments[header.messageId] = ReceivedFragmentsCache{
-                        .header = header,
-                        .fragments = {}
-                    };
+                auto [it, inserted] = receivedFragments.try_emplace(fragmentKey(header), ReceivedFragmentsCache{
+                    .header = header,
+                    .fragments = {},
+                    .lastUpdate = 0,
+                });
+                auto& cache = it->second;
+                if (cache.header.totalFragments != header.totalFragments) {
+                    ESP_LOGW(TAG_LORA, "Fragment count of msgId=%u changed (%u -> %u), dropping %zu stale fragments",
+                             header.messageId, cache.header.totalFragments, header.totalFragments,
+                             cache.fragments.size());
+                    cache.header = header;
+                    cache.fragments.clear();
                 }
-                if (std::ranges::contains(receivedFragments[header.messageId].fragments, fragment)) {
+                if (std::ranges::contains(cache.fragments, fragment)) {
                     ESP_LOGE(TAG_LORA, "Received fragment %u for message %u multiple times", header.fragmentId,
                              header.messageId);
                 }
-                else
-                    receivedFragments[header.messageId].fragments.emplace_back(std::move(fragment));
+                else {
+                    cache.fragments.emplace_back(std::move(fragment));
+                    cache.lastUpdate = xTaskGetTickCount();
+                }
             }
         }
     }
