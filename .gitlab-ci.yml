@@ -38,10 +38,12 @@ flight_controller_test:
         - "shared_components/**/*"
         - "Makefile"
         - ".gitlab-ci.yml"
-  image: debian:bookworm-slim
+  # trixie: the native tests are C++26, which needs GCC >= 14 and CMake >= 3.30 (bookworm has 12 / 3.25).
+  # ca-certificates: the distro's nlohmann-json is < 3.12, so test/CMakeLists.txt downloads it over https.
+  image: debian:trixie-slim
   before_script:
     - apt-get update -qq
-    - apt-get install -y --no-install-recommends -qq cmake g++ make python3 libgtest-dev libgmock-dev nlohmann-json3-dev
+    - apt-get install -y --no-install-recommends -qq ca-certificates cmake g++ make python3 libgtest-dev libgmock-dev nlohmann-json3-dev
   script:
     - make test_flight_controller
   artifacts:
@@ -206,9 +208,17 @@ flight_controller:
   script:
     - cd flight_controller
     - idf.py build
+  # Only what's needed to flash (idf.py flash / esptool @flash_args) and debug: the whole build/
+  # directory is too large for the coordinator (413 Request Entity Too Large).
   artifacts:
     paths:
-      - flight_controller/build
+      - flight_controller/build/*.bin
+      - flight_controller/build/flight_controller.elf
+      - flight_controller/build/flight_controller.map
+      - flight_controller/build/bootloader/bootloader.bin
+      - flight_controller/build/partition_table/partition-table.bin
+      - flight_controller/build/flash_args
+      - flight_controller/build/flasher_args.json
     expire_in: 1 week
 
 base_station:
