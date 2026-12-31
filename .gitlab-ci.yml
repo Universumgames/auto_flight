@@ -137,6 +137,10 @@ ios_app:
     - export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
     - python3 --version
     - cd app
+    # The generated Swift file is gitignored and the target uses a file-system synchronized group,
+    # whose source list is fixed before the Xcode script phase that writes it runs. Generate it up front
+    # so a clean checkout compiles it.
+    - python3 ../shared_components/flight_com/gen_ble_protocol.py --schema ../shared_components/flight_com/ble_protocol.json --out-swift iosApp/iosApp/Models/BluetoothUUIDs.generated.swift
     - xcodebuild -project iosApp/FlightPlanner.xcodeproj -scheme FlightPlanner -configuration Debug -sdk iphonesimulator -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO EXCLUDED_ARCHS=x86_64 build
   artifacts:
     paths:
